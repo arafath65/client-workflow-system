@@ -1,16 +1,72 @@
 # A&I GLOBAL CLIENT WORKFLOW SYSTEM — MASTER PROJECT RECORD
 
 **Technical handover, business-rules reference and continuation baseline**  
-**Last updated:** 22 November 2026  
+**Last updated:** 6 December 2026
 **Customer / product:** A&I Global — Client Workflow System  
 **Application identity:** A&I Global Workflow System  
-**Development environment:** Windows 11, PowerShell, Next.js, React, TypeScript, Prisma, MySQL and Electron  
-**Known active project path:** `C:\Users\Pradeep\Downloads\client-workflow-system`  
-**Known Git branch from the latest project context:** `main` (re-check before any Git operation)
+**Current runtime:** Next.js, React, TypeScript, Prisma, MySQL and Docker Compose (hosted web)
+**Current release branch:** `aiglobal-online-followups`
 
 > **Purpose.** This is the durable master record for continuing the A&I Global Client Workflow System in a new ChatGPT conversation. It is intended to retain the product's business rules, technical architecture, database structure, routes, reports, payment behavior, implementation history, customer decisions, test evidence, defects, release process and outstanding work. It must be updated after each meaningful customer change or development milestone.
 >
 > **Evidence discipline.** This document combines (1) the Prisma schema snapshot shared on 19 November 2026, (2) the package/build information captured in the project files, and (3) later implementation and test confirmations from the project conversations through 22 November 2026. The current Windows working tree was not directly mounted and inspected while this document was prepared. Therefore, the 19 November schema and September package/build snapshots are identified as snapshots, while later changes are identified as conversation-confirmed. Before modifying code or applying a migration, inspect the current local files and reconcile them with this record. Unknowns are intentionally marked as unknown.
+
+---
+
+## Current release and handover - 6 December 2026
+
+**Start here for current behavior.** The numbered November record below is preserved as historical context. When it disagrees with this section, use the December release notes and verify the active source before editing.
+
+### Release baseline
+
+- Active development and deployment branch: `aiglobal-online-followups`. The product runs as a responsive Next.js web app. Electron installer scripts and files remain in the repository for historical compatibility, but are not part of the hosted release.
+- App release: `46eab96` (follow-up, Workflow, finance and receipts). Deployment release: `6438587` (isolated Docker deployment, first-owner setup and persistent logo storage). The deployed image was built from the deployment release. A documentation commit does not by itself redeploy the app.
+- Active sources of truth: `package.json`, `prisma/schema.prisma`, `prisma/migrations/`, `app/` and `lib/`. The 19 November schema snapshot below is not a current schema dump.
+- App version recorded in the release package: 1.0.1. The hosted stack uses Next.js 16, React 19, TypeScript, Prisma 7, MySQL 8.4 and Docker Compose. Consult the lockfile and image tags for exact dependency revisions.
+
+### Customer Follow-up and Clients
+
+- Follow-up is for enquiries, not execution of job steps. Capture a new lead or find an existing client with search-as-you-type. Phone can prefill WhatsApp without overwriting later manual edits; callback dates use the Sri Lanka office day.
+- Main filters: **Open Enquiries**, **Call Today**, **Overdue Calls**, **Quote Sent**, **Waiting for Reply**, **Ready to Transfer**, **Declined**, **Upcoming Calls**, **Deleted enquiries**. Call filters use the callback date; quote/invoice actions record sending and do not send external messages automatically.
+- Compact enquiry cards expand for details. The owner saves when selected. Contact method, outcome and optional notes use one contact form, with one WhatsApp option. Marking a scheduled callback complete clears its reminder, not the enquiry. The back link on View Enquiry returns to Customer Follow-up.
+- Mistaken enquiries may be deleted only when eligible: still new and not linked to a client or job, subject to the action's history checks. The app asks for confirmation, retains an audit trail and lists deleted entries separately. Use Closed for enquiries whose history must remain active in the record.
+- Accepted enquiries transfer to Clients, reusing the existing client where appropriate. Keep multiple service enquiries under one client, with jobs created from the relevant service card. The generic New File button was removed from Client View to avoid ambiguity. Service and workflow are carried into the conversion form.
+- Client Files defaults to Open and also offers In Progress, Completed and Cancelled. The status column and compact View action use the same lifecycle rules as the Files list and job header.
+
+### Job files, workflows and delivery
+
+- Tracking and pricing follow the saved workflow settings. Visa templates were set to Standard in the tested configuration; Standard uses the workflow rate without the extra documents/languages picker. Document-based workflows such as Translation can contain multiple document rows, with configured document/language rates. This is not a blanket restriction on document-based non-Translation services. Check the production template inventory separately.
+- An advance of any positive amount is sufficient once cleared; there is no mandatory 80% or 100% threshold. The first eligible cleared payment starts an open job and activates its initial workflow steps. Pending payments do not start work; later instalments do not restart it. Protected workflow actions show in-app warnings.
+- Keep work completion, delivery, payment and file closure separate. **Mark ready for delivery** queues a job for handover; it does not mark it delivered. The delivery form records the staff member and handover date, or courier reference where applicable.
+- Delivery can be recorded with an outstanding balance after confirmation showing total, paid and outstanding. The file then remains **Delivered · Open**. No role can close it until the balance reaches zero. Completed filters require actual closure, not just workflow completion, and the header follows the same rule.
+- Cancel is an in-app confirmation for eligible files only. It is blocked if there is a positive payment on record, work has started, or the file has reached later lifecycle states. The older cancellation/settlement notes below do not override the current eligibility checks.
+- UI conventions: compact responsive cards, dark-green headers, light-grey backgrounds, yellow Edit/Create actions where configured, green View/Complete actions, and red-filled destructive actions. Use in-app confirmation dialogs rather than native browser prompts. Amount fields should not change from mouse-wheel or arrow-key increments.
+
+### Payments, expenses, receipts and reports
+
+- **Receive Payment** and **Add Extra Charge** open separate dialogs. Receive Payment defaults to the current date and Bank Transfer. Extra charge quantity and unit amount are explicitly entered rather than incremented by wheel or arrow keys.
+- File expenses are linked to the relevant job and also appear in the main Expenses ledger. They do not change the customer's balance. The file's Total Paid, Total Expenses and Profit cards respect financial permissions; profit reflects net payments received less file expenses.
+- Refund records money returned; Reverse corrects a payment entry and does not itself send money. Both are permission-controlled and use in-app actions. Keep the audit and payment history.
+- Finance has billed, received, outstanding, expenses and profit summaries. Expenses include refunds for this dashboard and profit subtracts them once from gross cleared receipts. Date-range controls drive the income/expense comparison chart. Expenses remains a separate sidebar module.
+- Settings → Company Profile provides name, address, phone, WhatsApp, email, website and logo. Sidebar branding reads saved values; new uploads use persistent storage. A receipt snapshots its branding so later changes do not rewrite old receipts.
+- A newly cleared payment gets its own receipt. Pending payments do not; this release does not retroactively generate receipts for all older payments. Payment History can reopen a receipt at the same number or combine selected payments into a printable **Payment Summary** with received, refunded and net totals. A summary is not a new receipt.
+- **Download Receipt** saves a PDF. **Send WhatsApp** downloads it and opens the saved client chat when available; staff attach and send it manually. No attachment or message is sent automatically. Staff Work and Work Activity PDF/report history remain separate.
+
+### Access, audit and Customer Journey
+
+- Staff have individual accounts linked to staff records. Manage named roles and action grants in Settings; new permissions can appear in the catalog without automatically assigning them to existing roles. The server, not just the UI, checks access. Keep owner access separate from day-to-day staff accounts.
+- Current source requires a 12-character hosted staff password; the four-character rule only applies to local loopback development. Do not infer production policy from older local tests. Company settings and financial details require the corresponding permissions.
+- Customer Journey groups services and historical files under the same client. Pages contain 20 customer groups, with oldest/latest ordering. Search spans stages; cards expand on demand and show the service timeline only as far as recorded progress. Stage details open in an in-app dialog.
+- For future audits, check both the role matrix and write endpoints. Logged-out redirect tests are not a substitute for verifying each staff role against its assigned actions.
+
+### Hosting, operations and handover
+
+- See [Workflow Docker deployment](docs/workflow-docker-deploy.md) for versioned setup. The reverse proxy serves HTTPS; the app and its database were first validated privately before adding the public route. The Workflow app, MySQL, secrets and persistent uploads stay isolated from the Gym stack. No public MySQL port is required.
+- The existing SSH-only phpMyAdmin has a server selector for Gym and Workflow. Each is a separate MySQL server with its own credentials. The proposed consolidation was not performed. Additional Workflow databases can be provisioned on the Workflow server with a dedicated app user per database. Do not give customers VPS, phpMyAdmin or MySQL access.
+- Production observations: application and MySQL containers became healthy, Prisma migrations completed, private owner sign-in passed, and the public login returned HTTPS 200. An owner sign-in and logo upload were confirmed in the normal desktop browser; the same logo appeared in the sidebar. Unauthenticated Files, Settings and Follow-up redirected to sign-in.
+- During the DNS transition, a normal browser could still reach the previous host while Incognito and mobile reached the app. The operator's normal browser recovered; two public resolvers matched the new deployment at recheck. Before distributing the link to all staff, have the customer manager sign in from a normal browser on their office connection. An old-host directory listing is not evidence that Workflow needs redeployment.
+- The operator began handover. Customer acceptance, nominated accounts/permissions, and confirmation of a restorable off-host backup and ongoing support arrangements were not recorded as complete. Run the demo with test data only: enquiry → job → cleared advance → receipt → delivery with outstanding balance → settlement and closure. Confirm the manager can repeat it and a staff user cannot access restricted settings.
+- Keep production connection details, credentials, signing keys, database dumps, staff names and customer records outside public documentation and version control. Confirm the active branch and stage only intended files before publishing.
 
 ---
 
@@ -91,7 +147,7 @@ Captured package dependencies include:
 Known project path from build logs and the latest project continuation context:
 
 ```text
-C:\Users\Pradeep\Downloads\client-workflow-system
+<local-workspace>\client-workflow-system
 ```
 
 The exact active path on the user's machine must be re-confirmed if the work moves to another computer. Do not assume that a copied project folder, older ZIP, or installed desktop copy contains the latest source.
@@ -1565,7 +1621,17 @@ The user discussed GitHub release and desktop installer generation. The most rec
 
 ---
 
-## 23. Current Development Status — 22 November 2026
+## 23. Current Development Status
+
+| Current checkpoint | Status on 6 December 2026 |
+|---|---|
+| Hosted web release | Live; HTTPS login, owner sign-in and sidebar branding confirmed. |
+| Source baseline | App release 46eab96 and Docker release 6438587 on the feature branch. |
+| Database design | Separate Workflow and Gym MySQL servers; one private phpMyAdmin interface. |
+| Customer handover | Started; customer office-browser check, staff acceptance and restore confirmation remain open. |
+| Windows installer | Historical; not a dependency of this web release. |
+
+### Historical November status (superseded where noted above)
 
 ### 23.1 Implemented or reported present
 
@@ -1630,7 +1696,7 @@ Before changing the system, establish the current truth from the working copy:
 ### Recommended PowerShell baseline commands
 
 ```powershell
-Set-Location 'C:\Users\Pradeep\Downloads\client-workflow-system'
+Set-Location '<local-workspace>\client-workflow-system'
 
 Write-Host '--- PROJECT ---'
 Get-Location
@@ -1678,6 +1744,16 @@ This register is the permanent log for all new customer requests. Add a new numb
 - **Migration/backfill impact:** Pending.
 - **Acceptance criteria:** Pending.
 - **Implementation status:** Not started; awaiting the customer's specific requirements.
+
+### December release entries
+
+| ID | Scope | Status / acceptance |
+|---|---|---|
+| CR-001 | Enquiry intake, callback queues, quoting, owner assignment, safe deletion and client transfer | Released. Verify staff can repeat new/existing-client and callback flows. |
+| CR-002 | Service-specific file creation, lifecycle, payment-gated start, delivery and final closure | Released. Repeat the delivered-with-outstanding acceptance case before sign-off. |
+| CR-003 | Per-file expenses, finance dashboard, Company Profile, receipts, payment summaries and PDF/WhatsApp handoff | Released. Live sidebar branding confirmed; repeat receipt/finance checks using test data. |
+| CR-004 | Staff roles, page/action enforcement, mobile UI, delivery queues and grouped Customer Journey | Released. Test named customer staff accounts against their permissions. |
+| CR-005 | Private-first web deployment, persistent uploads, HTTPS launch and private database administration | Released. Customer office sign-in and backup/restore arrangements remain to be confirmed. |
 
 ### New change entry template
 
@@ -1776,7 +1852,18 @@ This section is append-only. Later checkpoints supersede earlier status statemen
 
 ---
 
+### 28.5 December 2026 - Web release and deployment
+
+- 3-5 December: added staff roles, enquiry follow-up and client transfer, customer journey, delivery and closure controls, contact improvements, deletion history and file expenses.
+- 6 December: added Company Profile, payment receipts, receipt PDFs, selected payment summaries and WhatsApp download-and-open. Published the app and Docker deployment on the feature branch.
+- 6 December: migrated the hosted Workflow schema, verified private sign-in, added the HTTPS route, and confirmed public owner sign-in and sidebar branding. Kept Gym and Workflow MySQL separate and verified private phpMyAdmin can reach both.
+- 6 December: the operator began handover. Public HTTPS and logged-out redirect checks passed. Customer office-network sign-in, staff-role acceptance and restoration remain separate checks.
+
+---
+
 ## 29. Open Questions and Unknowns — Do Not Guess
+
+The questions below came from the November baseline. Use the December release section first for current status and open acceptance checks.
 
 The following must be confirmed from the customer or active source when relevant:
 
@@ -1812,5 +1899,4 @@ The following must be confirmed from the customer or active source when relevant
 
 ---
 
-**End of current master baseline — 22 November 2026.**  
-**Next action:** record the customer's exact modification requests in Section 25 before implementation.
+**End of master record.** The next release gate is the customer acceptance walkthrough and backup/restore confirmation.
