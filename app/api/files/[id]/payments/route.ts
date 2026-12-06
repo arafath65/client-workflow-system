@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { fileBilling } from "@/lib/file-billing";
 import { getSessionUserId, writeAuditLog } from "@/lib/audit";
+import { readCompanyLogo } from "@/lib/company-logo-storage";
 import { COMPANY_PROFILE_ID, DEFAULT_COMPANY_NAME } from "@/lib/company-profile";
 import { startFileWork } from "@/lib/file-lifecycle";
 import {
@@ -1012,15 +1013,16 @@ export async function POST(
       if (receiptId !== null) {
         const companyProfile = await tx.companyProfile.findUnique({
           where: { id: COMPANY_PROFILE_ID },
-          select: { name: true, address: true, phone: true, whatsapp: true, email: true, website: true, logo: true },
+          select: { name: true, address: true, phone: true, whatsapp: true, email: true, website: true, logo: true, logoVersion: true },
         });
-        const { logo, ...company } = companyProfile ?? {
-          name: DEFAULT_COMPANY_NAME, address: null, phone: null, whatsapp: null, email: null, website: null, logo: null,
+        const { logo: storedLogo, logoVersion, ...company } = companyProfile ?? {
+          name: DEFAULT_COMPANY_NAME, address: null, phone: null, whatsapp: null, email: null, website: null, logo: null, logoVersion: null,
         };
         const totalAfter = Math.round(currentTotalAmount * 100) / 100;
         const paidAfter = Math.round((currentTotalPaid + requestedPayment) * 100) / 100;
+        const receiptLogo = await readCompanyLogo(logoVersion, storedLogo);
         await tx.paymentReceipt.create({ data: {
-          paymentId: receiptId, logo,
+          paymentId: receiptId, logo: receiptLogo ? new Uint8Array(receiptLogo) : null,
           snapshot: {
             company, clientName: clientFile.client.name, fileNumber: clientFile.fileNumber,
             service: payment.fileWorkflow?.workflowTemplate.name ?? clientFile.title,

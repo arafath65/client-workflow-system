@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { readCompanyLogo, storeCompanyLogo } from "@/lib/company-logo-storage";
 import { NextResponse } from "next/server";
 import sharp from "sharp";
 import { getBusinessActor } from "@/lib/business-access";
@@ -18,10 +18,11 @@ export async function GET() {
   try {
     if (!await getBusinessActor()) return reply(401, "Sign in to continue.");
     const profile = await prisma.companyProfile.findUnique({
-      where: { id: COMPANY_PROFILE_ID }, select: { logo: true },
+      where: { id: COMPANY_PROFILE_ID }, select: { logo: true, logoVersion: true },
     });
-    if (!profile?.logo) return new Response(null, { status: 404, headers });
-    return new Response(new Uint8Array(profile.logo), {
+    const logo = profile ? await readCompanyLogo(profile.logoVersion, profile.logo) : null;
+    if (!logo) return new Response(null, { status: 404, headers });
+    return new Response(new Uint8Array(logo), {
       headers: { ...headers, "Content-Type": "image/png", "X-Content-Type-Options": "nosniff" },
     });
   } catch {
@@ -78,7 +79,8 @@ export async function PATCH(request: Request) {
           return reply(400, "Choose a PNG, JPG or WebP image.");
         }
         const logo = await input.rotate().resize(400, 400, { fit: "inside", withoutEnlargement: true }).png().toBuffer();
-        logoUpdate = { logo: new Uint8Array(logo), logoVersion: createHash("sha256").update(logo).digest("hex") };
+        const savedLogo = await storeCompanyLogo(new Uint8Array(logo));
+        logoUpdate = { logo: savedLogo.logo ? new Uint8Array(savedLogo.logo) : null, logoVersion: savedLogo.logoVersion };
       } catch {
         return reply(400, "Choose a valid PNG, JPG or WebP image.");
       }

@@ -1,0 +1,79 @@
+services:
+  mysql:
+    image: mysql:8.4.13.1
+    env_file:
+      - ${WORKFLOW_DB_ENV_FILE:?Set the absolute path of the private MySQL env file}
+    command: ["--innodb-buffer-pool-size=256M", "--max-connections=60"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - database
+    mem_limit: 1g
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  workflow:
+    image: innovex/workflow:${WORKFLOW_IMAGE_VERSION:?Set the reviewed image version}
+    build:
+      context: .
+      dockerfile: Dockerfile.workflow
+      target: web
+    env_file:
+      - ${WORKFLOW_ENV_FILE:?Set the absolute path of the secret runtime env file}
+    environment:
+      WORKFLOW_UPLOAD_DIR: /srv/workflow/uploads
+    ports:
+      - "127.0.0.1:${WORKFLOW_HTTP_PORT:?Set a dedicated local port}:3000"
+    volumes:
+      - type: bind
+        source: ${WORKFLOW_HOST_UPLOADS:?Set this agency's existing host upload directory}
+        target: /srv/workflow/uploads
+        bind:
+          create_host_path: false
+    networks:
+      database:
+      proxy:
+        aliases:
+          - ${WORKFLOW_PROXY_ALIAS:?Set a unique domain-specific proxy alias}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    init: true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  migration:
+    profiles: ["tools"]
+    image: innovex/workflow-tools:${WORKFLOW_IMAGE_VERSION:?Set the reviewed image version}
+    build:
+      context: .
+      dockerfile: Dockerfile.workflow
+      target: tools
+    env_file:
+      - ${WORKFLOW_ENV_FILE:?Set the absolute path of the secret runtime env file}
+    networks:
+      - database
+    depends_on:
+      mysql:
+        condition: service_healthy
+    command: ["./node_modules/.bin/prisma", "migrate", "deploy"]
+
+volumes:
+  mysql-data:
+
+networks:
+  database:
+    internal: true
+  proxy:
+    external: true
+    name: ${WORKFLOW_PROXY_NETWORK:?Set the verified proxy Docker network}
