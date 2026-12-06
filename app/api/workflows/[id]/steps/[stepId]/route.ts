@@ -1,3 +1,4 @@
+import { authorizeBusinessApi } from "@/lib/business-access";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "@/lib/audit";
@@ -10,6 +11,8 @@ export async function PATCH(
   request: NextRequest,
   context: RouteContext
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/workflows/:id/steps/:id", "PATCH");
+  if (accessDenied) return accessDenied;
   try {
     const { stepId } = await context.params;
     const id = Number(stepId);

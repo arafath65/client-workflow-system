@@ -1,8 +1,11 @@
+import { authorizeBusinessApi } from "@/lib/business-access";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "@/lib/audit";
 
 export async function GET() {
+  const accessDenied = await authorizeBusinessApi("/api/files/next-number", "GET");
+  if (accessDenied) return accessDenied;
   try {
     // --------------------------------------------------
     // Check existing sequence

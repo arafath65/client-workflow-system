@@ -75,8 +75,14 @@ export const ModelName = {
   CalendarEvent: 'CalendarEvent',
   ThirdParty: 'ThirdParty',
   FileNumberSequence: 'FileNumberSequence',
+  FollowUp: 'FollowUp',
   AuditLog: 'AuditLog',
-  WorkflowActivityLog: 'WorkflowActivityLog'
+  WorkflowActivityLog: 'WorkflowActivityLog',
+  AccessRole: 'AccessRole',
+  AccessRoleAssignment: 'AccessRoleAssignment',
+  AccessRoleGrant: 'AccessRoleGrant',
+  CompanyProfile: 'CompanyProfile',
+  PaymentReceipt: 'PaymentReceipt'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -100,7 +106,11 @@ export const UserScalarFieldEnum = {
   username: 'username',
   passwordHash: 'passwordHash',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  isOwner: 'isOwner',
+  loginDisabled: 'loginDisabled',
+  sessionVersion: 'sessionVersion',
+  staffId: 'staffId'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -123,7 +133,9 @@ export type StaffScalarFieldEnum = (typeof StaffScalarFieldEnum)[keyof typeof St
 export const ClientScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  phone: 'phone',
   whatsapp: 'whatsapp',
+  email: 'email',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -144,6 +156,13 @@ export const ClientFileScalarFieldEnum = {
   openedAt: 'openedAt',
   completedAt: 'completedAt',
   cancelledAt: 'cancelledAt',
+  closedAt: 'closedAt',
+  deliveryReadyAt: 'deliveryReadyAt',
+  deliveredOn: 'deliveredOn',
+  deliveryMethod: 'deliveryMethod',
+  deliveryReference: 'deliveryReference',
+  deliveryHandedBy: 'deliveryHandedBy',
+  deliveryRecordedBy: 'deliveryRecordedBy',
   cancellationReason: 'cancellationReason',
   cancellationSettlement: 'cancellationSettlement',
   cancellationSettlementAmount: 'cancellationSettlementAmount',
@@ -348,6 +367,7 @@ export type FileChargeScalarFieldEnum = (typeof FileChargeScalarFieldEnum)[keyof
 
 export const ExpenseScalarFieldEnum = {
   id: 'id',
+  clientFileId: 'clientFileId',
   expenseDate: 'expenseDate',
   category: 'category',
   description: 'description',
@@ -446,6 +466,31 @@ export const FileNumberSequenceScalarFieldEnum = {
 export type FileNumberSequenceScalarFieldEnum = (typeof FileNumberSequenceScalarFieldEnum)[keyof typeof FileNumberSequenceScalarFieldEnum]
 
 
+export const FollowUpScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  phone: 'phone',
+  whatsapp: 'whatsapp',
+  service: 'service',
+  source: 'source',
+  status: 'status',
+  assignedStaffId: 'assignedStaffId',
+  callbackOn: 'callbackOn',
+  quoteSentOn: 'quoteSentOn',
+  invoiceSentOn: 'invoiceSentOn',
+  workflowTemplateId: 'workflowTemplateId',
+  email: 'email',
+  transferredAt: 'transferredAt',
+  deletedAt: 'deletedAt',
+  clientId: 'clientId',
+  fileId: 'fileId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FollowUpScalarFieldEnum = (typeof FollowUpScalarFieldEnum)[keyof typeof FollowUpScalarFieldEnum]
+
+
 export const AuditLogScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -488,6 +533,59 @@ export const WorkflowActivityLogScalarFieldEnum = {
 export type WorkflowActivityLogScalarFieldEnum = (typeof WorkflowActivityLogScalarFieldEnum)[keyof typeof WorkflowActivityLogScalarFieldEnum]
 
 
+export const AccessRoleScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  nameKey: 'nameKey',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AccessRoleScalarFieldEnum = (typeof AccessRoleScalarFieldEnum)[keyof typeof AccessRoleScalarFieldEnum]
+
+
+export const AccessRoleAssignmentScalarFieldEnum = {
+  userId: 'userId',
+  roleId: 'roleId'
+} as const
+
+export type AccessRoleAssignmentScalarFieldEnum = (typeof AccessRoleAssignmentScalarFieldEnum)[keyof typeof AccessRoleAssignmentScalarFieldEnum]
+
+
+export const AccessRoleGrantScalarFieldEnum = {
+  roleId: 'roleId',
+  permissionKey: 'permissionKey'
+} as const
+
+export type AccessRoleGrantScalarFieldEnum = (typeof AccessRoleGrantScalarFieldEnum)[keyof typeof AccessRoleGrantScalarFieldEnum]
+
+
+export const CompanyProfileScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  address: 'address',
+  phone: 'phone',
+  whatsapp: 'whatsapp',
+  email: 'email',
+  website: 'website',
+  logo: 'logo',
+  logoVersion: 'logoVersion',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CompanyProfileScalarFieldEnum = (typeof CompanyProfileScalarFieldEnum)[keyof typeof CompanyProfileScalarFieldEnum]
+
+
+export const PaymentReceiptScalarFieldEnum = {
+  paymentId: 'paymentId',
+  snapshot: 'snapshot',
+  logo: 'logo',
+  issuedAt: 'issuedAt'
+} as const
+
+export type PaymentReceiptScalarFieldEnum = (typeof PaymentReceiptScalarFieldEnum)[keyof typeof PaymentReceiptScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -496,12 +594,11 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
-export const UserOrderByRelevanceFieldEnum = {
-  username: 'username',
-  passwordHash: 'passwordHash'
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
 } as const
 
-export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const NullsOrder = {
@@ -510,6 +607,14 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const UserOrderByRelevanceFieldEnum = {
+  username: 'username',
+  passwordHash: 'passwordHash'
+} as const
+
+export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
 
 
 export const StaffOrderByRelevanceFieldEnum = {
@@ -524,7 +629,9 @@ export type StaffOrderByRelevanceFieldEnum = (typeof StaffOrderByRelevanceFieldE
 
 export const ClientOrderByRelevanceFieldEnum = {
   name: 'name',
-  whatsapp: 'whatsapp'
+  phone: 'phone',
+  whatsapp: 'whatsapp',
+  email: 'email'
 } as const
 
 export type ClientOrderByRelevanceFieldEnum = (typeof ClientOrderByRelevanceFieldEnum)[keyof typeof ClientOrderByRelevanceFieldEnum]
@@ -534,6 +641,10 @@ export const ClientFileOrderByRelevanceFieldEnum = {
   fileNumber: 'fileNumber',
   title: 'title',
   description: 'description',
+  deliveryMethod: 'deliveryMethod',
+  deliveryReference: 'deliveryReference',
+  deliveryHandedBy: 'deliveryHandedBy',
+  deliveryRecordedBy: 'deliveryRecordedBy',
   cancellationReason: 'cancellationReason'
 } as const
 
@@ -663,6 +774,17 @@ export const ThirdPartyOrderByRelevanceFieldEnum = {
 export type ThirdPartyOrderByRelevanceFieldEnum = (typeof ThirdPartyOrderByRelevanceFieldEnum)[keyof typeof ThirdPartyOrderByRelevanceFieldEnum]
 
 
+export const FollowUpOrderByRelevanceFieldEnum = {
+  name: 'name',
+  phone: 'phone',
+  whatsapp: 'whatsapp',
+  service: 'service',
+  email: 'email'
+} as const
+
+export type FollowUpOrderByRelevanceFieldEnum = (typeof FollowUpOrderByRelevanceFieldEnum)[keyof typeof FollowUpOrderByRelevanceFieldEnum]
+
+
 export const AuditLogOrderByRelevanceFieldEnum = {
   module: 'module',
   action: 'action',
@@ -688,4 +810,49 @@ export const WorkflowActivityLogOrderByRelevanceFieldEnum = {
 } as const
 
 export type WorkflowActivityLogOrderByRelevanceFieldEnum = (typeof WorkflowActivityLogOrderByRelevanceFieldEnum)[keyof typeof WorkflowActivityLogOrderByRelevanceFieldEnum]
+
+
+export const AccessRoleOrderByRelevanceFieldEnum = {
+  name: 'name',
+  nameKey: 'nameKey'
+} as const
+
+export type AccessRoleOrderByRelevanceFieldEnum = (typeof AccessRoleOrderByRelevanceFieldEnum)[keyof typeof AccessRoleOrderByRelevanceFieldEnum]
+
+
+export const AccessRoleGrantOrderByRelevanceFieldEnum = {
+  permissionKey: 'permissionKey'
+} as const
+
+export type AccessRoleGrantOrderByRelevanceFieldEnum = (typeof AccessRoleGrantOrderByRelevanceFieldEnum)[keyof typeof AccessRoleGrantOrderByRelevanceFieldEnum]
+
+
+export const CompanyProfileOrderByRelevanceFieldEnum = {
+  name: 'name',
+  address: 'address',
+  phone: 'phone',
+  whatsapp: 'whatsapp',
+  email: 'email',
+  website: 'website',
+  logoVersion: 'logoVersion'
+} as const
+
+export type CompanyProfileOrderByRelevanceFieldEnum = (typeof CompanyProfileOrderByRelevanceFieldEnum)[keyof typeof CompanyProfileOrderByRelevanceFieldEnum]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 

@@ -1,7 +1,8 @@
 
   "use client";
 
-  import { useState } from "react";
+  import ChoiceButtons from "@/app/components/ChoiceButtons";
+import { useState } from "react";
   import { useRouter } from "next/navigation";
 
   type WorkflowTemplate = {
@@ -50,11 +51,19 @@
   };
 
   type AddClientFileButtonProps = {
-    clientId: number;
+    clientId: number | null;
+    followUpId?: number;
+    preferredServiceTypeId?: number | null;
+    actionLabel?: string;
+    actionTheme?: "gold";
   };
 
   export default function AddClientFileButton({
     clientId,
+    followUpId,
+    preferredServiceTypeId,
+    actionLabel,
+    actionTheme,
   }: AddClientFileButtonProps) {
     const router = useRouter();
 
@@ -122,158 +131,22 @@
     const loadFormData = async () => {
       setLoadingData(true);
       setError("");
-
       try {
-        // ---------------------------------------------
-        // Load Service Types
-        // ---------------------------------------------
-
-        try {
-          const workflowResponse = await fetch(
-            "/api/workflows",
-            {
-              method: "GET",
-              cache: "no-store",
-            }
-          );
-
-          const workflowData = await readResponse(
-            workflowResponse
-          );
-
-          if (!workflowResponse.ok) {
-            throw new Error(
-              workflowData?.message ||
-                `Unable to load Service Types. HTTP ${workflowResponse.status}`
-            );
-          }
-
-          const workflows = Array.isArray(
-            workflowData?.workflows
-          )
-            ? workflowData.workflows
-            : [];
-
-          const activeWorkflows = workflows.filter(
-            (workflow: WorkflowTemplate) =>
-              workflow.status !== false
-          );
-
-          setServiceTypes(activeWorkflows);
-
-          console.log(
-            "Loaded Service Types:",
-            activeWorkflows
-          );
-        } catch (error) {
-          console.error(
-            "Service Type loading error:",
-            error
-          );
-
-          setServiceTypes([]);
-
-          setError(
-            error instanceof Error
-              ? error.message
-              : "Unable to load Service Types."
-          );
+        const response = await fetch("/api/files/options", { cache: "no-store" });
+        const data = await readResponse(response);
+        if (!response.ok) throw new Error(data.message || "Unable to load file options.");
+        const available: WorkflowTemplate[] = data.workflows ?? [];
+        setServiceTypes(available);
+        if (preferredServiceTypeId && available.some((item) => item.id === preferredServiceTypeId)) {
+          handleServiceTypeChange(String(preferredServiceTypeId), available);
         }
-
-        // ---------------------------------------------
-        // Load Document Types
-        // ---------------------------------------------
-
-        try {
-          const documentTypeResponse = await fetch(
-            "/api/document-types",
-            {
-              method: "GET",
-              cache: "no-store",
-            }
-          );
-
-          const documentTypeData = await readResponse(
-            documentTypeResponse
-          );
-
-          if (!documentTypeResponse.ok) {
-            console.error(
-              "Document Type API error:",
-              documentTypeData
-            );
-
-            setDocumentTypes([]);
-          } else {
-            const types = Array.isArray(
-              documentTypeData?.documentTypes
-            )
-              ? documentTypeData.documentTypes
-              : [];
-
-            const activeDocumentTypes = types.filter(
-              (documentType: DocumentType) =>
-                documentType.status !== false
-            );
-
-            setDocumentTypes(activeDocumentTypes);
-          }
-        } catch (error) {
-          console.error(
-            "Document Type loading error:",
-            error
-          );
-
-          setDocumentTypes([]);
-        }
-
-        // ---------------------------------------------
-        // Load Third Parties
-        // ---------------------------------------------
-
-        try {
-          const thirdPartyResponse = await fetch(
-            "/api/third-parties",
-            {
-              method: "GET",
-              cache: "no-store",
-            }
-          );
-
-          const thirdPartyData = await readResponse(
-            thirdPartyResponse
-          );
-
-          if (!thirdPartyResponse.ok) {
-            console.error(
-              "Third Party API error:",
-              thirdPartyData
-            );
-
-            setThirdParties([]);
-          } else {
-            const thirdParties = Array.isArray(
-              thirdPartyData?.thirdParties
-            )
-              ? thirdPartyData.thirdParties
-              : [];
-
-            const activeThirdParties =
-              thirdParties.filter(
-                (thirdParty: ThirdParty) =>
-                  thirdParty.status !== false
-              );
-
-            setThirdParties(activeThirdParties);
-          }
-        } catch (error) {
-          console.error(
-            "Third Party loading error:",
-            error
-          );
-
-          setThirdParties([]);
-        }
+        setDocumentTypes(data.documentTypes ?? []);
+        setThirdParties(data.thirdParties ?? []);
+      } catch (error) {
+        setServiceTypes([]);
+        setDocumentTypes([]);
+        setThirdParties([]);
+        setError(error instanceof Error ? error.message : "Unable to load file options.");
       } finally {
         setLoadingData(false);
       }
@@ -413,7 +286,7 @@
         status: item.language.status,
       }));
 
-    const handleServiceTypeChange = (value: string) => {
+    const handleServiceTypeChange = (value: string, available = serviceTypes) => {
       setServiceTypeId(value);
       setDiscountAmount("");
       setError("");
@@ -426,7 +299,7 @@
         return;
       }
 
-      const selectedWorkflow = serviceTypes.find(
+      const selectedWorkflow = available.find(
         (workflow) => String(workflow.id) === value
       );
 
@@ -748,6 +621,7 @@
             },
             body: JSON.stringify({
               clientId,
+              followUpId,
 
               workflowTemplateId:
                 Number(serviceTypeId),
@@ -819,6 +693,7 @@
         setDocuments([]);
         setError("");
 
+        if (followUpId && data?.file?.id) router.push("/files/" + data.file.id);
         router.refresh();
       } catch (error) {
         console.error(
@@ -849,28 +724,29 @@
         <button
           type="button"
           onClick={handleOpen}
-          className="rounded-lg bg-black px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#f9a800] hover:text-black"
+          className={actionTheme === "gold"
+            ? "rounded-lg border border-[#b67a2a] bg-[#ffcb62] px-4 py-2.5 text-xs font-semibold text-[#302102] shadow-[inset_0_-2px_0_#b67a2a] transition hover:bg-[#ffdb8b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a5a06]"
+            : "rounded-lg bg-black px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#f9a800] hover:text-black"}
         >
-          + New File
+          {actionLabel ?? (followUpId ? "Convert to Job File" : "+ New File")}
         </button>
 
         {/* Modal */}
 
         {open && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl bg-white shadow-xl">
+            <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl bg-[var(--workspace-canvas,#e8ebee)] shadow-xl">
 
               {/* Header */}
 
-              <div className="flex shrink-0 items-start justify-between border-b border-black/10 px-6 py-5">
-                <div>
+              <div className="workspace-hero job-file-modal-header">
+                <div className="workspace-hero-copy min-w-0">
                   <h2 className="text-lg font-semibold">
-                    Create New File
+                    {followUpId ? "Convert to Job File" : "Create New File"}
                   </h2>
 
-                  <p className="mt-1 text-xs text-black/40">
-                    Create a new service file for this
-                    client.
+                  <p>
+                    {followUpId ? "Choose a service and create the job from this enquiry." : "Create a new service file for this client."}
                   </p>
                 </div>
 
@@ -878,7 +754,8 @@
                   type="button"
                   onClick={handleClose}
                   disabled={saving}
-                  className="text-lg text-black/30 hover:text-black"
+                  aria-label="Close job file form"
+                  className="app-action-close grid place-items-center"
                 >
                   ×
                 </button>
@@ -980,7 +857,7 @@
                       Service Type
                     </label>
 
-                    <select
+                    <ChoiceButtons pickerLabel="Service type" searchable
                       value={serviceTypeId}
                       onChange={(e) =>
                         handleServiceTypeChange(e.target.value)
@@ -1006,7 +883,7 @@
                           </option>
                         )
                       )}
-                    </select>
+                    </ChoiceButtons>
 
                     {!loadingData &&
                       serviceTypes.length === 0 && (
@@ -1034,7 +911,7 @@
                       </span>
                     </label>
 
-                    <select
+                    <ChoiceButtons pickerLabel="Third party" searchable
                       value={thirdPartyId}
                       onChange={(e) =>
                         setThirdPartyId(e.target.value)
@@ -1058,7 +935,7 @@
                           </option>
                         )
                       )}
-                    </select>
+                    </ChoiceButtons>
                   </div>
 
                   {/* Pricing */}
@@ -1166,7 +1043,7 @@
                                       Document Type *
                                     </label>
 
-                                    <select
+                                    <ChoiceButtons pickerLabel="Document type" searchable
                                       value={
                                         document.documentTypeId
                                       }
@@ -1220,7 +1097,7 @@
                                           );
                                         }
                                       )}
-                                    </select>
+                                    </ChoiceButtons>
 
                                     {selectedType?.description && (
                                       <p className="mt-1.5 text-[10px] text-black/35">
@@ -1391,9 +1268,9 @@
                             </label>
 
                             <input
-                              type="number"
-                              min="0"
-                              step="0.01"
+                              type="text"
+                              inputMode="decimal"
+                              pattern="[0-9]+(?:[.][0-9]{1,2})?"
                               value={discountAmount}
                               onChange={(e) =>
                                 setDiscountAmount(
@@ -1438,9 +1315,9 @@
                           </label>
 
                           <input
-                            type="number"
-                            min="0"
-                            step="0.01"
+                            type="text"
+                            inputMode="decimal"
+                            pattern="[0-9]+(?:[.][0-9]{1,2})?"
                             value={baseAmount}
                             onChange={(e) =>
                               setBaseAmount(e.target.value)
@@ -1514,9 +1391,9 @@
                                 </label>
 
                                 <input
-                                  type="number"
-                                  min="0"
-                                  step="0.01"
+                                  type="text"
+                                  inputMode="decimal"
+                                  pattern="[0-9]+(?:[.][0-9]{1,2})?"
                                   value={discountAmount}
                                   onChange={(e) =>
                                     setDiscountAmount(e.target.value)
@@ -1588,7 +1465,7 @@
                       type="button"
                       onClick={handleClose}
                       disabled={saving}
-                      className="rounded-lg border border-black/10 px-4 py-2.5 text-xs font-medium hover:bg-black/[0.03]"
+                      className="rounded-lg border border-black/10 px-4 py-2.5 text-xs font-medium hover:bg-black/[0.03] app-red-action"
                     >
                       Cancel
                     </button>

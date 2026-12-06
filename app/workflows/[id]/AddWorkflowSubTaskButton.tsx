@@ -1,5 +1,6 @@
 "use client";
 
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -259,7 +260,7 @@ export default function AddWorkflowSubTaskButton({
                     </span>
                   </label>
 
-                  <select
+                  <ChoiceButtons pickerLabel="Subtask staff" searchable
                     id={`subtask-staff-${workflowStepId}`}
                     value={defaultStaffId}
                     onChange={(e) =>
@@ -287,7 +288,7 @@ export default function AddWorkflowSubTaskButton({
                           : ""}
                       </option>
                     ))}
-                  </select>
+                  </ChoiceButtons>
 
                   <p className="mt-2 text-[10px] text-black/40">
                     Used as the template-level

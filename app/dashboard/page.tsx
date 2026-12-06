@@ -1,17 +1,22 @@
+import { authorizeBusinessPage } from "@/lib/business-access";
+import { allowsRoute } from "@/lib/access-routes";
+import { readSessionCookie } from "@/lib/request-session";
 import Navigation from "../components/Navigation";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import LogoutButton from "./LogoutButton";
 
 export default async function DashboardPage() {
+  const actor = await authorizeBusinessPage("/dashboard");
+  const showPayments = allowsRoute(actor, "/payments", "GET");
+  const showFiles = allowsRoute(actor, "/files", "GET");
+  const showCalendar = allowsRoute(actor, "/calendar", "GET");
   // --------------------------------------------------
   // Authentication
   // --------------------------------------------------
-  const cookieStore = await cookies();
-  const sessionUser = cookieStore.get("session_user");
+  const sessionUser = (await readSessionCookie());
 
   if (!sessionUser?.value) {
     redirect("/login");
@@ -70,7 +75,7 @@ export default async function DashboardPage() {
     }),
 
     // Calculate outstanding balance across ALL client files.
-    prisma.clientFile.findMany({
+    showPayments ? prisma.clientFile.findMany({
       where: {
         status: {
           not: "CANCELLED",
@@ -104,9 +109,9 @@ export default async function DashboardPage() {
           },
         },
       },
-    }),
+    }) : [],
 
-    prisma.calendarEvent.count({
+    showCalendar ? prisma.calendarEvent.count({
       where: {
         status: "SCHEDULED",
         startAt: {
@@ -114,10 +119,10 @@ export default async function DashboardPage() {
           lt: startOfFourthDaySriLanka,
         },
       },
-    }),
+    }) : 0,
 
-    // Active or on-hold workflow tasks that need attention.
-    prisma.workflowTask.findMany({
+    // These tasks include client and file details.
+    showFiles ? prisma.workflowTask.findMany({
       where: {
         status: {
           in: ["ACTIVE", "ON_HOLD"],
@@ -153,7 +158,7 @@ export default async function DashboardPage() {
           },
         },
       },
-    }),
+    }) : [],
   ]);
 
   const outstandingItems = outstandingFiles
@@ -192,7 +197,7 @@ export default async function DashboardPage() {
   // --------------------------------------------------
   // Next 3 Days Task Load
   // --------------------------------------------------
-  const upcomingTasks = await prisma.calendarEvent.findMany({
+  const upcomingTasks = showCalendar ? await prisma.calendarEvent.findMany({
     where: {
       status: "SCHEDULED",
       startAt: {
@@ -221,26 +226,23 @@ export default async function DashboardPage() {
         },
       },
     },
-  });
+  }) : [];
 
   // --------------------------------------------------
   // Recent Files
   // --------------------------------------------------
-  const recentFiles = await prisma.clientFile.findMany({
+  const recentFiles = showFiles ? await prisma.clientFile.findMany({
     take: 5,
-    orderBy: {
-      createdAt: "desc",
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      fileNumber: true,
+      title: true,
+      status: true,
+      createdAt: true,
+      client: { select: { name: true } },
     },
-    include: {
-      client: {
-        select: {
-          id: true,
-          name: true,
-          whatsapp: true,
-        },
-      },
-    },
-  });
+  }) : [];
 
   return (
     <main className="min-h-screen bg-[#f6f6f4] text-[#171717]">
@@ -289,7 +291,7 @@ export default async function DashboardPage() {
       {/* Main Content */}
       <section className="mx-auto max-w-7xl px-6 py-8">
         {/* Page Heading */}
-        <div>
+        <div className="workspace-hero workspace-hero-copy">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f9a800]">
             Overview
           </p>
@@ -305,7 +307,7 @@ export default async function DashboardPage() {
         </div>
 
         {/* Dashboard Cards */}
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="compact-summary compact-summary-leading mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <DashboardCard
             title="Clients"
             value={clientCount.toString()}
@@ -324,17 +326,19 @@ export default async function DashboardPage() {
             description="Pending and active tasks"
           />
 
-          <DashboardCard
-            title="Outstanding"
-            value={`LKR ${formatCurrency(totalOutstanding)}`}
-            description="Total outstanding across all files"
-          />
+          {showPayments && (
+            <DashboardCard
+              title="Outstanding"
+              value={`LKR ${formatCurrency(totalOutstanding)}`}
+              description="Total outstanding across all files"
+            />
+          )}
         </div>
 
         {/* Lower Dashboard Area */}
-        <div className="mt-6 grid gap-6 lg:grid-cols-3">
+        {(showFiles || showCalendar) && <div className={"mt-6 grid gap-6" + (showFiles && showCalendar ? " lg:grid-cols-3" : "")}>
           {/* Recent Files */}
-          <div className="rounded-xl border border-black/10 bg-white p-5 lg:col-span-2">
+          {showFiles && <div className={"rounded-xl border border-black/10 bg-white p-5" + (showCalendar ? " lg:col-span-2" : "")}>
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-sm font-semibold">
@@ -414,10 +418,10 @@ export default async function DashboardPage() {
                 ))}
               </div>
             )}
-          </div>
+          </div>}
 
           {/* Next 3 Days Task Load */}
-          <div className="rounded-xl border border-black/10 bg-white p-5">
+          {showCalendar && <div className="rounded-xl border border-black/10 bg-white p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-sm font-semibold">
@@ -486,11 +490,11 @@ export default async function DashboardPage() {
                 ) : null}
               </div>
             )}
-          </div>
-        </div>
+          </div>}
+        </div>}
 
         {/* Attention Required */}
-        <div className="mt-6 rounded-xl border border-black/10 bg-white p-5">
+        {(showPayments || showFiles) && <div className="mt-6 rounded-xl border border-black/10 bg-white p-5">
           <div>
             <h2 className="text-sm font-semibold">
               Attention Required
@@ -501,9 +505,9 @@ export default async function DashboardPage() {
             </p>
           </div>
 
-          <div className="mt-5 grid gap-5 lg:grid-cols-2">
+          <div className={"mt-5 grid gap-5" + (showPayments && showFiles ? " lg:grid-cols-2" : "")}>
             {/* Outstanding Payments */}
-            <AttentionPanel title="Outstanding Payments" subtitle="Files with unpaid balance" href="/payments">
+            {showPayments && <AttentionPanel title="Outstanding Payments" subtitle="Files with unpaid balance" href="/payments">
               {outstandingItems.length === 0 ? (
                 <EmptyAttention text="No outstanding payments" />
               ) : (
@@ -527,10 +531,10 @@ export default async function DashboardPage() {
                   ) : null}
                 </>
               )}
-            </AttentionPanel>
+            </AttentionPanel>}
 
             {/* Workflow Attention */}
-            <AttentionPanel title="Workflow Attention" subtitle="Active or on-hold workflow tasks" href="/files">
+            {showFiles && <AttentionPanel title="Workflow Attention" subtitle="Active or on-hold workflow tasks" href="/files">
               {workflowAttentionTasks.length === 0 ? (
                 <EmptyAttention text="No workflow tasks need attention" />
               ) : (
@@ -561,9 +565,9 @@ export default async function DashboardPage() {
                   ) : null}
                 </>
               )}
-            </AttentionPanel>
+            </AttentionPanel>}
           </div>
-        </div>
+        </div>}
 
       </section>
     </main>

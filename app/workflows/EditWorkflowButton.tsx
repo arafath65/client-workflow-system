@@ -1,5 +1,6 @@
 "use client";
 
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import { FormEvent, useState } from "react";
 
 type StaffData = {
@@ -243,7 +244,7 @@ export default function EditWorkflowButton({
       <button
         type="button"
         onClick={handleOpen}
-        className="text-xs font-medium text-black/40 transition hover:text-black"
+        className="text-xs font-medium text-black/40 transition hover:text-black app-edit-action"
       >
         Edit
       </button>
@@ -367,7 +368,7 @@ export default function EditWorkflowButton({
                     <span className="text-red-500">*</span>
                   </label>
 
-                  <select
+                  <ChoiceButtons pickerLabel="Document type" searchable
                     value={documentTypeId}
                     onChange={(event) =>
                       setDocumentTypeId(
@@ -396,7 +397,7 @@ export default function EditWorkflowButton({
                         </option>
                       )
                     )}
-                  </select>
+                  </ChoiceButtons>
 
                   {documentTypeError && (
                     <p className="mt-1.5 text-xs text-red-500">
@@ -417,9 +418,9 @@ export default function EditWorkflowButton({
                   <input
                     id={`edit-workflow-price-${workflow.id}`}
                     name="baseAmount"
-                    type="number"
-                    min="0"
-                    step="0.01"
+                    type="text"
+                    inputMode="decimal"
+                    pattern="[0-9]+(?:[.][0-9]{1,2})?"
                     value={baseAmount}
                     onChange={(event) =>
                       setBaseAmount(
@@ -441,7 +442,7 @@ export default function EditWorkflowButton({
                   Default Responsible Staff
                 </label>
 
-                <select
+                <ChoiceButtons pickerLabel="Default staff" searchable
                   id={`edit-workflow-staff-${workflow.id}`}
                   value={defaultStaffId}
                   onChange={(event) =>
@@ -467,7 +468,7 @@ export default function EditWorkflowButton({
                       {member.name}
                     </option>
                   ))}
-                </select>
+                </ChoiceButtons>
 
                 {staffLoading && (
                   <p className="mt-1.5 text-xs text-black/40">
@@ -487,7 +488,7 @@ export default function EditWorkflowButton({
                   type="button"
                   onClick={() => setOpen(false)}
                   disabled={loading}
-                  className="rounded-lg border border-black/10 px-4 py-2.5 text-xs font-medium text-black/50 transition hover:bg-black/5 hover:text-black disabled:opacity-50"
+                  className="rounded-lg border border-black/10 px-4 py-2.5 text-xs font-medium text-black/50 transition hover:bg-black/5 hover:text-black disabled:opacity-50 app-red-action"
                 >
                   Cancel
                 </button>

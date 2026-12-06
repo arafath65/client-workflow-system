@@ -1,3 +1,4 @@
+import { authorizeBusinessApi } from "@/lib/business-access";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "@/lib/audit";
@@ -131,6 +132,8 @@ export async function GET(
   _request: NextRequest,
   { params }: RouteContext
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/files/:id/installments", "GET");
+  if (accessDenied) return accessDenied;
   try {
     const { id } = await params;
     const clientFileId = parseFileId(id);
@@ -177,6 +180,8 @@ export async function POST(
   request: NextRequest,
   { params }: RouteContext
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/files/:id/installments", "POST");
+  if (accessDenied) return accessDenied;
   try {
     const { id } = await params;
     const clientFileId = parseFileId(id);
@@ -393,6 +398,8 @@ export async function PATCH(
   request: NextRequest,
   { params }: RouteContext
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/files/:id/installments", "PATCH");
+  if (accessDenied) return accessDenied;
   try {
     const { id } = await params;
     const clientFileId = parseFileId(id);

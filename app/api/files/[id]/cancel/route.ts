@@ -1,516 +1,142 @@
-import { NextRequest, NextResponse } from "next/server";
+import { authorizeBusinessApi } from "@/lib/business-access";
+import { cancellableFileWhere } from "@/lib/file-cancellation";
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "@/lib/audit";
-import {
-  FileCancellationSettlement,
-  FileStatus,
-  TaskStatus,
-  CalendarEventStatus,
-} from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
+import { NextRequest, NextResponse } from "next/server";
 
-type RouteContext = {
-  params: Promise<{ id: string }>;
-};
+type RouteContext = { params: Promise<{ id: string }> };
 
-const SETTLEMENTS = [
-  "NO_PAYMENT",
-  "REFUND_PAID",
-  "NON_REFUNDABLE",
-  "TRANSFER_CREDIT",
-] as const;
+const blocked = "Only files with no recorded payments and no work started can be cancelled.";
 
-type Settlement = (typeof SETTLEMENTS)[number];
-
-function parseFileId(value: string) {
-  const id = Number(value);
-  return Number.isInteger(id) && id > 0 ? id : null;
+function fail(message: string, status: number) {
+  return NextResponse.json({ success: false, message }, { status });
 }
 
-function isSettlement(value: unknown): value is Settlement {
-  return (
-    typeof value === "string" &&
-    SETTLEMENTS.includes(value as Settlement)
-  );
+async function parseFileId(params: RouteContext["params"]) {
+  const id = Number((await params).id);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
-function decimalToNumber(value: unknown) {
-  return Number(value ?? 0);
-}
+export async function GET(_request: NextRequest, { params }: RouteContext) {
+  const denied = await authorizeBusinessApi("/api/files/:id/cancel", "GET");
+  if (denied) return denied;
+  const id = await parseFileId(params);
+  if (id === null) return fail("Invalid file ID.", 400);
 
-async function getCancellationDetails(fileId: number) {
-  const clientFile = await prisma.clientFile.findUnique({
-    where: { id: fileId },
-    select: {
-      id: true,
-      fileNumber: true,
-      title: true,
-      status: true,
-      client: {
-        select: { name: true },
-      },
-      fileWorkflows: {
-        select: { finalAmount: true },
-      },
-      charges: {
-        select: { totalAmount: true },
-      },
-      payments: {
-        where: { status: "CLEARED" },
-        select: { amount: true },
-      },
-    },
-  });
-
-  if (!clientFile) {
-    return null;
-  }
-
-  const workflowFees = clientFile.fileWorkflows.reduce(
-    (sum, workflow) =>
-      sum + decimalToNumber(workflow.finalAmount),
-    0
-  );
-
-  const extraCharges = clientFile.charges.reduce(
-    (sum, charge) =>
-      sum + decimalToNumber(charge.totalAmount),
-    0
-  );
-
-  const totalPaid = clientFile.payments.reduce(
-    (sum, payment) =>
-      sum + decimalToNumber(payment.amount),
-    0
-  );
-
-  const totalAmount = workflowFees + extraCharges;
-  const outstanding = Math.max(totalAmount - totalPaid, 0);
-
-  const targetFiles = await prisma.clientFile.findMany({
-    where: {
-      id: { not: fileId },
-      status: {
-        in: [FileStatus.OPEN, FileStatus.IN_PROGRESS, FileStatus.ON_HOLD],
-      },
-    },
-    select: {
-      id: true,
-      fileNumber: true,
-      title: true,
-      client: {
-        select: { name: true },
-      },
-    },
-    orderBy: { createdAt: "desc" },
-    take: 250,
-  });
-
-  return {
-    id: clientFile.id,
-    fileNumber: clientFile.fileNumber,
-    title: clientFile.title,
-    clientName: clientFile.client.name,
-    status: clientFile.status,
-    totalAmount,
-    totalPaid,
-    outstanding,
-    targetFiles: targetFiles.map((file) => ({
-      id: file.id,
-      fileNumber: file.fileNumber,
-      title: file.title,
-      clientName: file.client.name,
-    })),
-  };
-}
-
-export async function GET(
-  _request: NextRequest,
-  { params }: RouteContext
-) {
   try {
-    const { id } = await params;
-    const fileId = parseFileId(id);
-
-    if (fileId === null) {
-      return NextResponse.json(
-        { success: false, message: "Invalid file ID." },
-        { status: 400 }
-      );
-    }
-
-    const details = await getCancellationDetails(fileId);
-
-    if (!details) {
-      return NextResponse.json(
-        { success: false, message: "Client file not found." },
-        { status: 404 }
-      );
-    }
-
-    return NextResponse.json({
-      success: true,
-      ...details,
+    const file = await prisma.clientFile.findUnique({ where: { id }, select: { id: true, status: true } });
+    if (!file) return fail("Client file not found.", 404);
+    const eligible = await prisma.clientFile.findFirst({
+      where: { id, ...cancellableFileWhere }, select: { id: true },
     });
+    if (!eligible) return fail(blocked, 409);
+    return NextResponse.json({ success: true, ...file });
   } catch (error) {
     console.error("Load cancellation details error:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        message: "Unable to load cancellation details.",
-      },
-      { status: 500 }
-    );
+    return fail("Unable to load cancellation details.", 500);
   }
 }
 
-export async function POST(
-  request: NextRequest,
-  { params }: RouteContext
-) {
+export async function POST(request: NextRequest, { params }: RouteContext) {
+  const denied = await authorizeBusinessApi("/api/files/:id/cancel", "POST");
+  if (denied) return denied;
+  const id = await parseFileId(params);
+  if (id === null) return fail("Invalid file ID.", 400);
+
+  const body = await request.json().catch(() => null);
+  const reason = typeof body?.reason === "string" ? body.reason.trim() : "";
+  if (!reason) return fail("Cancellation reason is required.", 400);
+  if (reason.length > 1000) return fail("Cancellation reason is too long.", 400);
+  if ((body.settlement !== undefined && body.settlement !== "NO_PAYMENT") ||
+      body.transferTargetClientFileId != null) {
+    return fail("Cancellation does not refund or transfer payments.", 400);
+  }
+
   try {
-    const { id } = await params;
-    const fileId = parseFileId(id);
+    const result = await prisma.$transaction(async (tx) => {
+      const file = await tx.clientFile.findUnique({
+        where: { id },
+        select: { fileNumber: true, client: { select: { name: true } } },
+      });
+      if (!file) return { status: "missing" as const };
 
-    if (fileId === null) {
-      return NextResponse.json(
-        { success: false, message: "Invalid file ID." },
-        { status: 400 }
-      );
-    }
-
-    const body = await request.json();
-    const reason =
-      typeof body.reason === "string"
-        ? body.reason.trim()
-        : "";
-    const settlementValue = body.settlement;
-    const settlement = isSettlement(settlementValue)
-      ? settlementValue
-      : null;
-
-    const rawTarget = body.transferTargetClientFileId;
-    const transferTargetClientFileId =
-      rawTarget === null ||
-      rawTarget === undefined ||
-      rawTarget === ""
-        ? null
-        : Number(rawTarget);
-
-    if (!reason) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Cancellation reason is required.",
+      const updated = await tx.clientFile.updateMany({
+        where: { id, ...cancellableFileWhere },
+        data: {
+          status: "CANCELLED",
+          cancelledAt: new Date(),
+          cancellationReason: reason,
+          cancellationSettlement: "NO_PAYMENT",
+          cancellationSettlementAmount: 0,
+          cancellationTransferTargetFileId: null,
         },
-        { status: 400 }
-      );
-    }
+      });
+      if (updated.count !== 1) return { status: "blocked" as const };
 
-    if (reason.length > 1000) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Cancellation reason is too long.",
-        },
-        { status: 400 }
-      );
-    }
-
-    if (!settlement) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Valid payment settlement is required.",
-        },
-        { status: 400 }
-      );
-    }
-
-    const details = await getCancellationDetails(fileId);
-
-    if (!details) {
-      return NextResponse.json(
-        { success: false, message: "Client file not found." },
-        { status: 404 }
-      );
-    }
-
-    if (details.status === FileStatus.CANCELLED) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "This file is already cancelled.",
-        },
-        { status: 400 }
-      );
-    }
-
-    if (details.status === FileStatus.COMPLETED) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Completed files cannot be cancelled.",
-        },
-        { status: 400 }
-      );
-    }
-
-    if (details.totalPaid <= 0 && settlement !== "NO_PAYMENT") {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "No payment exists. Select No payment received.",
-        },
-        { status: 400 }
-      );
-    }
-
-    if (details.totalPaid > 0 && settlement === "NO_PAYMENT") {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "A paid file requires a payment settlement choice.",
-        },
-        { status: 400 }
-      );
-    }
-
-    let transferTargetId: number | null = null;
-
-    if (settlement === "TRANSFER_CREDIT") {
-      const parsedTransferTargetId =
-        Number(transferTargetClientFileId);
-
-      transferTargetId =
-        Number.isInteger(parsedTransferTargetId) &&
-        parsedTransferTargetId > 0
-          ? parsedTransferTargetId
-          : null;
-
-      if (transferTargetId === null) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "A target client file is required for credit transfer.",
-          },
-          { status: 400 }
-        );
-      }
-
-      if (transferTargetId === fileId) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "The cancelled file cannot be its own credit target.",
-          },
-          { status: 400 }
-        );
-      }
-
-      const target = await prisma.clientFile.findFirst({
-        where: {
-          id: transferTargetId,
-          status: {
-            in: [
-              FileStatus.OPEN,
-              FileStatus.IN_PROGRESS,
-              FileStatus.ON_HOLD,
-            ],
-          },
-        },
+      const tasks = await tx.workflowTask.findMany({
+        where: { fileWorkflow: { clientFileId: id }, status: "PENDING" },
         select: { id: true },
       });
-
-      if (!target) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "Selected target file was not found or is not active.",
-          },
-          { status: 400 }
-        );
-      }
-    }
-
-    const existingCancellation = await prisma.clientFile.findUnique({
-      where: { id: fileId },
-      select: { status: true },
-    });
-
-    if (!existingCancellation || existingCancellation.status === FileStatus.CANCELLED) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "This file can no longer be cancelled.",
-        },
-        { status: 409 }
-      );
-    }
-
-    await prisma.$transaction(async (tx) => {
-      const activeTasks = await tx.workflowTask.findMany({
-        where: {
-          fileWorkflow: {
-            clientFileId: fileId,
-          },
-          status: {
-            in: [
-              TaskStatus.PENDING,
-              TaskStatus.ACTIVE,
-              TaskStatus.ON_HOLD,
-            ],
-          },
-        },
-        select: {
-          id: true,
-          status: true,
-        },
-      });
-
-      if (activeTasks.length > 0) {
+      if (tasks.length) {
+        const ids = tasks.map((task) => task.id);
         await tx.taskHistory.createMany({
-          data: activeTasks.map((task) => ({
-            workflowTaskId: task.id,
-            oldStatus: task.status,
-            newStatus: TaskStatus.CANCELLED,
+          data: ids.map((taskId) => ({
+            workflowTaskId: taskId,
+            oldStatus: "PENDING",
+            newStatus: "CANCELLED",
             remarks: "Task cancelled because client file was cancelled.",
           })),
         });
-
-        await tx.workflowTask.updateMany({
-          where: {
-            id: {
-              in: activeTasks.map((task) => task.id),
-            },
-          },
-          data: {
-            status: TaskStatus.CANCELLED,
-          },
-        });
-
         await tx.fileWorkflowSubTask.updateMany({
-          where: {
-            workflowTaskId: {
-              in: activeTasks.map((task) => task.id),
-            },
-            status: {
-              in: [
-                TaskStatus.PENDING,
-                TaskStatus.ACTIVE,
-                TaskStatus.ON_HOLD,
-              ],
-            },
-          },
-          data: {
-            status: TaskStatus.CANCELLED,
-          },
+          where: { workflowTaskId: { in: ids }, status: "PENDING" },
+          data: { status: "CANCELLED" },
+        });
+        await tx.workflowTask.updateMany({
+          where: { id: { in: ids } }, data: { status: "CANCELLED" },
         });
       }
-
-      // ----------------------------------------------
-      // Settlement handling
-      // ----------------------------------------------
-      // REFUND_PAID means the money was returned to the
-      // client. Keep the original payment row for history,
-      // but mark it REFUNDED so it no longer contributes
-      // to current received totals.
-      if (settlement === "REFUND_PAID") {
-        await tx.payment.updateMany({
-          where: {
-            clientFileId: fileId,
-            status: "CLEARED",
-          },
-          data: {
-            status: "REFUNDED",
-          },
-        });
-      }
-
-      // A cancelled file has no future installment due.
-      // Preserve the installment records, but mark any
-      // active/paid installment as CANCELLED for history.
       await tx.paymentInstallment.updateMany({
-        where: {
-          clientFileId: fileId,
-          status: {
-            in: [
-              "PENDING",
-              "PARTIALLY_PAID",
-              "PAID",
-            ],
-          },
-        },
-        data: {
-          status: "CANCELLED",
-        },
+        where: { clientFileId: id, status: { in: ["PENDING", "PARTIALLY_PAID", "PAID"] } },
+        data: { status: "CANCELLED" },
       });
-
       await tx.fileWorkflow.updateMany({
-        where: {
-          clientFileId: fileId,
-          status: {
-            not: "CANCELLED",
-          },
-        },
-        data: {
-          status: "CANCELLED",
-          completedAt: null,
-        },
+        where: { clientFileId: id, status: "NOT_STARTED" }, data: { status: "CANCELLED" },
       });
-
+      await tx.fileWorkflowDocument.updateMany({
+        where: { fileWorkflow: { clientFileId: id }, status: "NOT_STARTED" },
+        data: { status: "CANCELLED" },
+      });
       await tx.calendarEvent.updateMany({
-        where: {
-          clientFileId: fileId,
-          status: CalendarEventStatus.SCHEDULED,
-        },
-        data: {
-          status: CalendarEventStatus.CANCELLED,
-        },
+        where: { clientFileId: id, status: "SCHEDULED" }, data: { status: "CANCELLED" },
       });
+      return { status: "cancelled" as const, file };
+    }, { isolationLevel: "Serializable" });
 
-      await tx.clientFile.update({
-        where: { id: fileId },
-        data: {
-          status: FileStatus.CANCELLED,
-          cancelledAt: new Date(),
-          cancellationReason: reason,
-          cancellationSettlement:
-            settlement as FileCancellationSettlement,
-          cancellationSettlementAmount: details.totalPaid,
-          cancellationTransferTargetFileId:
-            transferTargetId,
-        },
-      });
-    });
+    if (result.status === "missing") return fail("Client file not found.", 404);
+    if (result.status === "blocked") return fail(blocked, 409);
 
     await writeAuditLog({
       module: "FILES",
       action: "CANCEL",
       entity: "CLIENT_FILE",
-      entityId: fileId,
-      description: `Client file ${details.fileNumber} cancelled.`,
+      entityId: id,
+      description: `Client file ${result.file.fileNumber} cancelled.`,
       metadata: {
-        fileNumber: details.fileNumber,
-        clientName: details.clientName,
+        fileNumber: result.file.fileNumber,
+        clientName: result.file.client.name,
         reason,
-        settlement,
-        settlementAmount: details.totalPaid,
-        transferTargetFileId: transferTargetId,
+        settlement: "NO_PAYMENT",
+        settlementAmount: 0,
+        transferTargetFileId: null,
       },
     });
-
-    return NextResponse.json({
-      success: true,
-      message: "Client file cancelled successfully.",
-    });
+    return NextResponse.json({ success: true, message: "Client file cancelled successfully." });
   } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034") {
+      return fail("File details changed. Review the file and try again.", 409);
+    }
     console.error("Cancel file error:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        message: "Unable to cancel client file.",
-      },
-      { status: 500 }
-    );
+    return fail("Unable to cancel client file.", 500);
   }
 }

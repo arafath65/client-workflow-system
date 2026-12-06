@@ -85,7 +85,7 @@ export default function EditStaffButton({ staff }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="text-xs font-medium text-black/40 transition hover:text-black"
+        className="text-xs font-medium text-black/40 transition hover:text-black app-edit-action"
       >
         Edit
       </button>
@@ -201,7 +201,7 @@ export default function EditStaffButton({ staff }: Props) {
                   type="button"
                   onClick={() => setOpen(false)}
                   disabled={loading}
-                  className="rounded-lg border border-black/10 px-4 py-2.5 text-xs font-medium text-black/50 transition hover:bg-black/5 hover:text-black disabled:opacity-50"
+                  className="rounded-lg border border-black/10 px-4 py-2.5 text-xs font-medium text-black/50 transition hover:bg-black/5 hover:text-black disabled:opacity-50 app-red-action"
                 >
                   Cancel
                 </button>

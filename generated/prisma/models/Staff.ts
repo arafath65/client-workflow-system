@@ -247,6 +247,8 @@ export type StaffWhereInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskListRelationFilter
   fileSubTasks?: Prisma.FileWorkflowSubTaskListRelationFilter
   workflowTemplates?: Prisma.WorkflowTemplateListRelationFilter
+  loginUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  followUps?: Prisma.FollowUpListRelationFilter
 }
 
 export type StaffOrderByWithRelationInput = {
@@ -265,6 +267,8 @@ export type StaffOrderByWithRelationInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskOrderByRelationAggregateInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskOrderByRelationAggregateInput
   workflowTemplates?: Prisma.WorkflowTemplateOrderByRelationAggregateInput
+  loginUser?: Prisma.UserOrderByWithRelationInput
+  followUps?: Prisma.FollowUpOrderByRelationAggregateInput
   _relevance?: Prisma.StaffOrderByRelevanceInput
 }
 
@@ -287,6 +291,8 @@ export type StaffWhereUniqueInput = Prisma.AtLeast<{
   workflowSubTasks?: Prisma.WorkflowSubTaskListRelationFilter
   fileSubTasks?: Prisma.FileWorkflowSubTaskListRelationFilter
   workflowTemplates?: Prisma.WorkflowTemplateListRelationFilter
+  loginUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  followUps?: Prisma.FollowUpListRelationFilter
 }, "id">
 
 export type StaffOrderByWithAggregationInput = {
@@ -334,6 +340,8 @@ export type StaffCreateInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskCreateNestedManyWithoutDefaultStaffInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskCreateNestedManyWithoutAssignedStaffInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutDefaultStaffInput
+  loginUser?: Prisma.UserCreateNestedOneWithoutStaffInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutAssignedStaffInput
 }
 
 export type StaffUncheckedCreateInput = {
@@ -352,6 +360,8 @@ export type StaffUncheckedCreateInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskUncheckedCreateNestedManyWithoutDefaultStaffInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUncheckedCreateNestedManyWithoutAssignedStaffInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutDefaultStaffInput
+  loginUser?: Prisma.UserUncheckedCreateNestedOneWithoutStaffInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutAssignedStaffInput
 }
 
 export type StaffUpdateInput = {
@@ -369,6 +379,8 @@ export type StaffUpdateInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskUpdateManyWithoutDefaultStaffNestedInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUpdateManyWithoutAssignedStaffNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutDefaultStaffNestedInput
+  loginUser?: Prisma.UserUpdateOneWithoutStaffNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutAssignedStaffNestedInput
 }
 
 export type StaffUncheckedUpdateInput = {
@@ -387,6 +399,8 @@ export type StaffUncheckedUpdateInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskUncheckedUpdateManyWithoutDefaultStaffNestedInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUncheckedUpdateManyWithoutAssignedStaffNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutDefaultStaffNestedInput
+  loginUser?: Prisma.UserUncheckedUpdateOneWithoutStaffNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutAssignedStaffNestedInput
 }
 
 export type StaffCreateManyInput = {
@@ -419,6 +433,11 @@ export type StaffUncheckedUpdateManyInput = {
   status?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StaffNullableScalarRelationFilter = {
+  is?: Prisma.StaffWhereInput | null
+  isNot?: Prisma.StaffWhereInput | null
 }
 
 export type StaffOrderByRelevanceInput = {
@@ -468,17 +487,24 @@ export type StaffSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
 }
 
-export type StaffNullableScalarRelationFilter = {
-  is?: Prisma.StaffWhereInput | null
-  isNot?: Prisma.StaffWhereInput | null
+export type StaffCreateNestedOneWithoutLoginUserInput = {
+  create?: Prisma.XOR<Prisma.StaffCreateWithoutLoginUserInput, Prisma.StaffUncheckedCreateWithoutLoginUserInput>
+  connectOrCreate?: Prisma.StaffCreateOrConnectWithoutLoginUserInput
+  connect?: Prisma.StaffWhereUniqueInput
+}
+
+export type StaffUpdateOneWithoutLoginUserNestedInput = {
+  create?: Prisma.XOR<Prisma.StaffCreateWithoutLoginUserInput, Prisma.StaffUncheckedCreateWithoutLoginUserInput>
+  connectOrCreate?: Prisma.StaffCreateOrConnectWithoutLoginUserInput
+  upsert?: Prisma.StaffUpsertWithoutLoginUserInput
+  disconnect?: Prisma.StaffWhereInput | boolean
+  delete?: Prisma.StaffWhereInput | boolean
+  connect?: Prisma.StaffWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StaffUpdateToOneWithWhereWithoutLoginUserInput, Prisma.StaffUpdateWithoutLoginUserInput>, Prisma.StaffUncheckedUpdateWithoutLoginUserInput>
 }
 
 export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
-}
-
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
 }
 
 export type StaffCreateNestedOneWithoutWorkflowTemplatesInput = {
@@ -593,6 +619,112 @@ export type StaffUpdateOneWithoutCalendarEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.StaffUpdateToOneWithWhereWithoutCalendarEventsInput, Prisma.StaffUpdateWithoutCalendarEventsInput>, Prisma.StaffUncheckedUpdateWithoutCalendarEventsInput>
 }
 
+export type StaffCreateNestedOneWithoutFollowUpsInput = {
+  create?: Prisma.XOR<Prisma.StaffCreateWithoutFollowUpsInput, Prisma.StaffUncheckedCreateWithoutFollowUpsInput>
+  connectOrCreate?: Prisma.StaffCreateOrConnectWithoutFollowUpsInput
+  connect?: Prisma.StaffWhereUniqueInput
+}
+
+export type StaffUpdateOneWithoutFollowUpsNestedInput = {
+  create?: Prisma.XOR<Prisma.StaffCreateWithoutFollowUpsInput, Prisma.StaffUncheckedCreateWithoutFollowUpsInput>
+  connectOrCreate?: Prisma.StaffCreateOrConnectWithoutFollowUpsInput
+  upsert?: Prisma.StaffUpsertWithoutFollowUpsInput
+  disconnect?: Prisma.StaffWhereInput | boolean
+  delete?: Prisma.StaffWhereInput | boolean
+  connect?: Prisma.StaffWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StaffUpdateToOneWithWhereWithoutFollowUpsInput, Prisma.StaffUpdateWithoutFollowUpsInput>, Prisma.StaffUncheckedUpdateWithoutFollowUpsInput>
+}
+
+export type StaffCreateWithoutLoginUserInput = {
+  name: string
+  phone?: string | null
+  email?: string | null
+  position?: string | null
+  status?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  workflowSteps?: Prisma.WorkflowStepCreateNestedManyWithoutDefaultStaffInput
+  tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutAssignedStaffInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutStaffInput
+  fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutAssignedStaffInput
+  workflowSubTasks?: Prisma.WorkflowSubTaskCreateNestedManyWithoutDefaultStaffInput
+  fileSubTasks?: Prisma.FileWorkflowSubTaskCreateNestedManyWithoutAssignedStaffInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutDefaultStaffInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutAssignedStaffInput
+}
+
+export type StaffUncheckedCreateWithoutLoginUserInput = {
+  id?: number
+  name: string
+  phone?: string | null
+  email?: string | null
+  position?: string | null
+  status?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  workflowSteps?: Prisma.WorkflowStepUncheckedCreateNestedManyWithoutDefaultStaffInput
+  tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutAssignedStaffInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutStaffInput
+  fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutAssignedStaffInput
+  workflowSubTasks?: Prisma.WorkflowSubTaskUncheckedCreateNestedManyWithoutDefaultStaffInput
+  fileSubTasks?: Prisma.FileWorkflowSubTaskUncheckedCreateNestedManyWithoutAssignedStaffInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutDefaultStaffInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutAssignedStaffInput
+}
+
+export type StaffCreateOrConnectWithoutLoginUserInput = {
+  where: Prisma.StaffWhereUniqueInput
+  create: Prisma.XOR<Prisma.StaffCreateWithoutLoginUserInput, Prisma.StaffUncheckedCreateWithoutLoginUserInput>
+}
+
+export type StaffUpsertWithoutLoginUserInput = {
+  update: Prisma.XOR<Prisma.StaffUpdateWithoutLoginUserInput, Prisma.StaffUncheckedUpdateWithoutLoginUserInput>
+  create: Prisma.XOR<Prisma.StaffCreateWithoutLoginUserInput, Prisma.StaffUncheckedCreateWithoutLoginUserInput>
+  where?: Prisma.StaffWhereInput
+}
+
+export type StaffUpdateToOneWithWhereWithoutLoginUserInput = {
+  where?: Prisma.StaffWhereInput
+  data: Prisma.XOR<Prisma.StaffUpdateWithoutLoginUserInput, Prisma.StaffUncheckedUpdateWithoutLoginUserInput>
+}
+
+export type StaffUpdateWithoutLoginUserInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workflowSteps?: Prisma.WorkflowStepUpdateManyWithoutDefaultStaffNestedInput
+  tasks?: Prisma.WorkflowTaskUpdateManyWithoutAssignedStaffNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutStaffNestedInput
+  fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutAssignedStaffNestedInput
+  workflowSubTasks?: Prisma.WorkflowSubTaskUpdateManyWithoutDefaultStaffNestedInput
+  fileSubTasks?: Prisma.FileWorkflowSubTaskUpdateManyWithoutAssignedStaffNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutDefaultStaffNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutAssignedStaffNestedInput
+}
+
+export type StaffUncheckedUpdateWithoutLoginUserInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workflowSteps?: Prisma.WorkflowStepUncheckedUpdateManyWithoutDefaultStaffNestedInput
+  tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutStaffNestedInput
+  fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  workflowSubTasks?: Prisma.WorkflowSubTaskUncheckedUpdateManyWithoutDefaultStaffNestedInput
+  fileSubTasks?: Prisma.FileWorkflowSubTaskUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutDefaultStaffNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutAssignedStaffNestedInput
+}
+
 export type StaffCreateWithoutWorkflowTemplatesInput = {
   name: string
   phone?: string | null
@@ -607,6 +739,8 @@ export type StaffCreateWithoutWorkflowTemplatesInput = {
   fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutAssignedStaffInput
   workflowSubTasks?: Prisma.WorkflowSubTaskCreateNestedManyWithoutDefaultStaffInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskCreateNestedManyWithoutAssignedStaffInput
+  loginUser?: Prisma.UserCreateNestedOneWithoutStaffInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutAssignedStaffInput
 }
 
 export type StaffUncheckedCreateWithoutWorkflowTemplatesInput = {
@@ -624,6 +758,8 @@ export type StaffUncheckedCreateWithoutWorkflowTemplatesInput = {
   fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutAssignedStaffInput
   workflowSubTasks?: Prisma.WorkflowSubTaskUncheckedCreateNestedManyWithoutDefaultStaffInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUncheckedCreateNestedManyWithoutAssignedStaffInput
+  loginUser?: Prisma.UserUncheckedCreateNestedOneWithoutStaffInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutAssignedStaffInput
 }
 
 export type StaffCreateOrConnectWithoutWorkflowTemplatesInput = {
@@ -656,6 +792,8 @@ export type StaffUpdateWithoutWorkflowTemplatesInput = {
   fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutAssignedStaffNestedInput
   workflowSubTasks?: Prisma.WorkflowSubTaskUpdateManyWithoutDefaultStaffNestedInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUpdateManyWithoutAssignedStaffNestedInput
+  loginUser?: Prisma.UserUpdateOneWithoutStaffNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutAssignedStaffNestedInput
 }
 
 export type StaffUncheckedUpdateWithoutWorkflowTemplatesInput = {
@@ -673,6 +811,8 @@ export type StaffUncheckedUpdateWithoutWorkflowTemplatesInput = {
   fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutAssignedStaffNestedInput
   workflowSubTasks?: Prisma.WorkflowSubTaskUncheckedUpdateManyWithoutDefaultStaffNestedInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  loginUser?: Prisma.UserUncheckedUpdateOneWithoutStaffNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutAssignedStaffNestedInput
 }
 
 export type StaffCreateWithoutWorkflowStepsInput = {
@@ -689,6 +829,8 @@ export type StaffCreateWithoutWorkflowStepsInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskCreateNestedManyWithoutDefaultStaffInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskCreateNestedManyWithoutAssignedStaffInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutDefaultStaffInput
+  loginUser?: Prisma.UserCreateNestedOneWithoutStaffInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutAssignedStaffInput
 }
 
 export type StaffUncheckedCreateWithoutWorkflowStepsInput = {
@@ -706,6 +848,8 @@ export type StaffUncheckedCreateWithoutWorkflowStepsInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskUncheckedCreateNestedManyWithoutDefaultStaffInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUncheckedCreateNestedManyWithoutAssignedStaffInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutDefaultStaffInput
+  loginUser?: Prisma.UserUncheckedCreateNestedOneWithoutStaffInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutAssignedStaffInput
 }
 
 export type StaffCreateOrConnectWithoutWorkflowStepsInput = {
@@ -738,6 +882,8 @@ export type StaffUpdateWithoutWorkflowStepsInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskUpdateManyWithoutDefaultStaffNestedInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUpdateManyWithoutAssignedStaffNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutDefaultStaffNestedInput
+  loginUser?: Prisma.UserUpdateOneWithoutStaffNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutAssignedStaffNestedInput
 }
 
 export type StaffUncheckedUpdateWithoutWorkflowStepsInput = {
@@ -755,6 +901,8 @@ export type StaffUncheckedUpdateWithoutWorkflowStepsInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskUncheckedUpdateManyWithoutDefaultStaffNestedInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUncheckedUpdateManyWithoutAssignedStaffNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutDefaultStaffNestedInput
+  loginUser?: Prisma.UserUncheckedUpdateOneWithoutStaffNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutAssignedStaffNestedInput
 }
 
 export type StaffCreateWithoutWorkflowSubTasksInput = {
@@ -771,6 +919,8 @@ export type StaffCreateWithoutWorkflowSubTasksInput = {
   fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutAssignedStaffInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskCreateNestedManyWithoutAssignedStaffInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutDefaultStaffInput
+  loginUser?: Prisma.UserCreateNestedOneWithoutStaffInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutAssignedStaffInput
 }
 
 export type StaffUncheckedCreateWithoutWorkflowSubTasksInput = {
@@ -788,6 +938,8 @@ export type StaffUncheckedCreateWithoutWorkflowSubTasksInput = {
   fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutAssignedStaffInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUncheckedCreateNestedManyWithoutAssignedStaffInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutDefaultStaffInput
+  loginUser?: Prisma.UserUncheckedCreateNestedOneWithoutStaffInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutAssignedStaffInput
 }
 
 export type StaffCreateOrConnectWithoutWorkflowSubTasksInput = {
@@ -820,6 +972,8 @@ export type StaffUpdateWithoutWorkflowSubTasksInput = {
   fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutAssignedStaffNestedInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUpdateManyWithoutAssignedStaffNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutDefaultStaffNestedInput
+  loginUser?: Prisma.UserUpdateOneWithoutStaffNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutAssignedStaffNestedInput
 }
 
 export type StaffUncheckedUpdateWithoutWorkflowSubTasksInput = {
@@ -837,6 +991,8 @@ export type StaffUncheckedUpdateWithoutWorkflowSubTasksInput = {
   fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutAssignedStaffNestedInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUncheckedUpdateManyWithoutAssignedStaffNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutDefaultStaffNestedInput
+  loginUser?: Prisma.UserUncheckedUpdateOneWithoutStaffNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutAssignedStaffNestedInput
 }
 
 export type StaffCreateWithoutFileWorkflowsInput = {
@@ -853,6 +1009,8 @@ export type StaffCreateWithoutFileWorkflowsInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskCreateNestedManyWithoutDefaultStaffInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskCreateNestedManyWithoutAssignedStaffInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutDefaultStaffInput
+  loginUser?: Prisma.UserCreateNestedOneWithoutStaffInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutAssignedStaffInput
 }
 
 export type StaffUncheckedCreateWithoutFileWorkflowsInput = {
@@ -870,6 +1028,8 @@ export type StaffUncheckedCreateWithoutFileWorkflowsInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskUncheckedCreateNestedManyWithoutDefaultStaffInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUncheckedCreateNestedManyWithoutAssignedStaffInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutDefaultStaffInput
+  loginUser?: Prisma.UserUncheckedCreateNestedOneWithoutStaffInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutAssignedStaffInput
 }
 
 export type StaffCreateOrConnectWithoutFileWorkflowsInput = {
@@ -902,6 +1062,8 @@ export type StaffUpdateWithoutFileWorkflowsInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskUpdateManyWithoutDefaultStaffNestedInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUpdateManyWithoutAssignedStaffNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutDefaultStaffNestedInput
+  loginUser?: Prisma.UserUpdateOneWithoutStaffNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutAssignedStaffNestedInput
 }
 
 export type StaffUncheckedUpdateWithoutFileWorkflowsInput = {
@@ -919,6 +1081,8 @@ export type StaffUncheckedUpdateWithoutFileWorkflowsInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskUncheckedUpdateManyWithoutDefaultStaffNestedInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUncheckedUpdateManyWithoutAssignedStaffNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutDefaultStaffNestedInput
+  loginUser?: Prisma.UserUncheckedUpdateOneWithoutStaffNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutAssignedStaffNestedInput
 }
 
 export type StaffCreateWithoutTasksInput = {
@@ -935,6 +1099,8 @@ export type StaffCreateWithoutTasksInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskCreateNestedManyWithoutDefaultStaffInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskCreateNestedManyWithoutAssignedStaffInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutDefaultStaffInput
+  loginUser?: Prisma.UserCreateNestedOneWithoutStaffInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutAssignedStaffInput
 }
 
 export type StaffUncheckedCreateWithoutTasksInput = {
@@ -952,6 +1118,8 @@ export type StaffUncheckedCreateWithoutTasksInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskUncheckedCreateNestedManyWithoutDefaultStaffInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUncheckedCreateNestedManyWithoutAssignedStaffInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutDefaultStaffInput
+  loginUser?: Prisma.UserUncheckedCreateNestedOneWithoutStaffInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutAssignedStaffInput
 }
 
 export type StaffCreateOrConnectWithoutTasksInput = {
@@ -984,6 +1152,8 @@ export type StaffUpdateWithoutTasksInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskUpdateManyWithoutDefaultStaffNestedInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUpdateManyWithoutAssignedStaffNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutDefaultStaffNestedInput
+  loginUser?: Prisma.UserUpdateOneWithoutStaffNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutAssignedStaffNestedInput
 }
 
 export type StaffUncheckedUpdateWithoutTasksInput = {
@@ -1001,6 +1171,8 @@ export type StaffUncheckedUpdateWithoutTasksInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskUncheckedUpdateManyWithoutDefaultStaffNestedInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUncheckedUpdateManyWithoutAssignedStaffNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutDefaultStaffNestedInput
+  loginUser?: Prisma.UserUncheckedUpdateOneWithoutStaffNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutAssignedStaffNestedInput
 }
 
 export type StaffCreateWithoutFileSubTasksInput = {
@@ -1017,6 +1189,8 @@ export type StaffCreateWithoutFileSubTasksInput = {
   fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutAssignedStaffInput
   workflowSubTasks?: Prisma.WorkflowSubTaskCreateNestedManyWithoutDefaultStaffInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutDefaultStaffInput
+  loginUser?: Prisma.UserCreateNestedOneWithoutStaffInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutAssignedStaffInput
 }
 
 export type StaffUncheckedCreateWithoutFileSubTasksInput = {
@@ -1034,6 +1208,8 @@ export type StaffUncheckedCreateWithoutFileSubTasksInput = {
   fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutAssignedStaffInput
   workflowSubTasks?: Prisma.WorkflowSubTaskUncheckedCreateNestedManyWithoutDefaultStaffInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutDefaultStaffInput
+  loginUser?: Prisma.UserUncheckedCreateNestedOneWithoutStaffInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutAssignedStaffInput
 }
 
 export type StaffCreateOrConnectWithoutFileSubTasksInput = {
@@ -1066,6 +1242,8 @@ export type StaffUpdateWithoutFileSubTasksInput = {
   fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutAssignedStaffNestedInput
   workflowSubTasks?: Prisma.WorkflowSubTaskUpdateManyWithoutDefaultStaffNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutDefaultStaffNestedInput
+  loginUser?: Prisma.UserUpdateOneWithoutStaffNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutAssignedStaffNestedInput
 }
 
 export type StaffUncheckedUpdateWithoutFileSubTasksInput = {
@@ -1083,6 +1261,8 @@ export type StaffUncheckedUpdateWithoutFileSubTasksInput = {
   fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutAssignedStaffNestedInput
   workflowSubTasks?: Prisma.WorkflowSubTaskUncheckedUpdateManyWithoutDefaultStaffNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutDefaultStaffNestedInput
+  loginUser?: Prisma.UserUncheckedUpdateOneWithoutStaffNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutAssignedStaffNestedInput
 }
 
 export type StaffCreateWithoutCalendarEventsInput = {
@@ -1099,6 +1279,8 @@ export type StaffCreateWithoutCalendarEventsInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskCreateNestedManyWithoutDefaultStaffInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskCreateNestedManyWithoutAssignedStaffInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutDefaultStaffInput
+  loginUser?: Prisma.UserCreateNestedOneWithoutStaffInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutAssignedStaffInput
 }
 
 export type StaffUncheckedCreateWithoutCalendarEventsInput = {
@@ -1116,6 +1298,8 @@ export type StaffUncheckedCreateWithoutCalendarEventsInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskUncheckedCreateNestedManyWithoutDefaultStaffInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUncheckedCreateNestedManyWithoutAssignedStaffInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutDefaultStaffInput
+  loginUser?: Prisma.UserUncheckedCreateNestedOneWithoutStaffInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutAssignedStaffInput
 }
 
 export type StaffCreateOrConnectWithoutCalendarEventsInput = {
@@ -1148,6 +1332,8 @@ export type StaffUpdateWithoutCalendarEventsInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskUpdateManyWithoutDefaultStaffNestedInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUpdateManyWithoutAssignedStaffNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutDefaultStaffNestedInput
+  loginUser?: Prisma.UserUpdateOneWithoutStaffNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutAssignedStaffNestedInput
 }
 
 export type StaffUncheckedUpdateWithoutCalendarEventsInput = {
@@ -1165,6 +1351,98 @@ export type StaffUncheckedUpdateWithoutCalendarEventsInput = {
   workflowSubTasks?: Prisma.WorkflowSubTaskUncheckedUpdateManyWithoutDefaultStaffNestedInput
   fileSubTasks?: Prisma.FileWorkflowSubTaskUncheckedUpdateManyWithoutAssignedStaffNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutDefaultStaffNestedInput
+  loginUser?: Prisma.UserUncheckedUpdateOneWithoutStaffNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutAssignedStaffNestedInput
+}
+
+export type StaffCreateWithoutFollowUpsInput = {
+  name: string
+  phone?: string | null
+  email?: string | null
+  position?: string | null
+  status?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  workflowSteps?: Prisma.WorkflowStepCreateNestedManyWithoutDefaultStaffInput
+  tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutAssignedStaffInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutStaffInput
+  fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutAssignedStaffInput
+  workflowSubTasks?: Prisma.WorkflowSubTaskCreateNestedManyWithoutDefaultStaffInput
+  fileSubTasks?: Prisma.FileWorkflowSubTaskCreateNestedManyWithoutAssignedStaffInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutDefaultStaffInput
+  loginUser?: Prisma.UserCreateNestedOneWithoutStaffInput
+}
+
+export type StaffUncheckedCreateWithoutFollowUpsInput = {
+  id?: number
+  name: string
+  phone?: string | null
+  email?: string | null
+  position?: string | null
+  status?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  workflowSteps?: Prisma.WorkflowStepUncheckedCreateNestedManyWithoutDefaultStaffInput
+  tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutAssignedStaffInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutStaffInput
+  fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutAssignedStaffInput
+  workflowSubTasks?: Prisma.WorkflowSubTaskUncheckedCreateNestedManyWithoutDefaultStaffInput
+  fileSubTasks?: Prisma.FileWorkflowSubTaskUncheckedCreateNestedManyWithoutAssignedStaffInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutDefaultStaffInput
+  loginUser?: Prisma.UserUncheckedCreateNestedOneWithoutStaffInput
+}
+
+export type StaffCreateOrConnectWithoutFollowUpsInput = {
+  where: Prisma.StaffWhereUniqueInput
+  create: Prisma.XOR<Prisma.StaffCreateWithoutFollowUpsInput, Prisma.StaffUncheckedCreateWithoutFollowUpsInput>
+}
+
+export type StaffUpsertWithoutFollowUpsInput = {
+  update: Prisma.XOR<Prisma.StaffUpdateWithoutFollowUpsInput, Prisma.StaffUncheckedUpdateWithoutFollowUpsInput>
+  create: Prisma.XOR<Prisma.StaffCreateWithoutFollowUpsInput, Prisma.StaffUncheckedCreateWithoutFollowUpsInput>
+  where?: Prisma.StaffWhereInput
+}
+
+export type StaffUpdateToOneWithWhereWithoutFollowUpsInput = {
+  where?: Prisma.StaffWhereInput
+  data: Prisma.XOR<Prisma.StaffUpdateWithoutFollowUpsInput, Prisma.StaffUncheckedUpdateWithoutFollowUpsInput>
+}
+
+export type StaffUpdateWithoutFollowUpsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workflowSteps?: Prisma.WorkflowStepUpdateManyWithoutDefaultStaffNestedInput
+  tasks?: Prisma.WorkflowTaskUpdateManyWithoutAssignedStaffNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutStaffNestedInput
+  fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutAssignedStaffNestedInput
+  workflowSubTasks?: Prisma.WorkflowSubTaskUpdateManyWithoutDefaultStaffNestedInput
+  fileSubTasks?: Prisma.FileWorkflowSubTaskUpdateManyWithoutAssignedStaffNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutDefaultStaffNestedInput
+  loginUser?: Prisma.UserUpdateOneWithoutStaffNestedInput
+}
+
+export type StaffUncheckedUpdateWithoutFollowUpsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workflowSteps?: Prisma.WorkflowStepUncheckedUpdateManyWithoutDefaultStaffNestedInput
+  tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutStaffNestedInput
+  fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  workflowSubTasks?: Prisma.WorkflowSubTaskUncheckedUpdateManyWithoutDefaultStaffNestedInput
+  fileSubTasks?: Prisma.FileWorkflowSubTaskUncheckedUpdateManyWithoutAssignedStaffNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutDefaultStaffNestedInput
+  loginUser?: Prisma.UserUncheckedUpdateOneWithoutStaffNestedInput
 }
 
 
@@ -1180,6 +1458,7 @@ export type StaffCountOutputType = {
   workflowSubTasks: number
   fileSubTasks: number
   workflowTemplates: number
+  followUps: number
 }
 
 export type StaffCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1190,6 +1469,7 @@ export type StaffCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   workflowSubTasks?: boolean | StaffCountOutputTypeCountWorkflowSubTasksArgs
   fileSubTasks?: boolean | StaffCountOutputTypeCountFileSubTasksArgs
   workflowTemplates?: boolean | StaffCountOutputTypeCountWorkflowTemplatesArgs
+  followUps?: boolean | StaffCountOutputTypeCountFollowUpsArgs
 }
 
 /**
@@ -1251,6 +1531,13 @@ export type StaffCountOutputTypeCountWorkflowTemplatesArgs<ExtArgs extends runti
   where?: Prisma.WorkflowTemplateWhereInput
 }
 
+/**
+ * StaffCountOutputType without action
+ */
+export type StaffCountOutputTypeCountFollowUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FollowUpWhereInput
+}
+
 
 export type StaffSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1268,6 +1555,8 @@ export type StaffSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   workflowSubTasks?: boolean | Prisma.Staff$workflowSubTasksArgs<ExtArgs>
   fileSubTasks?: boolean | Prisma.Staff$fileSubTasksArgs<ExtArgs>
   workflowTemplates?: boolean | Prisma.Staff$workflowTemplatesArgs<ExtArgs>
+  loginUser?: boolean | Prisma.Staff$loginUserArgs<ExtArgs>
+  followUps?: boolean | Prisma.Staff$followUpsArgs<ExtArgs>
   _count?: boolean | Prisma.StaffCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["staff"]>
 
@@ -1293,6 +1582,8 @@ export type StaffInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   workflowSubTasks?: boolean | Prisma.Staff$workflowSubTasksArgs<ExtArgs>
   fileSubTasks?: boolean | Prisma.Staff$fileSubTasksArgs<ExtArgs>
   workflowTemplates?: boolean | Prisma.Staff$workflowTemplatesArgs<ExtArgs>
+  loginUser?: boolean | Prisma.Staff$loginUserArgs<ExtArgs>
+  followUps?: boolean | Prisma.Staff$followUpsArgs<ExtArgs>
   _count?: boolean | Prisma.StaffCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1306,6 +1597,8 @@ export type $StaffPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     workflowSubTasks: Prisma.$WorkflowSubTaskPayload<ExtArgs>[]
     fileSubTasks: Prisma.$FileWorkflowSubTaskPayload<ExtArgs>[]
     workflowTemplates: Prisma.$WorkflowTemplatePayload<ExtArgs>[]
+    loginUser: Prisma.$UserPayload<ExtArgs> | null
+    followUps: Prisma.$FollowUpPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1663,6 +1956,8 @@ export interface Prisma__StaffClient<T, Null = never, ExtArgs extends runtime.Ty
   workflowSubTasks<T extends Prisma.Staff$workflowSubTasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$workflowSubTasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowSubTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   fileSubTasks<T extends Prisma.Staff$fileSubTasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$fileSubTasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FileWorkflowSubTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workflowTemplates<T extends Prisma.Staff$workflowTemplatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$workflowTemplatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowTemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  loginUser<T extends Prisma.Staff$loginUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$loginUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  followUps<T extends Prisma.Staff$followUpsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Staff$followUpsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2213,6 +2508,49 @@ export type Staff$workflowTemplatesArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.WorkflowTemplateScalarFieldEnum | Prisma.WorkflowTemplateScalarFieldEnum[]
+}
+
+/**
+ * Staff.loginUser
+ */
+export type Staff$loginUserArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * Staff.followUps
+ */
+export type Staff$followUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FollowUp
+   */
+  select?: Prisma.FollowUpSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FollowUp
+   */
+  omit?: Prisma.FollowUpOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FollowUpInclude<ExtArgs> | null
+  where?: Prisma.FollowUpWhereInput
+  orderBy?: Prisma.FollowUpOrderByWithRelationInput | Prisma.FollowUpOrderByWithRelationInput[]
+  cursor?: Prisma.FollowUpWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FollowUpScalarFieldEnum | Prisma.FollowUpScalarFieldEnum[]
 }
 
 /**

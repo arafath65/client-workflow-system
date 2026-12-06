@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmAction } from "@/app/components/ActionDialogs";
+
 import { useState } from "react";
 
 type WorkflowStepStatusButtonProps = {
@@ -14,11 +16,9 @@ export default function WorkflowStepStatusButton({
   const [loading, setLoading] = useState(false);
 
   const handleStatusChange = async () => {
-    const confirmed = window.confirm(
-      active
+    const confirmed = (await confirmAction(active
         ? "Are you sure you want to deactivate this workflow step?"
-        : "Are you sure you want to activate this workflow step?"
-    );
+        : "Are you sure you want to activate this workflow step?", active ? "Deactivate step" : "Activate step", active));
 
     if (!confirmed) {
       return;
@@ -71,7 +71,7 @@ export default function WorkflowStepStatusButton({
       disabled={loading}
       className={`text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
         active
-          ? "text-black/30 hover:text-red-600"
+          ? "app-red-action"
           : "text-[#a66f00] hover:text-black"
       }`}
     >

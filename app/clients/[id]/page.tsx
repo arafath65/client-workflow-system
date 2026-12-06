@@ -1,8 +1,13 @@
+import { statuses } from "@/lib/follow-up-labels";
+import { clientFileFilterLabels, clientFileStatusWhere, completedFileWhere, getFileStatusBadge, openFileWhere, type ClientFileFilterStatus } from "@/lib/client-file-filters";
+import { authorizeBusinessPage } from "@/lib/business-access";
+import { permits } from "@/lib/access-policy";
+import { readSessionCookie } from "@/lib/request-session";
 import AddClientFileButton from "./AddClientFileButton";
 import ClientFileFilter from "./ClientFileFilter";
 import ClientFileProgress from "./ClientFileProgress";
+import RowActionIcon from "@/app/components/RowActionIcon";
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Navigation from "../../components/Navigation";
@@ -16,26 +21,19 @@ type ClientDetailsPageProps = {
   }>;
 };
 
-const allowedStatuses = [
-  "IN_PROGRESS",
-  "COMPLETED",
-  "CANCELLED",
-] as const;
-
-type FileFilterStatus =
-  (typeof allowedStatuses)[number];
-
 export default async function ClientDetailsPage({
   params,
   searchParams,
 }: ClientDetailsPageProps) {
+  const actor = await authorizeBusinessPage("/clients/:id");
+  const canSeeEnquiries = permits(actor, "followups.view");
+  const canStartLinkedJob = canSeeEnquiries && permits(actor, "followups.convert") && permits(actor, "files.create");
   // --------------------------------------------------
   // Authentication
   // --------------------------------------------------
 
-  const cookieStore = await cookies();
   const sessionUser =
-    cookieStore.get("session_user");
+    (await readSessionCookie());
 
   if (!sessionUser?.value) {
     redirect("/login");
@@ -80,12 +78,11 @@ export default async function ClientDetailsPage({
   // File Filter
   // --------------------------------------------------
 
-  const selectedFileStatus: FileFilterStatus =
-    allowedStatuses.includes(
-      fileStatus as FileFilterStatus
-    )
-      ? (fileStatus as FileFilterStatus)
-      : "IN_PROGRESS";
+  const selectedFileStatus: ClientFileFilterStatus =
+    typeof fileStatus === "string" && Object.hasOwn(clientFileFilterLabels, fileStatus)
+      ? fileStatus as ClientFileFilterStatus
+      : "OPEN";
+  const fileStatusLabel = clientFileFilterLabels[selectedFileStatus];
 
   // --------------------------------------------------
   // Client
@@ -99,9 +96,7 @@ export default async function ClientDetailsPage({
 
       include: {
         files: {
-          where: {
-            status: selectedFileStatus,
-          },
+          where: clientFileStatusWhere(selectedFileStatus),
 
           orderBy: {
             createdAt: "desc",
@@ -145,6 +140,14 @@ export default async function ClientDetailsPage({
   if (!client) {
     notFound();
   }
+  const [awaitingJob, recentEnquiries] = canSeeEnquiries ? await Promise.all([
+    prisma.followUp.findMany({ where: { clientId: client.id, status: "ACCEPTED", transferredAt: { not: null }, fileId: null },
+      select: { id: true, service: true, status: true, workflowTemplateId: true, transferredAt: true, fileId: true }, orderBy: { id: "asc" } }),
+    prisma.followUp.findMany({ where: { clientId: client.id }, select: { id: true, service: true, status: true,
+      workflowTemplateId: true, transferredAt: true, fileId: true }, orderBy: { id: "desc" }, take: 12 }),
+  ]) : [[], []];
+  const awaitingIds = new Set(awaitingJob.map((row) => row.id));
+  const relatedEnquiries = [...awaitingJob, ...recentEnquiries.filter((row) => !awaitingIds.has(row.id))];
 
   // --------------------------------------------------
   // Counts
@@ -161,9 +164,7 @@ export default async function ClientDetailsPage({
     await prisma.clientFile.count({
       where: {
         clientId: client.id,
-        status: {
-          in: ["OPEN", "IN_PROGRESS"],
-        },
+        OR: [openFileWhere, { status: "IN_PROGRESS" }],
       },
     });
 
@@ -171,7 +172,7 @@ export default async function ClientDetailsPage({
     await prisma.clientFile.count({
       where: {
         clientId: client.id,
-        status: "COMPLETED",
+        ...completedFileWhere,
       },
     });
 
@@ -242,9 +243,9 @@ export default async function ClientDetailsPage({
         </div>
 
         {/* Client Header */}
-        <div className="rounded-xl border border-black/10 bg-white p-6">
+        <div className="workspace-hero workspace-hero-client rounded-xl border border-black/10 bg-white p-6">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-            <div>
+            <div className="workspace-hero-copy">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f9a800]">
                 Client
               </p>
@@ -254,6 +255,7 @@ export default async function ClientDetailsPage({
               </h1>
 
               <div className="mt-3 flex flex-col gap-1 text-sm text-black/50">
+                <p>Phone: <span className="font-medium text-black/70">{client.phone ?? "Not provided"}</span></p>
                 <p>
                   WhatsApp:{" "}
                   <span className="font-medium text-black/70">
@@ -271,11 +273,7 @@ export default async function ClientDetailsPage({
               </div>
             </div>
 
-            {client.status ? (
-  <AddClientFileButton
-    clientId={client.id}
-  />
-) : (
+            {!client.status && (
   <div className="rounded-lg border border-black/10 bg-black/[0.03] px-4 py-3 text-right">
     <p className="text-xs font-semibold text-black/50">
       Client Inactive
@@ -289,8 +287,23 @@ export default async function ClientDetailsPage({
           </div>
         </div>
 
+        {canSeeEnquiries && <section className="mt-5 rounded-xl border border-black/10 bg-white p-4">
+          <h2 className="text-base font-semibold">Service enquiries</h2>
+          {client.email && <p className="mt-1 break-all text-sm text-black/65">Email: {client.email}</p>}
+          {relatedEnquiries.length === 0 ? <p className="mt-2 text-sm text-black/65">No enquiries linked to this customer yet.</p> :
+            <ul className="mt-2 divide-y divide-black/10">{relatedEnquiries.map((item) => <li className="flex flex-wrap items-center justify-between gap-2 py-2" key={item.id}>
+              <Link className="font-semibold text-[#20563b] underline" href={"/follow-ups/" + item.id}>{item.service}</Link>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm text-black/65">{awaitingIds.has(item.id) ? "Ready to create job" : statuses[item.status]}</span>
+                {item.fileId && <Link className="text-sm font-semibold text-[#20563b] underline" href={"/files/" + item.fileId}>Open Job File</Link>}
+                {canStartLinkedJob && client.status && awaitingIds.has(item.id) &&
+                  <AddClientFileButton clientId={client.id} followUpId={item.id} preferredServiceTypeId={item.workflowTemplateId} actionLabel="Create Job File" actionTheme="gold" />}
+              </div>
+            </li>)}</ul>}
+          <Link className="mt-2 inline-block text-sm font-semibold text-[#20563b] underline" href={"/follow-ups?customer=" + client.id}>View all enquiries for this customer</Link>
+        </section>}
         {/* Summary Cards */}
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div className="compact-summary mt-6 grid gap-4 sm:grid-cols-3">
           <SummaryCard
             title="Total Files"
             value={totalFiles.toString()}
@@ -337,13 +350,7 @@ export default async function ClientDetailsPage({
           <div className="mt-4">
             <span className="inline-flex rounded-full bg-black/[0.04] px-2.5 py-1 text-[10px] font-medium text-black/50">
               Showing:{" "}
-              {selectedFileStatus ===
-              "IN_PROGRESS"
-                ? "In Progress"
-                : selectedFileStatus ===
-                    "COMPLETED"
-                  ? "Completed"
-                  : "Cancelled"}
+              {fileStatusLabel}
             </span>
           </div>
 
@@ -353,28 +360,19 @@ export default async function ClientDetailsPage({
               <div className="text-center">
                 <p className="text-sm font-medium text-black/50">
                   No{" "}
-                  {selectedFileStatus ===
-                  "IN_PROGRESS"
-                    ? "in-progress"
-                    : selectedFileStatus ===
-                        "COMPLETED"
-                      ? "completed"
-                      : "cancelled"}{" "}
+                  {fileStatusLabel.toLowerCase()}{" "}
                   files
                 </p>
 
                 <p className="mt-1 text-xs text-black/30">
-                  {selectedFileStatus ===
-                  "IN_PROGRESS"
-                    ? "Create a new file to start a service for this client."
-                    : "There are no files with this status."}
+                  There are no files with this status.
                 </p>
               </div>
             </div>
           ) : (
-            <div className="mt-5 overflow-hidden rounded-lg border border-black/10">
+            <div className="mt-5 overflow-x-auto rounded-lg border border-black/10">
               {/* Table Header */}
-              <div className="grid grid-cols-[1fr_1.2fr_1.2fr_1.5fr_auto] gap-4 border-b border-black/10 bg-[#fafaf9] px-4 py-3">
+              <div className="grid min-w-[560px] grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)_minmax(95px,1fr)_minmax(58px,0.85fr)_auto] gap-2 border-b border-black/10 bg-[#fafaf9] px-2 py-3 sm:gap-4 sm:px-4">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-black/40">
                   File Number
                 </p>
@@ -388,6 +386,10 @@ export default async function ClientDetailsPage({
                 </p>
 
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-black/40">
+                  Status
+                </p>
+
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-black/40">
                   Progress
                 </p>
 
@@ -398,6 +400,7 @@ export default async function ClientDetailsPage({
 
               {/* Files */}
               {client.files.map((file) => {
+                const statusBadge = getFileStatusBadge(file);
                 const workflowName =
                   file.fileWorkflows[0]
                     ?.workflowTemplate.name ||
@@ -422,7 +425,7 @@ export default async function ClientDetailsPage({
                 return (
                   <div
                     key={file.id}
-                    className="grid grid-cols-[1fr_1.2fr_1.2fr_1.5fr_auto] items-center gap-4 border-b border-black/5 px-4 py-5 last:border-b-0 hover:bg-[#fafaf9]"
+                    className="grid min-w-[560px] grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)_minmax(95px,1fr)_minmax(58px,0.85fr)_auto] items-center gap-2 border-b border-black/5 px-2 py-4 last:border-b-0 sm:gap-4 sm:px-4 hover:bg-[#fafaf9]"
                   >
                     {/* File Number */}
                     <div>
@@ -448,6 +451,12 @@ export default async function ClientDetailsPage({
                         "Direct"}
                     </p>
 
+                    <div>
+                      <span className={"inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold " + statusBadge.tone}>
+                        {statusBadge.label}
+                      </span>
+                    </div>
+
                     {/* Progress */}
                     <ClientFileProgress
                       completed={
@@ -462,9 +471,9 @@ export default async function ClientDetailsPage({
                     {/* Action */}
                     <Link
                       href={`/files/${file.id}`}
-                      className="whitespace-nowrap text-xs font-medium text-black/50 hover:text-black"
+                      className="record-action record-action--primary"
                     >
-                      View
+                      <RowActionIcon kind="view" /> View
                     </Link>
                   </div>
                 );

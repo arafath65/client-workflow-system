@@ -1,3 +1,4 @@
+import { authorizeBusinessApi } from "@/lib/business-access";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "@/lib/audit";
@@ -12,6 +13,8 @@ export async function PATCH(
     }>;
   }
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/third-parties/:id", "PATCH");
+  if (accessDenied) return accessDenied;
   try {
     const { id: idParam } = await params;
 

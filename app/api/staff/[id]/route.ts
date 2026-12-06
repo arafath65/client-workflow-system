@@ -1,3 +1,4 @@
+import { authorizeBusinessApi } from "@/lib/business-access";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "@/lib/audit";
@@ -12,6 +13,8 @@ export async function PATCH(
   request: NextRequest,
   context: RouteContext
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/staff/:id", "PATCH");
+  if (accessDenied) return accessDenied;
   try {
     const { id } = await context.params;
     const staffId = Number(id);
@@ -49,13 +52,16 @@ export async function PATCH(
     // ==============================================
 
     if (typeof body.status === "boolean") {
-      const staff = await prisma.staff.update({
+      const staff = await prisma.$transaction(async (tx) => {
+        if (body.status === false) await tx.user.updateMany({ where: { staffId, isOwner: false }, data: { sessionVersion: { increment: 1 } } });
+        return tx.staff.update({
         where: {
           id: staffId,
         },
         data: {
           status: body.status,
         },
+        });
       });
 
       // Audit log: staff activated/deactivated

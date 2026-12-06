@@ -1,5 +1,6 @@
 "use client";
 
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import { useRouter, useSearchParams } from "next/navigation";
 
 export default function WorkflowStepFilter() {
@@ -35,7 +36,7 @@ export default function WorkflowStepFilter() {
         Show
       </label>
 
-      <select
+      <ChoiceButtons pickerLabel="Step status"
         id="workflow-step-status-filter"
         value={currentFilter}
         onChange={(e) => handleChange(e.target.value)}
@@ -44,7 +45,7 @@ export default function WorkflowStepFilter() {
         <option value="active">Active</option>
         <option value="inactive">Inactive</option>
         <option value="all">All</option>
-      </select>
+      </ChoiceButtons>
     </div>
   );
 }

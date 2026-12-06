@@ -1,3 +1,4 @@
+import { authorizeBusinessApi } from "@/lib/business-access";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "@/lib/audit";
@@ -51,6 +52,8 @@ async function validateRelations(
 // ==================================================
 
 export async function GET(request: NextRequest) {
+  const accessDenied = await authorizeBusinessApi("/api/calendar", "GET");
+  if (accessDenied) return accessDenied;
   try {
     const { searchParams } = new URL(request.url);
 
@@ -116,6 +119,8 @@ export async function GET(request: NextRequest) {
 // ==================================================
 
 export async function POST(request: NextRequest) {
+  const accessDenied = await authorizeBusinessApi("/api/calendar", "POST");
+  if (accessDenied) return accessDenied;
   try {
     const body = await request.json();
 

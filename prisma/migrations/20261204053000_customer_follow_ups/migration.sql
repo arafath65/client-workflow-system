@@ -1,0 +1,23 @@
+CREATE TABLE `follow_ups` (
+  `id` INTEGER NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(160) NOT NULL,
+  `phone` VARCHAR(32) NOT NULL,
+  `service` VARCHAR(160) NOT NULL,
+  `source` ENUM('PHONE','WHATSAPP_CALL','WHATSAPP_MESSAGE','WALK_IN','EMAIL','OTHER') NOT NULL,
+  `status` ENUM('NEW','CONTACTED','ACCEPTED','CLOSED','CONVERTED') NOT NULL DEFAULT 'NEW',
+  `assignedStaffId` INTEGER NULL,
+  `callbackOn` DATE NULL,
+  `clientId` INTEGER NULL,
+  `fileId` INTEGER NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  UNIQUE INDEX `follow_ups_fileId_key` (`fileId`),
+  INDEX `follow_ups_status_callbackOn_idx` (`status`,`callbackOn`),
+  INDEX `follow_ups_assignedStaffId_idx` (`assignedStaffId`),
+  INDEX `follow_ups_clientId_idx` (`clientId`),
+  INDEX `follow_ups_phone_idx` (`phone`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `follow_ups_assignedStaffId_fkey` FOREIGN KEY (`assignedStaffId`) REFERENCES `staff`(`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `follow_ups_clientId_fkey` FOREIGN KEY (`clientId`) REFERENCES `clients`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `follow_ups_fileId_fkey` FOREIGN KEY (`fileId`) REFERENCES `client_files`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

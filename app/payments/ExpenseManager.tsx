@@ -1,5 +1,9 @@
 "use client";
 
+import { confirmAction } from "@/app/components/ActionDialogs";
+
+import ChoiceButtons from "@/app/components/ChoiceButtons";
+import Link from "next/link";
 import { FormEvent, ReactNode, useState } from "react";
 
 type Expense = {
@@ -12,11 +16,13 @@ type Expense = {
   referenceNo: string | null;
   remarks: string | null;
   createdByName: string;
+  clientFile?: { id: number; fileNumber: string } | null;
 };
 
 type Props = {
   initialExpenses: Expense[];
   totalExpenses: number;
+  canManage: boolean;
 };
 
 const paymentMethods = [
@@ -29,6 +35,7 @@ const paymentMethods = [
 export default function ExpenseManager({
   initialExpenses,
   totalExpenses,
+  canManage,
 }: Props) {
   const [expenses, setExpenses] = useState(initialExpenses);
   const [open, setOpen] = useState(false);
@@ -125,9 +132,7 @@ export default function ExpenseManager({
   const handleDelete = async (expense: Expense) => {
     if (saving) return;
 
-    const confirmed = window.confirm(
-      `Delete this expense of ${formatLkr(expense.amount)}? This action cannot be undone.`
-    );
+    const confirmed = (await confirmAction(`Delete this expense of ${formatLkr(expense.amount)}? This action cannot be undone.`, "Delete expense", true));
 
     if (!confirmed) return;
 
@@ -174,13 +179,13 @@ export default function ExpenseManager({
           <span className="text-xs font-semibold text-black/55">
             {formatLkr(totalExpenses)}
           </span>
-          <button
+          {canManage && <button
             type="button"
             onClick={openNew}
             className="h-9 rounded-lg bg-black px-4 text-xs font-semibold text-white transition hover:bg-[#f9a800] hover:text-black"
           >
             + Add Expense
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -218,6 +223,7 @@ export default function ExpenseManager({
                   </td>
                   <td className="px-4 py-3">
                     <p className="text-xs font-medium">{expense.description}</p>
+                    {expense.clientFile && <Link href={"/files/" + expense.clientFile.id} className="mt-1 inline-block text-xs font-semibold text-[#185443] underline">File {expense.clientFile.fileNumber}</Link>}
                     {expense.remarks ? (
                       <p className="mt-0.5 max-w-72 truncate text-[10px] text-black/35">
                         {expense.remarks}
@@ -234,11 +240,11 @@ export default function ExpenseManager({
                     {expense.referenceNo || "—"}
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex items-center justify-end gap-3">
+                    {canManage && <div className="flex items-center justify-end gap-3">
                       <button
                         type="button"
                         onClick={() => openEdit(expense)}
-                        className="text-xs font-medium text-black/45 transition hover:text-black"
+                        className="text-xs font-medium text-black/45 transition hover:text-black app-edit-action"
                       >
                         Edit
                       </button>
@@ -249,7 +255,7 @@ export default function ExpenseManager({
                       >
                         Delete
                       </button>
-                    </div>
+                    </div>}
                   </td>
                 </tr>
               ))}
@@ -262,7 +268,7 @@ export default function ExpenseManager({
         <p className="mt-3 text-xs font-medium text-red-600">{error}</p>
       ) : null}
 
-      {open ? (
+      {canManage && open ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
           <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-black/10 px-6 py-5">
@@ -330,9 +336,9 @@ export default function ExpenseManager({
                   <input
                     id="expense-amount"
                     name="amount"
-                    type="number"
-                    min="0.01"
-                    step="0.01"
+                    type="text"
+                    inputMode="decimal"
+                    pattern="[0-9]+(?:[.][0-9]{1,2})?"
                     defaultValue={editing?.amount ?? ""}
                     placeholder="0.00"
                     required
@@ -341,7 +347,7 @@ export default function ExpenseManager({
                 </Field>
 
                 <Field label="Payment Method" htmlFor="expense-method">
-                  <select
+                  <ChoiceButtons pickerLabel="Payment method"
                     id="expense-method"
                     name="paymentMethod"
                     defaultValue={editing?.paymentMethod ?? "CASH"}
@@ -352,7 +358,7 @@ export default function ExpenseManager({
                         {method.label}
                       </option>
                     ))}
-                  </select>
+                  </ChoiceButtons>
                 </Field>
               </div>
 
@@ -387,7 +393,7 @@ export default function ExpenseManager({
                   type="button"
                   onClick={closeForm}
                   disabled={saving}
-                  className="h-10 rounded-lg border border-black/10 px-4 text-xs font-medium text-black/60 transition hover:border-black/20 hover:bg-black/[0.03] disabled:opacity-50"
+                  className="h-10 rounded-lg border border-black/10 px-4 text-xs font-medium text-black/60 transition hover:border-black/20 hover:bg-black/[0.03] disabled:opacity-50 app-red-action"
                 >
                   Cancel
                 </button>

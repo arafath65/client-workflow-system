@@ -20,6 +20,12 @@ model User {
 
   expenses  Expense[]
   auditLogs AuditLog[]
+  isOwner Boolean @default(false)
+  accessRoles AccessRoleAssignment[]
+  loginDisabled Boolean @default(false)
+  sessionVersion Int @default(0)
+  staffId Int? @unique
+  staff Staff? @relation(fields: [staffId], references: [id], onDelete: Restrict)
 
   @@map("users")
 }
@@ -46,6 +52,8 @@ model Staff {
   fileSubTasks     FileWorkflowSubTask[] @relation("FileWorkflowSubTaskAssignee")
 
   workflowTemplates WorkflowTemplate[] @relation("WorkflowTemplateDefaultStaff")
+  loginUser User?
+  followUps FollowUp[]
 
   @@index([name])
   @@index([status])
@@ -59,12 +67,15 @@ model Staff {
 model Client {
   id        Int      @id @default(autoincrement())
   name      String
+  phone     String?  @db.VarChar(32)
   whatsapp  String?
+  email     String?  @db.VarChar(191)
   status    Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   files ClientFile[]
+  followUps FollowUp[]
 
   @@index([name])
   @@index([whatsapp])
@@ -88,6 +99,13 @@ model ClientFile {
   openedAt                         DateTime                    @default(now())
   completedAt                      DateTime?
   cancelledAt                      DateTime?
+  closedAt                         DateTime?
+  deliveryReadyAt                  DateTime?
+  deliveredOn                      DateTime?                   @db.Date
+  deliveryMethod                   String?                     @db.VarChar(24)
+  deliveryReference                String?                     @db.VarChar(160)
+  deliveryHandedBy                 String?                     @db.VarChar(160)
+  deliveryRecordedBy               String?                     @db.VarChar(191)
   cancellationReason               String?
   cancellationSettlement           FileCancellationSettlement?
   cancellationSettlementAmount     Decimal?                    @db.Decimal(12, 2)
@@ -99,7 +117,9 @@ model ClientFile {
   thirdParty ThirdParty? @relation(fields: [thirdPartyId], references: [id], onDelete: SetNull)
 
   fileWorkflows  FileWorkflow[]
+  followUp       FollowUp?
   charges        FileCharge[]
+  expenses       Expense[]
   payments       Payment[]
   installments   PaymentInstallment[]
   calendarEvents CalendarEvent[]
@@ -176,6 +196,7 @@ model WorkflowTemplate {
 
   steps         WorkflowStep[]
   fileWorkflows FileWorkflow[]
+  followUps     FollowUp[]
 
   @@index([name])
   @@index([status])
@@ -561,6 +582,7 @@ model FileCharge {
 
 model Expense {
   id              Int           @id @default(autoincrement())
+  clientFileId    Int?
   expenseDate     DateTime
   category        String
   description     String
@@ -572,8 +594,10 @@ model Expense {
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
-  createdBy User @relation(fields: [createdByUserId], references: [id])
+  createdBy  User        @relation(fields: [createdByUserId], references: [id])
+  clientFile ClientFile? @relation(fields: [clientFileId], references: [id], onDelete: SetNull)
 
+  @@index([clientFileId, expenseDate])
   @@index([expenseDate])
   @@index([category])
   @@index([paymentMethod])
@@ -600,6 +624,7 @@ model Payment {
   clientFile   ClientFile           @relation(fields: [clientFileId], references: [id])
   installments PaymentInstallment[]
   refunds      PaymentRefund[]
+  receipt      PaymentReceipt?
 
   fileWorkflowId Int?
   fileWorkflow   FileWorkflow? @relation(fields: [fileWorkflowId], references: [id], onDelete: SetNull)
@@ -757,6 +782,61 @@ model FileNumberSequence {
 // AUDIT LOG
 // ==================================================
 
+enum FollowUpStatus {
+  NEW
+  CONTACTED
+  ACCEPTED
+  CLOSED
+  CONVERTED
+  QUOTE_SENT
+  WAITING_REPLY
+  REJECTED
+}
+
+enum FollowUpSource {
+  PHONE
+  WHATSAPP_CALL
+  WHATSAPP_MESSAGE
+  WALK_IN
+  EMAIL
+  OTHER
+}
+
+model FollowUp {
+  id              Int            @id @default(autoincrement())
+  name            String         @db.VarChar(160)
+  phone           String         @db.VarChar(32)
+  whatsapp        String?        @db.VarChar(32)
+  service         String         @db.VarChar(160)
+  source          FollowUpSource
+  status          FollowUpStatus @default(NEW)
+  assignedStaffId Int?
+  callbackOn      DateTime?      @db.Date
+  quoteSentOn     DateTime?      @db.Date
+  invoiceSentOn   DateTime?      @db.Date
+  workflowTemplateId Int?
+  email           String?        @db.VarChar(191)
+  transferredAt   DateTime?
+  deletedAt       DateTime?
+  clientId        Int?
+  fileId          Int?           @unique
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  assignedStaff Staff?      @relation(fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  client        Client?     @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  file          ClientFile? @relation(fields: [fileId], references: [id], onDelete: Restrict)
+  workflowTemplate WorkflowTemplate? @relation(fields: [workflowTemplateId], references: [id], onDelete: SetNull)
+
+  @@index([deletedAt])
+  @@index([status, callbackOn])
+  @@index([assignedStaffId])
+  @@index([clientId])
+  @@index([phone])
+  @@index([workflowTemplateId])
+  @@map("follow_ups")
+}
+
 model AuditLog {
   id          Int      @id @default(autoincrement())
   userId      Int
@@ -816,4 +896,61 @@ model WorkflowActivityLog {
   @@index([workflowTaskId])
   @@index([fileWorkflowSubTaskId])
   @@map("workflow_activity_logs")
+}
+
+model AccessRole {
+  id          Int                    @id @default(autoincrement())
+  name        String                 @db.VarChar(80)
+  nameKey     String                 @unique @db.VarChar(120)
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+  assignments AccessRoleAssignment[]
+  grants      AccessRoleGrant[]
+
+  @@map("access_roles")
+}
+
+model AccessRoleAssignment {
+  userId Int
+  roleId Int
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   AccessRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@map("access_role_assignments")
+}
+
+model AccessRoleGrant {
+  roleId        Int
+  permissionKey String     @db.VarChar(96)
+  role          AccessRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionKey])
+  @@map("access_role_grants")
+}
+
+model CompanyProfile {
+  id          Int      @id
+  name        String   @db.VarChar(120)
+  address     String?  @db.VarChar(600)
+  phone       String?  @db.VarChar(40)
+  whatsapp    String?  @db.VarChar(40)
+  email       String?  @db.VarChar(254)
+  website     String?  @db.VarChar(500)
+  logo        Bytes?   @db.MediumBlob
+  logoVersion String?  @db.VarChar(64)
+  updatedAt   DateTime @updatedAt
+
+  @@map("company_profile")
+}
+
+model PaymentReceipt {
+  paymentId Int      @id
+  snapshot  Json
+  logo      Bytes?   @db.MediumBlob
+  issuedAt  DateTime @default(now())
+  payment   Payment  @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@map("payment_receipts")
 }

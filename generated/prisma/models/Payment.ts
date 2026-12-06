@@ -279,6 +279,7 @@ export type PaymentWhereInput = {
   clientFile?: Prisma.XOR<Prisma.ClientFileScalarRelationFilter, Prisma.ClientFileWhereInput>
   installments?: Prisma.PaymentInstallmentListRelationFilter
   refunds?: Prisma.PaymentRefundListRelationFilter
+  receipt?: Prisma.XOR<Prisma.PaymentReceiptNullableScalarRelationFilter, Prisma.PaymentReceiptWhereInput> | null
   fileWorkflow?: Prisma.XOR<Prisma.FileWorkflowNullableScalarRelationFilter, Prisma.FileWorkflowWhereInput> | null
   allocations?: Prisma.PaymentAllocationListRelationFilter
 }
@@ -298,6 +299,7 @@ export type PaymentOrderByWithRelationInput = {
   clientFile?: Prisma.ClientFileOrderByWithRelationInput
   installments?: Prisma.PaymentInstallmentOrderByRelationAggregateInput
   refunds?: Prisma.PaymentRefundOrderByRelationAggregateInput
+  receipt?: Prisma.PaymentReceiptOrderByWithRelationInput
   fileWorkflow?: Prisma.FileWorkflowOrderByWithRelationInput
   allocations?: Prisma.PaymentAllocationOrderByRelationAggregateInput
   _relevance?: Prisma.PaymentOrderByRelevanceInput
@@ -321,6 +323,7 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   clientFile?: Prisma.XOR<Prisma.ClientFileScalarRelationFilter, Prisma.ClientFileWhereInput>
   installments?: Prisma.PaymentInstallmentListRelationFilter
   refunds?: Prisma.PaymentRefundListRelationFilter
+  receipt?: Prisma.XOR<Prisma.PaymentReceiptNullableScalarRelationFilter, Prisma.PaymentReceiptWhereInput> | null
   fileWorkflow?: Prisma.XOR<Prisma.FileWorkflowNullableScalarRelationFilter, Prisma.FileWorkflowWhereInput> | null
   allocations?: Prisma.PaymentAllocationListRelationFilter
 }, "id">
@@ -373,6 +376,7 @@ export type PaymentCreateInput = {
   clientFile: Prisma.ClientFileCreateNestedOneWithoutPaymentsInput
   installments?: Prisma.PaymentInstallmentCreateNestedManyWithoutPaymentInput
   refunds?: Prisma.PaymentRefundCreateNestedManyWithoutPaymentInput
+  receipt?: Prisma.PaymentReceiptCreateNestedOneWithoutPaymentInput
   fileWorkflow?: Prisma.FileWorkflowCreateNestedOneWithoutPaymentsInput
   allocations?: Prisma.PaymentAllocationCreateNestedManyWithoutPaymentInput
 }
@@ -391,6 +395,7 @@ export type PaymentUncheckedCreateInput = {
   fileWorkflowId?: number | null
   installments?: Prisma.PaymentInstallmentUncheckedCreateNestedManyWithoutPaymentInput
   refunds?: Prisma.PaymentRefundUncheckedCreateNestedManyWithoutPaymentInput
+  receipt?: Prisma.PaymentReceiptUncheckedCreateNestedOneWithoutPaymentInput
   allocations?: Prisma.PaymentAllocationUncheckedCreateNestedManyWithoutPaymentInput
 }
 
@@ -406,6 +411,7 @@ export type PaymentUpdateInput = {
   clientFile?: Prisma.ClientFileUpdateOneRequiredWithoutPaymentsNestedInput
   installments?: Prisma.PaymentInstallmentUpdateManyWithoutPaymentNestedInput
   refunds?: Prisma.PaymentRefundUpdateManyWithoutPaymentNestedInput
+  receipt?: Prisma.PaymentReceiptUpdateOneWithoutPaymentNestedInput
   fileWorkflow?: Prisma.FileWorkflowUpdateOneWithoutPaymentsNestedInput
   allocations?: Prisma.PaymentAllocationUpdateManyWithoutPaymentNestedInput
 }
@@ -424,6 +430,7 @@ export type PaymentUncheckedUpdateInput = {
   fileWorkflowId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   installments?: Prisma.PaymentInstallmentUncheckedUpdateManyWithoutPaymentNestedInput
   refunds?: Prisma.PaymentRefundUncheckedUpdateManyWithoutPaymentNestedInput
+  receipt?: Prisma.PaymentReceiptUncheckedUpdateOneWithoutPaymentNestedInput
   allocations?: Prisma.PaymentAllocationUncheckedUpdateManyWithoutPaymentNestedInput
 }
 
@@ -680,6 +687,20 @@ export type PaymentUpdateOneWithoutInstallmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PaymentUpdateToOneWithWhereWithoutInstallmentsInput, Prisma.PaymentUpdateWithoutInstallmentsInput>, Prisma.PaymentUncheckedUpdateWithoutInstallmentsInput>
 }
 
+export type PaymentCreateNestedOneWithoutReceiptInput = {
+  create?: Prisma.XOR<Prisma.PaymentCreateWithoutReceiptInput, Prisma.PaymentUncheckedCreateWithoutReceiptInput>
+  connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutReceiptInput
+  connect?: Prisma.PaymentWhereUniqueInput
+}
+
+export type PaymentUpdateOneRequiredWithoutReceiptNestedInput = {
+  create?: Prisma.XOR<Prisma.PaymentCreateWithoutReceiptInput, Prisma.PaymentUncheckedCreateWithoutReceiptInput>
+  connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutReceiptInput
+  upsert?: Prisma.PaymentUpsertWithoutReceiptInput
+  connect?: Prisma.PaymentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PaymentUpdateToOneWithWhereWithoutReceiptInput, Prisma.PaymentUpdateWithoutReceiptInput>, Prisma.PaymentUncheckedUpdateWithoutReceiptInput>
+}
+
 export type PaymentCreateWithoutClientFileInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   paymentMethod: $Enums.PaymentMethod
@@ -691,6 +712,7 @@ export type PaymentCreateWithoutClientFileInput = {
   updatedAt?: Date | string
   installments?: Prisma.PaymentInstallmentCreateNestedManyWithoutPaymentInput
   refunds?: Prisma.PaymentRefundCreateNestedManyWithoutPaymentInput
+  receipt?: Prisma.PaymentReceiptCreateNestedOneWithoutPaymentInput
   fileWorkflow?: Prisma.FileWorkflowCreateNestedOneWithoutPaymentsInput
   allocations?: Prisma.PaymentAllocationCreateNestedManyWithoutPaymentInput
 }
@@ -708,6 +730,7 @@ export type PaymentUncheckedCreateWithoutClientFileInput = {
   fileWorkflowId?: number | null
   installments?: Prisma.PaymentInstallmentUncheckedCreateNestedManyWithoutPaymentInput
   refunds?: Prisma.PaymentRefundUncheckedCreateNestedManyWithoutPaymentInput
+  receipt?: Prisma.PaymentReceiptUncheckedCreateNestedOneWithoutPaymentInput
   allocations?: Prisma.PaymentAllocationUncheckedCreateNestedManyWithoutPaymentInput
 }
 
@@ -766,6 +789,7 @@ export type PaymentCreateWithoutFileWorkflowInput = {
   clientFile: Prisma.ClientFileCreateNestedOneWithoutPaymentsInput
   installments?: Prisma.PaymentInstallmentCreateNestedManyWithoutPaymentInput
   refunds?: Prisma.PaymentRefundCreateNestedManyWithoutPaymentInput
+  receipt?: Prisma.PaymentReceiptCreateNestedOneWithoutPaymentInput
   allocations?: Prisma.PaymentAllocationCreateNestedManyWithoutPaymentInput
 }
 
@@ -782,6 +806,7 @@ export type PaymentUncheckedCreateWithoutFileWorkflowInput = {
   updatedAt?: Date | string
   installments?: Prisma.PaymentInstallmentUncheckedCreateNestedManyWithoutPaymentInput
   refunds?: Prisma.PaymentRefundUncheckedCreateNestedManyWithoutPaymentInput
+  receipt?: Prisma.PaymentReceiptUncheckedCreateNestedOneWithoutPaymentInput
   allocations?: Prisma.PaymentAllocationUncheckedCreateNestedManyWithoutPaymentInput
 }
 
@@ -823,6 +848,7 @@ export type PaymentCreateWithoutAllocationsInput = {
   clientFile: Prisma.ClientFileCreateNestedOneWithoutPaymentsInput
   installments?: Prisma.PaymentInstallmentCreateNestedManyWithoutPaymentInput
   refunds?: Prisma.PaymentRefundCreateNestedManyWithoutPaymentInput
+  receipt?: Prisma.PaymentReceiptCreateNestedOneWithoutPaymentInput
   fileWorkflow?: Prisma.FileWorkflowCreateNestedOneWithoutPaymentsInput
 }
 
@@ -840,6 +866,7 @@ export type PaymentUncheckedCreateWithoutAllocationsInput = {
   fileWorkflowId?: number | null
   installments?: Prisma.PaymentInstallmentUncheckedCreateNestedManyWithoutPaymentInput
   refunds?: Prisma.PaymentRefundUncheckedCreateNestedManyWithoutPaymentInput
+  receipt?: Prisma.PaymentReceiptUncheckedCreateNestedOneWithoutPaymentInput
 }
 
 export type PaymentCreateOrConnectWithoutAllocationsInput = {
@@ -870,6 +897,7 @@ export type PaymentUpdateWithoutAllocationsInput = {
   clientFile?: Prisma.ClientFileUpdateOneRequiredWithoutPaymentsNestedInput
   installments?: Prisma.PaymentInstallmentUpdateManyWithoutPaymentNestedInput
   refunds?: Prisma.PaymentRefundUpdateManyWithoutPaymentNestedInput
+  receipt?: Prisma.PaymentReceiptUpdateOneWithoutPaymentNestedInput
   fileWorkflow?: Prisma.FileWorkflowUpdateOneWithoutPaymentsNestedInput
 }
 
@@ -887,6 +915,7 @@ export type PaymentUncheckedUpdateWithoutAllocationsInput = {
   fileWorkflowId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   installments?: Prisma.PaymentInstallmentUncheckedUpdateManyWithoutPaymentNestedInput
   refunds?: Prisma.PaymentRefundUncheckedUpdateManyWithoutPaymentNestedInput
+  receipt?: Prisma.PaymentReceiptUncheckedUpdateOneWithoutPaymentNestedInput
 }
 
 export type PaymentCreateWithoutRefundsInput = {
@@ -900,6 +929,7 @@ export type PaymentCreateWithoutRefundsInput = {
   updatedAt?: Date | string
   clientFile: Prisma.ClientFileCreateNestedOneWithoutPaymentsInput
   installments?: Prisma.PaymentInstallmentCreateNestedManyWithoutPaymentInput
+  receipt?: Prisma.PaymentReceiptCreateNestedOneWithoutPaymentInput
   fileWorkflow?: Prisma.FileWorkflowCreateNestedOneWithoutPaymentsInput
   allocations?: Prisma.PaymentAllocationCreateNestedManyWithoutPaymentInput
 }
@@ -917,6 +947,7 @@ export type PaymentUncheckedCreateWithoutRefundsInput = {
   updatedAt?: Date | string
   fileWorkflowId?: number | null
   installments?: Prisma.PaymentInstallmentUncheckedCreateNestedManyWithoutPaymentInput
+  receipt?: Prisma.PaymentReceiptUncheckedCreateNestedOneWithoutPaymentInput
   allocations?: Prisma.PaymentAllocationUncheckedCreateNestedManyWithoutPaymentInput
 }
 
@@ -947,6 +978,7 @@ export type PaymentUpdateWithoutRefundsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clientFile?: Prisma.ClientFileUpdateOneRequiredWithoutPaymentsNestedInput
   installments?: Prisma.PaymentInstallmentUpdateManyWithoutPaymentNestedInput
+  receipt?: Prisma.PaymentReceiptUpdateOneWithoutPaymentNestedInput
   fileWorkflow?: Prisma.FileWorkflowUpdateOneWithoutPaymentsNestedInput
   allocations?: Prisma.PaymentAllocationUpdateManyWithoutPaymentNestedInput
 }
@@ -964,6 +996,7 @@ export type PaymentUncheckedUpdateWithoutRefundsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fileWorkflowId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   installments?: Prisma.PaymentInstallmentUncheckedUpdateManyWithoutPaymentNestedInput
+  receipt?: Prisma.PaymentReceiptUncheckedUpdateOneWithoutPaymentNestedInput
   allocations?: Prisma.PaymentAllocationUncheckedUpdateManyWithoutPaymentNestedInput
 }
 
@@ -978,6 +1011,7 @@ export type PaymentCreateWithoutInstallmentsInput = {
   updatedAt?: Date | string
   clientFile: Prisma.ClientFileCreateNestedOneWithoutPaymentsInput
   refunds?: Prisma.PaymentRefundCreateNestedManyWithoutPaymentInput
+  receipt?: Prisma.PaymentReceiptCreateNestedOneWithoutPaymentInput
   fileWorkflow?: Prisma.FileWorkflowCreateNestedOneWithoutPaymentsInput
   allocations?: Prisma.PaymentAllocationCreateNestedManyWithoutPaymentInput
 }
@@ -995,6 +1029,7 @@ export type PaymentUncheckedCreateWithoutInstallmentsInput = {
   updatedAt?: Date | string
   fileWorkflowId?: number | null
   refunds?: Prisma.PaymentRefundUncheckedCreateNestedManyWithoutPaymentInput
+  receipt?: Prisma.PaymentReceiptUncheckedCreateNestedOneWithoutPaymentInput
   allocations?: Prisma.PaymentAllocationUncheckedCreateNestedManyWithoutPaymentInput
 }
 
@@ -1025,6 +1060,7 @@ export type PaymentUpdateWithoutInstallmentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clientFile?: Prisma.ClientFileUpdateOneRequiredWithoutPaymentsNestedInput
   refunds?: Prisma.PaymentRefundUpdateManyWithoutPaymentNestedInput
+  receipt?: Prisma.PaymentReceiptUpdateOneWithoutPaymentNestedInput
   fileWorkflow?: Prisma.FileWorkflowUpdateOneWithoutPaymentsNestedInput
   allocations?: Prisma.PaymentAllocationUpdateManyWithoutPaymentNestedInput
 }
@@ -1041,6 +1077,89 @@ export type PaymentUncheckedUpdateWithoutInstallmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fileWorkflowId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  refunds?: Prisma.PaymentRefundUncheckedUpdateManyWithoutPaymentNestedInput
+  receipt?: Prisma.PaymentReceiptUncheckedUpdateOneWithoutPaymentNestedInput
+  allocations?: Prisma.PaymentAllocationUncheckedUpdateManyWithoutPaymentNestedInput
+}
+
+export type PaymentCreateWithoutReceiptInput = {
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod: $Enums.PaymentMethod
+  status?: $Enums.PaymentStatus
+  referenceNo?: string | null
+  remarks?: string | null
+  paidAt?: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  clientFile: Prisma.ClientFileCreateNestedOneWithoutPaymentsInput
+  installments?: Prisma.PaymentInstallmentCreateNestedManyWithoutPaymentInput
+  refunds?: Prisma.PaymentRefundCreateNestedManyWithoutPaymentInput
+  fileWorkflow?: Prisma.FileWorkflowCreateNestedOneWithoutPaymentsInput
+  allocations?: Prisma.PaymentAllocationCreateNestedManyWithoutPaymentInput
+}
+
+export type PaymentUncheckedCreateWithoutReceiptInput = {
+  id?: number
+  clientFileId: number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod: $Enums.PaymentMethod
+  status?: $Enums.PaymentStatus
+  referenceNo?: string | null
+  remarks?: string | null
+  paidAt?: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  fileWorkflowId?: number | null
+  installments?: Prisma.PaymentInstallmentUncheckedCreateNestedManyWithoutPaymentInput
+  refunds?: Prisma.PaymentRefundUncheckedCreateNestedManyWithoutPaymentInput
+  allocations?: Prisma.PaymentAllocationUncheckedCreateNestedManyWithoutPaymentInput
+}
+
+export type PaymentCreateOrConnectWithoutReceiptInput = {
+  where: Prisma.PaymentWhereUniqueInput
+  create: Prisma.XOR<Prisma.PaymentCreateWithoutReceiptInput, Prisma.PaymentUncheckedCreateWithoutReceiptInput>
+}
+
+export type PaymentUpsertWithoutReceiptInput = {
+  update: Prisma.XOR<Prisma.PaymentUpdateWithoutReceiptInput, Prisma.PaymentUncheckedUpdateWithoutReceiptInput>
+  create: Prisma.XOR<Prisma.PaymentCreateWithoutReceiptInput, Prisma.PaymentUncheckedCreateWithoutReceiptInput>
+  where?: Prisma.PaymentWhereInput
+}
+
+export type PaymentUpdateToOneWithWhereWithoutReceiptInput = {
+  where?: Prisma.PaymentWhereInput
+  data: Prisma.XOR<Prisma.PaymentUpdateWithoutReceiptInput, Prisma.PaymentUncheckedUpdateWithoutReceiptInput>
+}
+
+export type PaymentUpdateWithoutReceiptInput = {
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  referenceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clientFile?: Prisma.ClientFileUpdateOneRequiredWithoutPaymentsNestedInput
+  installments?: Prisma.PaymentInstallmentUpdateManyWithoutPaymentNestedInput
+  refunds?: Prisma.PaymentRefundUpdateManyWithoutPaymentNestedInput
+  fileWorkflow?: Prisma.FileWorkflowUpdateOneWithoutPaymentsNestedInput
+  allocations?: Prisma.PaymentAllocationUpdateManyWithoutPaymentNestedInput
+}
+
+export type PaymentUncheckedUpdateWithoutReceiptInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  clientFileId?: Prisma.IntFieldUpdateOperationsInput | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  referenceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fileWorkflowId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  installments?: Prisma.PaymentInstallmentUncheckedUpdateManyWithoutPaymentNestedInput
   refunds?: Prisma.PaymentRefundUncheckedUpdateManyWithoutPaymentNestedInput
   allocations?: Prisma.PaymentAllocationUncheckedUpdateManyWithoutPaymentNestedInput
 }
@@ -1069,6 +1188,7 @@ export type PaymentUpdateWithoutClientFileInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   installments?: Prisma.PaymentInstallmentUpdateManyWithoutPaymentNestedInput
   refunds?: Prisma.PaymentRefundUpdateManyWithoutPaymentNestedInput
+  receipt?: Prisma.PaymentReceiptUpdateOneWithoutPaymentNestedInput
   fileWorkflow?: Prisma.FileWorkflowUpdateOneWithoutPaymentsNestedInput
   allocations?: Prisma.PaymentAllocationUpdateManyWithoutPaymentNestedInput
 }
@@ -1086,6 +1206,7 @@ export type PaymentUncheckedUpdateWithoutClientFileInput = {
   fileWorkflowId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   installments?: Prisma.PaymentInstallmentUncheckedUpdateManyWithoutPaymentNestedInput
   refunds?: Prisma.PaymentRefundUncheckedUpdateManyWithoutPaymentNestedInput
+  receipt?: Prisma.PaymentReceiptUncheckedUpdateOneWithoutPaymentNestedInput
   allocations?: Prisma.PaymentAllocationUncheckedUpdateManyWithoutPaymentNestedInput
 }
 
@@ -1127,6 +1248,7 @@ export type PaymentUpdateWithoutFileWorkflowInput = {
   clientFile?: Prisma.ClientFileUpdateOneRequiredWithoutPaymentsNestedInput
   installments?: Prisma.PaymentInstallmentUpdateManyWithoutPaymentNestedInput
   refunds?: Prisma.PaymentRefundUpdateManyWithoutPaymentNestedInput
+  receipt?: Prisma.PaymentReceiptUpdateOneWithoutPaymentNestedInput
   allocations?: Prisma.PaymentAllocationUpdateManyWithoutPaymentNestedInput
 }
 
@@ -1143,6 +1265,7 @@ export type PaymentUncheckedUpdateWithoutFileWorkflowInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   installments?: Prisma.PaymentInstallmentUncheckedUpdateManyWithoutPaymentNestedInput
   refunds?: Prisma.PaymentRefundUncheckedUpdateManyWithoutPaymentNestedInput
+  receipt?: Prisma.PaymentReceiptUncheckedUpdateOneWithoutPaymentNestedInput
   allocations?: Prisma.PaymentAllocationUncheckedUpdateManyWithoutPaymentNestedInput
 }
 
@@ -1223,6 +1346,7 @@ export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   clientFile?: boolean | Prisma.ClientFileDefaultArgs<ExtArgs>
   installments?: boolean | Prisma.Payment$installmentsArgs<ExtArgs>
   refunds?: boolean | Prisma.Payment$refundsArgs<ExtArgs>
+  receipt?: boolean | Prisma.Payment$receiptArgs<ExtArgs>
   fileWorkflow?: boolean | Prisma.Payment$fileWorkflowArgs<ExtArgs>
   allocations?: boolean | Prisma.Payment$allocationsArgs<ExtArgs>
   _count?: boolean | Prisma.PaymentCountOutputTypeDefaultArgs<ExtArgs>
@@ -1249,6 +1373,7 @@ export type PaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   clientFile?: boolean | Prisma.ClientFileDefaultArgs<ExtArgs>
   installments?: boolean | Prisma.Payment$installmentsArgs<ExtArgs>
   refunds?: boolean | Prisma.Payment$refundsArgs<ExtArgs>
+  receipt?: boolean | Prisma.Payment$receiptArgs<ExtArgs>
   fileWorkflow?: boolean | Prisma.Payment$fileWorkflowArgs<ExtArgs>
   allocations?: boolean | Prisma.Payment$allocationsArgs<ExtArgs>
   _count?: boolean | Prisma.PaymentCountOutputTypeDefaultArgs<ExtArgs>
@@ -1260,6 +1385,7 @@ export type $PaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     clientFile: Prisma.$ClientFilePayload<ExtArgs>
     installments: Prisma.$PaymentInstallmentPayload<ExtArgs>[]
     refunds: Prisma.$PaymentRefundPayload<ExtArgs>[]
+    receipt: Prisma.$PaymentReceiptPayload<ExtArgs> | null
     fileWorkflow: Prisma.$FileWorkflowPayload<ExtArgs> | null
     allocations: Prisma.$PaymentAllocationPayload<ExtArgs>[]
   }
@@ -1618,6 +1744,7 @@ export interface Prisma__PaymentClient<T, Null = never, ExtArgs extends runtime.
   clientFile<T extends Prisma.ClientFileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientFileDefaultArgs<ExtArgs>>): Prisma.Prisma__ClientFileClient<runtime.Types.Result.GetResult<Prisma.$ClientFilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   installments<T extends Prisma.Payment$installmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$installmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentInstallmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   refunds<T extends Prisma.Payment$refundsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$refundsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentRefundPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  receipt<T extends Prisma.Payment$receiptArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$receiptArgs<ExtArgs>>): Prisma.Prisma__PaymentReceiptClient<runtime.Types.Result.GetResult<Prisma.$PaymentReceiptPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   fileWorkflow<T extends Prisma.Payment$fileWorkflowArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$fileWorkflowArgs<ExtArgs>>): Prisma.Prisma__FileWorkflowClient<runtime.Types.Result.GetResult<Prisma.$FileWorkflowPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   allocations<T extends Prisma.Payment$allocationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$allocationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentAllocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -2053,6 +2180,25 @@ export type Payment$refundsArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.PaymentRefundScalarFieldEnum | Prisma.PaymentRefundScalarFieldEnum[]
+}
+
+/**
+ * Payment.receipt
+ */
+export type Payment$receiptArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentReceipt
+   */
+  select?: Prisma.PaymentReceiptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PaymentReceipt
+   */
+  omit?: Prisma.PaymentReceiptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentReceiptInclude<ExtArgs> | null
+  where?: Prisma.PaymentReceiptWhereInput
 }
 
 /**

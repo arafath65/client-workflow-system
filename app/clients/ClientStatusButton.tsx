@@ -1,5 +1,9 @@
 "use client";
 
+import { confirmAction } from "@/app/components/ActionDialogs";
+
+import RowActionIcon from "@/app/components/RowActionIcon";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -30,11 +34,9 @@ export default function ClientStatusButton({
     const nextStatus = !status;
 
     const confirmed =
-      window.confirm(
-        nextStatus
+      (await confirmAction(nextStatus
           ? `Activate "${name}"?`
-          : `Deactivate "${name}"?\n\nExisting files, payments and history will be preserved.`
-      );
+          : `Deactivate "${name}"?\n\nExisting files, payments and history will be preserved.`, nextStatus ? "Activate client" : "Deactivate client", !nextStatus));
 
     if (!confirmed) {
       return;
@@ -100,10 +102,11 @@ export default function ClientStatusButton({
       disabled={saving}
       className={
         status
-          ? "text-xs font-medium text-red-500 transition hover:text-red-700 disabled:opacity-50"
-          : "text-xs font-medium text-green-600 transition hover:text-green-700 disabled:opacity-50"
+          ? "record-action app-red-action"
+          : "record-action record-action--restore"
       }
     >
+      <RowActionIcon kind={status ? "deactivate" : "restore"} />
       {saving
         ? "Saving..."
         : status

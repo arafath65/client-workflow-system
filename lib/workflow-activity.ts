@@ -1,3 +1,4 @@
+import { SESSION_COOKIE, verifySession } from "@/lib/session-token";
 import type { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -10,7 +11,7 @@ export type WorkflowActivityActor = {
 export async function resolveWorkflowActivityActor(
   request: NextRequest
 ): Promise<WorkflowActivityActor> {
-  const rawId = request.cookies.get("session_user")?.value;
+  const rawId = verifySession(request.cookies.get(SESSION_COOKIE)?.value);
   const id = Number(rawId);
 
   if (!rawId || !Number.isInteger(id) || id <= 0) {

@@ -1,3 +1,6 @@
+import { ensureWorkOpen, FileLifecycleError } from "@/lib/file-lifecycle";
+import { authorizeBusinessApi, getBusinessActor } from "@/lib/business-access";
+import { canUpdateWorkflowTask } from "@/lib/access-policy";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "@/lib/audit";
@@ -9,23 +12,12 @@ type RouteContext = {
   }>;
 };
 
-function isDocumentBasedTask(task: {
-  fileWorkflow: {
-    workflowTemplate: {
-      trackingMode: "STANDARD" | "DOCUMENT_BASED";
-    };
-  };
-}) {
-  return (
-    task.fileWorkflow.workflowTemplate.trackingMode ===
-    "DOCUMENT_BASED"
-  );
-}
-
 export async function PATCH(
   request: NextRequest,
   { params }: RouteContext
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/files/tasks/:id", "PATCH");
+  if (accessDenied) return accessDenied;
   try {
     const { taskId } = await params;
 
@@ -82,7 +74,7 @@ export async function PATCH(
             assignedStaff: { select: { id: true, name: true } },
             workflowTemplate: {
               select: {
-                trackingMode: true,
+
                 name: true,
               },
             },
@@ -115,7 +107,13 @@ export async function PATCH(
       );
     }
 
-    const documentBased = isDocumentBasedTask(task);
+    const accessActor = await getBusinessActor();
+    const assignee = task.assignedStaffId ?? task.workflowStep.defaultStaffId ?? task.fileWorkflow.assignedStaffId;
+    if (!accessActor || !canUpdateWorkflowTask(accessActor, assignee)) {
+      return NextResponse.json({ success: false, message: "You can only update tasks assigned to you." }, { status: 403 });
+    }
+
+    const documentBased = task.fileWorkflow.documents.length > 0;
     const documentId = task.fileWorkflowDocumentId ?? null;
     const actor = await resolveWorkflowActivityActor(request);
 
@@ -175,6 +173,7 @@ export async function PATCH(
       let completedClientFile = false;
 
       await prisma.$transaction(async (tx) => {
+        await ensureWorkOpen(tx, task.fileWorkflow.clientFileId);
         // ----------------------------------------------
         // Complete current task
         // ----------------------------------------------
@@ -483,9 +482,7 @@ export async function PATCH(
           taskId: task.id,
           fileWorkflowId: task.fileWorkflow.id,
           fileWorkflowDocumentId: documentId,
-          trackingMode:
-            task.fileWorkflow.workflowTemplate
-              .trackingMode,
+          trackingMode: documentBased ? "DOCUMENT_BASED" : "STANDARD",
           completedDocument,
           completedWorkflow,
           completedClientFile,
@@ -518,6 +515,7 @@ export async function PATCH(
     }
 
     await prisma.$transaction(async (tx) => {
+        await ensureWorkOpen(tx, task.fileWorkflow.clientFileId);
       // ----------------------------------------------
       // Current task becomes ACTIVE
       // ----------------------------------------------
@@ -764,9 +762,7 @@ export async function PATCH(
         taskId: task.id,
         fileWorkflowId: task.fileWorkflow.id,
         fileWorkflowDocumentId: documentId,
-        trackingMode:
-          task.fileWorkflow.workflowTemplate
-            .trackingMode,
+        trackingMode: documentBased ? "DOCUMENT_BASED" : "STANDARD",
       },
     });
 
@@ -775,6 +771,7 @@ export async function PATCH(
       message: "Workflow step reopened.",
     });
   } catch (error) {
+    if (error instanceof FileLifecycleError) return NextResponse.json({ success: false, message: error.message }, { status: error.status });
     console.error(
       "Update workflow task error:",
       error

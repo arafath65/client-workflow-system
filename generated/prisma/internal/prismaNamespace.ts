@@ -421,8 +421,14 @@ export const ModelName = {
   CalendarEvent: 'CalendarEvent',
   ThirdParty: 'ThirdParty',
   FileNumberSequence: 'FileNumberSequence',
+  FollowUp: 'FollowUp',
   AuditLog: 'AuditLog',
-  WorkflowActivityLog: 'WorkflowActivityLog'
+  WorkflowActivityLog: 'WorkflowActivityLog',
+  AccessRole: 'AccessRole',
+  AccessRoleAssignment: 'AccessRoleAssignment',
+  AccessRoleGrant: 'AccessRoleGrant',
+  CompanyProfile: 'CompanyProfile',
+  PaymentReceipt: 'PaymentReceipt'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -438,7 +444,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "staff" | "client" | "clientFile" | "workflowTemplate" | "workflowStep" | "workflowSubTask" | "fileWorkflow" | "documentType" | "language" | "documentTypeLanguage" | "fileWorkflowDocument" | "paymentAllocation" | "workflowTask" | "fileWorkflowSubTask" | "taskHistory" | "fileCharge" | "expense" | "payment" | "paymentRefund" | "paymentInstallment" | "calendarEvent" | "thirdParty" | "fileNumberSequence" | "auditLog" | "workflowActivityLog"
+    modelProps: "user" | "staff" | "client" | "clientFile" | "workflowTemplate" | "workflowStep" | "workflowSubTask" | "fileWorkflow" | "documentType" | "language" | "documentTypeLanguage" | "fileWorkflowDocument" | "paymentAllocation" | "workflowTask" | "fileWorkflowSubTask" | "taskHistory" | "fileCharge" | "expense" | "payment" | "paymentRefund" | "paymentInstallment" | "calendarEvent" | "thirdParty" | "fileNumberSequence" | "followUp" | "auditLog" | "workflowActivityLog" | "accessRole" | "accessRoleAssignment" | "accessRoleGrant" | "companyProfile" | "paymentReceipt"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2026,6 +2032,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    FollowUp: {
+      payload: Prisma.$FollowUpPayload<ExtArgs>
+      fields: Prisma.FollowUpFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FollowUpFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FollowUpFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpPayload>
+        }
+        findFirst: {
+          args: Prisma.FollowUpFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FollowUpFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpPayload>
+        }
+        findMany: {
+          args: Prisma.FollowUpFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpPayload>[]
+        }
+        create: {
+          args: Prisma.FollowUpCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpPayload>
+        }
+        createMany: {
+          args: Prisma.FollowUpCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.FollowUpDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpPayload>
+        }
+        update: {
+          args: Prisma.FollowUpUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpPayload>
+        }
+        deleteMany: {
+          args: Prisma.FollowUpDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FollowUpUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.FollowUpUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FollowUpPayload>
+        }
+        aggregate: {
+          args: Prisma.FollowUpAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFollowUp>
+        }
+        groupBy: {
+          args: Prisma.FollowUpGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FollowUpGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FollowUpCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FollowUpCountAggregateOutputType> | number
+        }
+      }
+    }
     AuditLog: {
       payload: Prisma.$AuditLogPayload<ExtArgs>
       fields: Prisma.AuditLogFieldRefs
@@ -2158,6 +2230,336 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AccessRole: {
+      payload: Prisma.$AccessRolePayload<ExtArgs>
+      fields: Prisma.AccessRoleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AccessRoleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRolePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AccessRoleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRolePayload>
+        }
+        findFirst: {
+          args: Prisma.AccessRoleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRolePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AccessRoleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRolePayload>
+        }
+        findMany: {
+          args: Prisma.AccessRoleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRolePayload>[]
+        }
+        create: {
+          args: Prisma.AccessRoleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRolePayload>
+        }
+        createMany: {
+          args: Prisma.AccessRoleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.AccessRoleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRolePayload>
+        }
+        update: {
+          args: Prisma.AccessRoleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRolePayload>
+        }
+        deleteMany: {
+          args: Prisma.AccessRoleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AccessRoleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.AccessRoleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRolePayload>
+        }
+        aggregate: {
+          args: Prisma.AccessRoleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAccessRole>
+        }
+        groupBy: {
+          args: Prisma.AccessRoleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccessRoleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AccessRoleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccessRoleCountAggregateOutputType> | number
+        }
+      }
+    }
+    AccessRoleAssignment: {
+      payload: Prisma.$AccessRoleAssignmentPayload<ExtArgs>
+      fields: Prisma.AccessRoleAssignmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AccessRoleAssignmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRoleAssignmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AccessRoleAssignmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRoleAssignmentPayload>
+        }
+        findFirst: {
+          args: Prisma.AccessRoleAssignmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRoleAssignmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AccessRoleAssignmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRoleAssignmentPayload>
+        }
+        findMany: {
+          args: Prisma.AccessRoleAssignmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRoleAssignmentPayload>[]
+        }
+        create: {
+          args: Prisma.AccessRoleAssignmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRoleAssignmentPayload>
+        }
+        createMany: {
+          args: Prisma.AccessRoleAssignmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.AccessRoleAssignmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRoleAssignmentPayload>
+        }
+        update: {
+          args: Prisma.AccessRoleAssignmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRoleAssignmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.AccessRoleAssignmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AccessRoleAssignmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.AccessRoleAssignmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRoleAssignmentPayload>
+        }
+        aggregate: {
+          args: Prisma.AccessRoleAssignmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAccessRoleAssignment>
+        }
+        groupBy: {
+          args: Prisma.AccessRoleAssignmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccessRoleAssignmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AccessRoleAssignmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccessRoleAssignmentCountAggregateOutputType> | number
+        }
+      }
+    }
+    AccessRoleGrant: {
+      payload: Prisma.$AccessRoleGrantPayload<ExtArgs>
+      fields: Prisma.AccessRoleGrantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AccessRoleGrantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRoleGrantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AccessRoleGrantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRoleGrantPayload>
+        }
+        findFirst: {
+          args: Prisma.AccessRoleGrantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRoleGrantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AccessRoleGrantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRoleGrantPayload>
+        }
+        findMany: {
+          args: Prisma.AccessRoleGrantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRoleGrantPayload>[]
+        }
+        create: {
+          args: Prisma.AccessRoleGrantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRoleGrantPayload>
+        }
+        createMany: {
+          args: Prisma.AccessRoleGrantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.AccessRoleGrantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRoleGrantPayload>
+        }
+        update: {
+          args: Prisma.AccessRoleGrantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRoleGrantPayload>
+        }
+        deleteMany: {
+          args: Prisma.AccessRoleGrantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AccessRoleGrantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.AccessRoleGrantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccessRoleGrantPayload>
+        }
+        aggregate: {
+          args: Prisma.AccessRoleGrantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAccessRoleGrant>
+        }
+        groupBy: {
+          args: Prisma.AccessRoleGrantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccessRoleGrantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AccessRoleGrantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccessRoleGrantCountAggregateOutputType> | number
+        }
+      }
+    }
+    CompanyProfile: {
+      payload: Prisma.$CompanyProfilePayload<ExtArgs>
+      fields: Prisma.CompanyProfileFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CompanyProfileFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyProfilePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CompanyProfileFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyProfilePayload>
+        }
+        findFirst: {
+          args: Prisma.CompanyProfileFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyProfilePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CompanyProfileFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyProfilePayload>
+        }
+        findMany: {
+          args: Prisma.CompanyProfileFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyProfilePayload>[]
+        }
+        create: {
+          args: Prisma.CompanyProfileCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyProfilePayload>
+        }
+        createMany: {
+          args: Prisma.CompanyProfileCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.CompanyProfileDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyProfilePayload>
+        }
+        update: {
+          args: Prisma.CompanyProfileUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyProfilePayload>
+        }
+        deleteMany: {
+          args: Prisma.CompanyProfileDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CompanyProfileUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.CompanyProfileUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyProfilePayload>
+        }
+        aggregate: {
+          args: Prisma.CompanyProfileAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCompanyProfile>
+        }
+        groupBy: {
+          args: Prisma.CompanyProfileGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CompanyProfileGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CompanyProfileCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CompanyProfileCountAggregateOutputType> | number
+        }
+      }
+    }
+    PaymentReceipt: {
+      payload: Prisma.$PaymentReceiptPayload<ExtArgs>
+      fields: Prisma.PaymentReceiptFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PaymentReceiptFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentReceiptPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PaymentReceiptFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentReceiptPayload>
+        }
+        findFirst: {
+          args: Prisma.PaymentReceiptFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentReceiptPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PaymentReceiptFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentReceiptPayload>
+        }
+        findMany: {
+          args: Prisma.PaymentReceiptFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentReceiptPayload>[]
+        }
+        create: {
+          args: Prisma.PaymentReceiptCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentReceiptPayload>
+        }
+        createMany: {
+          args: Prisma.PaymentReceiptCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PaymentReceiptDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentReceiptPayload>
+        }
+        update: {
+          args: Prisma.PaymentReceiptUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentReceiptPayload>
+        }
+        deleteMany: {
+          args: Prisma.PaymentReceiptDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PaymentReceiptUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PaymentReceiptUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentReceiptPayload>
+        }
+        aggregate: {
+          args: Prisma.PaymentReceiptAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePaymentReceipt>
+        }
+        groupBy: {
+          args: Prisma.PaymentReceiptGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaymentReceiptGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PaymentReceiptCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaymentReceiptCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2202,7 +2604,11 @@ export const UserScalarFieldEnum = {
   username: 'username',
   passwordHash: 'passwordHash',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  isOwner: 'isOwner',
+  loginDisabled: 'loginDisabled',
+  sessionVersion: 'sessionVersion',
+  staffId: 'staffId'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -2225,7 +2631,9 @@ export type StaffScalarFieldEnum = (typeof StaffScalarFieldEnum)[keyof typeof St
 export const ClientScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  phone: 'phone',
   whatsapp: 'whatsapp',
+  email: 'email',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -2246,6 +2654,13 @@ export const ClientFileScalarFieldEnum = {
   openedAt: 'openedAt',
   completedAt: 'completedAt',
   cancelledAt: 'cancelledAt',
+  closedAt: 'closedAt',
+  deliveryReadyAt: 'deliveryReadyAt',
+  deliveredOn: 'deliveredOn',
+  deliveryMethod: 'deliveryMethod',
+  deliveryReference: 'deliveryReference',
+  deliveryHandedBy: 'deliveryHandedBy',
+  deliveryRecordedBy: 'deliveryRecordedBy',
   cancellationReason: 'cancellationReason',
   cancellationSettlement: 'cancellationSettlement',
   cancellationSettlementAmount: 'cancellationSettlementAmount',
@@ -2450,6 +2865,7 @@ export type FileChargeScalarFieldEnum = (typeof FileChargeScalarFieldEnum)[keyof
 
 export const ExpenseScalarFieldEnum = {
   id: 'id',
+  clientFileId: 'clientFileId',
   expenseDate: 'expenseDate',
   category: 'category',
   description: 'description',
@@ -2548,6 +2964,31 @@ export const FileNumberSequenceScalarFieldEnum = {
 export type FileNumberSequenceScalarFieldEnum = (typeof FileNumberSequenceScalarFieldEnum)[keyof typeof FileNumberSequenceScalarFieldEnum]
 
 
+export const FollowUpScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  phone: 'phone',
+  whatsapp: 'whatsapp',
+  service: 'service',
+  source: 'source',
+  status: 'status',
+  assignedStaffId: 'assignedStaffId',
+  callbackOn: 'callbackOn',
+  quoteSentOn: 'quoteSentOn',
+  invoiceSentOn: 'invoiceSentOn',
+  workflowTemplateId: 'workflowTemplateId',
+  email: 'email',
+  transferredAt: 'transferredAt',
+  deletedAt: 'deletedAt',
+  clientId: 'clientId',
+  fileId: 'fileId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FollowUpScalarFieldEnum = (typeof FollowUpScalarFieldEnum)[keyof typeof FollowUpScalarFieldEnum]
+
+
 export const AuditLogScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -2590,6 +3031,59 @@ export const WorkflowActivityLogScalarFieldEnum = {
 export type WorkflowActivityLogScalarFieldEnum = (typeof WorkflowActivityLogScalarFieldEnum)[keyof typeof WorkflowActivityLogScalarFieldEnum]
 
 
+export const AccessRoleScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  nameKey: 'nameKey',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AccessRoleScalarFieldEnum = (typeof AccessRoleScalarFieldEnum)[keyof typeof AccessRoleScalarFieldEnum]
+
+
+export const AccessRoleAssignmentScalarFieldEnum = {
+  userId: 'userId',
+  roleId: 'roleId'
+} as const
+
+export type AccessRoleAssignmentScalarFieldEnum = (typeof AccessRoleAssignmentScalarFieldEnum)[keyof typeof AccessRoleAssignmentScalarFieldEnum]
+
+
+export const AccessRoleGrantScalarFieldEnum = {
+  roleId: 'roleId',
+  permissionKey: 'permissionKey'
+} as const
+
+export type AccessRoleGrantScalarFieldEnum = (typeof AccessRoleGrantScalarFieldEnum)[keyof typeof AccessRoleGrantScalarFieldEnum]
+
+
+export const CompanyProfileScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  address: 'address',
+  phone: 'phone',
+  whatsapp: 'whatsapp',
+  email: 'email',
+  website: 'website',
+  logo: 'logo',
+  logoVersion: 'logoVersion',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CompanyProfileScalarFieldEnum = (typeof CompanyProfileScalarFieldEnum)[keyof typeof CompanyProfileScalarFieldEnum]
+
+
+export const PaymentReceiptScalarFieldEnum = {
+  paymentId: 'paymentId',
+  snapshot: 'snapshot',
+  logo: 'logo',
+  issuedAt: 'issuedAt'
+} as const
+
+export type PaymentReceiptScalarFieldEnum = (typeof PaymentReceiptScalarFieldEnum)[keyof typeof PaymentReceiptScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2598,12 +3092,11 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
-export const UserOrderByRelevanceFieldEnum = {
-  username: 'username',
-  passwordHash: 'passwordHash'
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
 } as const
 
-export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const NullsOrder = {
@@ -2612,6 +3105,14 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const UserOrderByRelevanceFieldEnum = {
+  username: 'username',
+  passwordHash: 'passwordHash'
+} as const
+
+export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
 
 
 export const StaffOrderByRelevanceFieldEnum = {
@@ -2626,7 +3127,9 @@ export type StaffOrderByRelevanceFieldEnum = (typeof StaffOrderByRelevanceFieldE
 
 export const ClientOrderByRelevanceFieldEnum = {
   name: 'name',
-  whatsapp: 'whatsapp'
+  phone: 'phone',
+  whatsapp: 'whatsapp',
+  email: 'email'
 } as const
 
 export type ClientOrderByRelevanceFieldEnum = (typeof ClientOrderByRelevanceFieldEnum)[keyof typeof ClientOrderByRelevanceFieldEnum]
@@ -2636,6 +3139,10 @@ export const ClientFileOrderByRelevanceFieldEnum = {
   fileNumber: 'fileNumber',
   title: 'title',
   description: 'description',
+  deliveryMethod: 'deliveryMethod',
+  deliveryReference: 'deliveryReference',
+  deliveryHandedBy: 'deliveryHandedBy',
+  deliveryRecordedBy: 'deliveryRecordedBy',
   cancellationReason: 'cancellationReason'
 } as const
 
@@ -2765,6 +3272,17 @@ export const ThirdPartyOrderByRelevanceFieldEnum = {
 export type ThirdPartyOrderByRelevanceFieldEnum = (typeof ThirdPartyOrderByRelevanceFieldEnum)[keyof typeof ThirdPartyOrderByRelevanceFieldEnum]
 
 
+export const FollowUpOrderByRelevanceFieldEnum = {
+  name: 'name',
+  phone: 'phone',
+  whatsapp: 'whatsapp',
+  service: 'service',
+  email: 'email'
+} as const
+
+export type FollowUpOrderByRelevanceFieldEnum = (typeof FollowUpOrderByRelevanceFieldEnum)[keyof typeof FollowUpOrderByRelevanceFieldEnum]
+
+
 export const AuditLogOrderByRelevanceFieldEnum = {
   module: 'module',
   action: 'action',
@@ -2790,6 +3308,51 @@ export const WorkflowActivityLogOrderByRelevanceFieldEnum = {
 } as const
 
 export type WorkflowActivityLogOrderByRelevanceFieldEnum = (typeof WorkflowActivityLogOrderByRelevanceFieldEnum)[keyof typeof WorkflowActivityLogOrderByRelevanceFieldEnum]
+
+
+export const AccessRoleOrderByRelevanceFieldEnum = {
+  name: 'name',
+  nameKey: 'nameKey'
+} as const
+
+export type AccessRoleOrderByRelevanceFieldEnum = (typeof AccessRoleOrderByRelevanceFieldEnum)[keyof typeof AccessRoleOrderByRelevanceFieldEnum]
+
+
+export const AccessRoleGrantOrderByRelevanceFieldEnum = {
+  permissionKey: 'permissionKey'
+} as const
+
+export type AccessRoleGrantOrderByRelevanceFieldEnum = (typeof AccessRoleGrantOrderByRelevanceFieldEnum)[keyof typeof AccessRoleGrantOrderByRelevanceFieldEnum]
+
+
+export const CompanyProfileOrderByRelevanceFieldEnum = {
+  name: 'name',
+  address: 'address',
+  phone: 'phone',
+  whatsapp: 'whatsapp',
+  email: 'email',
+  website: 'website',
+  logoVersion: 'logoVersion'
+} as const
+
+export type CompanyProfileOrderByRelevanceFieldEnum = (typeof CompanyProfileOrderByRelevanceFieldEnum)[keyof typeof CompanyProfileOrderByRelevanceFieldEnum]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
 
@@ -2900,6 +3463,41 @@ export type EnumInstallmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType
  * Reference to a field of type 'CalendarEventStatus'
  */
 export type EnumCalendarEventStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CalendarEventStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'FollowUpSource'
+ */
+export type EnumFollowUpSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FollowUpSource'>
+    
+
+
+/**
+ * Reference to a field of type 'FollowUpStatus'
+ */
+export type EnumFollowUpStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FollowUpStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'Bytes'
+ */
+export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -3084,8 +3682,14 @@ export type GlobalOmitConfig = {
   calendarEvent?: Prisma.CalendarEventOmit
   thirdParty?: Prisma.ThirdPartyOmit
   fileNumberSequence?: Prisma.FileNumberSequenceOmit
+  followUp?: Prisma.FollowUpOmit
   auditLog?: Prisma.AuditLogOmit
   workflowActivityLog?: Prisma.WorkflowActivityLogOmit
+  accessRole?: Prisma.AccessRoleOmit
+  accessRoleAssignment?: Prisma.AccessRoleAssignmentOmit
+  accessRoleGrant?: Prisma.AccessRoleGrantOmit
+  companyProfile?: Prisma.CompanyProfileOmit
+  paymentReceipt?: Prisma.PaymentReceiptOmit
 }
 
 /* Types for Logging */

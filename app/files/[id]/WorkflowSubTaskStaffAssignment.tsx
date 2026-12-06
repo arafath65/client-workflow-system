@@ -1,6 +1,7 @@
 
 "use client";
 
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -14,6 +15,8 @@ type WorkflowSubTaskStaffAssignmentProps = {
   assignedStaffId: number | null;
   inheritedStaffName: string;
   status: string;
+  canAssign: boolean;
+  canUpdate: boolean;
 };
 
 export default function WorkflowSubTaskStaffAssignment({
@@ -21,6 +24,8 @@ export default function WorkflowSubTaskStaffAssignment({
   assignedStaffId,
   inheritedStaffName,
   status,
+  canAssign,
+  canUpdate,
 }: WorkflowSubTaskStaffAssignmentProps) {
   const router = useRouter();
 
@@ -38,11 +43,12 @@ export default function WorkflowSubTaskStaffAssignment({
 
   // Load available staff.
   useEffect(() => {
+    if (!canAssign) return;
     let cancelled = false;
 
     async function loadStaff() {
       try {
-        const response = await fetch("/api/staff");
+        const response = await fetch("/api/files/assignable-staff");
         const data = await response.json();
 
         if (!response.ok) {
@@ -78,9 +84,10 @@ export default function WorkflowSubTaskStaffAssignment({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [canAssign]);
 
   async function handleStaffChange(value: string) {
+    if (!canAssign || savingStaff) return;
     const previousStaffId = selectedStaffId;
 
     setSelectedStaffId(value);
@@ -124,7 +131,7 @@ export default function WorkflowSubTaskStaffAssignment({
   }
 
   async function handleStatusChange() {
-    if (savingStatus) return;
+    if (!canUpdate || savingStatus) return;
 
     const nextCompleted = !completed;
 
@@ -176,7 +183,7 @@ export default function WorkflowSubTaskStaffAssignment({
     <div className="mt-2 space-y-2">
       <div className="flex flex-wrap items-center gap-3">
         {/* Subtask completion checkbox */}
-        <label className="flex items-center gap-2 text-sm">
+        {canUpdate ? <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
             checked={completed}
@@ -198,10 +205,10 @@ export default function WorkflowSubTaskStaffAssignment({
                 ? "Completed"
                 : "Mark completed"}
           </span>
-        </label>
+        </label> : <span className="text-xs text-black/60">{completed ? "Completed" : "Pending"}</span>}
 
         {/* Staff assignment */}
-        <div className="flex flex-wrap items-center gap-2">
+        {canAssign ? <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-gray-500">
             {selectedStaffId
               ? "Subtask Override"
@@ -210,7 +217,7 @@ export default function WorkflowSubTaskStaffAssignment({
                 }`}
           </span>
 
-          <select
+          <ChoiceButtons pickerLabel="Assign staff" searchable
             value={selectedStaffId}
             disabled={loadingStaff || savingStaff}
             onChange={(event) =>
@@ -230,14 +237,14 @@ export default function WorkflowSubTaskStaffAssignment({
                 {person.name}
               </option>
             ))}
-          </select>
+          </ChoiceButtons>
 
           {savingStaff && (
             <span className="text-xs text-gray-500">
               Saving...
             </span>
           )}
-        </div>
+        </div> : <span className="text-xs text-black/60">{inheritedStaffName || "Unassigned"}</span>}
       </div>
 
       {/* Selected staff */}

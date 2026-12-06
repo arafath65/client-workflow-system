@@ -1,8 +1,9 @@
+import { authorizeBusinessApi, getBusinessActor } from "@/lib/business-access";
+import { permits } from "@/lib/access-policy";
+import { readSessionCookie } from "@/lib/request-session";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
-import { writeAuditLog } from "@/lib/audit";
-import { cookies } from "next/headers";
 
 const allowedMethods = new Set([
   "CASH",
@@ -12,7 +13,7 @@ const allowedMethods = new Set([
 ]);
 
 async function getSessionUserId() {
-  const sessionUser = (await cookies()).get("session_user");
+  const sessionUser = (await readSessionCookie());
 
   if (!sessionUser?.value) return null;
 
@@ -28,6 +29,8 @@ async function getSessionUserId() {
 }
 
 export async function GET(request: NextRequest) {
+  const accessDenied = await authorizeBusinessApi("/api/expenses", "GET");
+  if (accessDenied) return accessDenied;
   try {
     const userId = await getSessionUserId();
     if (!userId) {
@@ -42,6 +45,8 @@ export async function GET(request: NextRequest) {
     const to = searchParams.get("to") || "";
     const search = (searchParams.get("search") || "").trim();
 
+    const actor = await getBusinessActor();
+    const canViewFiles = actor !== null && permits(actor, "files.view");
     const where: Prisma.ExpenseWhereInput = {};
 
     if (
@@ -61,6 +66,7 @@ export async function GET(request: NextRequest) {
         { description: { contains: search } },
         { referenceNo: { contains: search } },
         { remarks: { contains: search } },
+        ...(canViewFiles ? [{ clientFile: { fileNumber: { contains: search } } }] : []),
       ];
     }
 
@@ -78,6 +84,7 @@ export async function GET(request: NextRequest) {
         referenceNo: true,
         remarks: true,
         createdBy: { select: { username: true } },
+        clientFile: canViewFiles ? { select: { id: true, fileNumber: true } } : false,
       },
     });
 
@@ -103,6 +110,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const accessDenied = await authorizeBusinessApi("/api/expenses", "POST");
+  if (accessDenied) return accessDenied;
   try {
     const userId = await getSessionUserId();
 
@@ -121,9 +130,13 @@ export async function POST(request: NextRequest) {
     const paymentMethod = String(body.paymentMethod ?? "CASH");
     const referenceNo = String(body.referenceNo ?? "").trim();
     const remarks = String(body.remarks ?? "").trim();
-    const amount = Number(body.amount);
+    const rawAmount = String(body.amount ?? "").trim();
+    const amount = Number(rawAmount);
+    const date = new Date(expenseDate + "T00:00:00Z");
+    let clientFileId: number | null = null;
+    let fileNumber: string | null = null;
 
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(expenseDate)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(expenseDate) || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== expenseDate) {
       return NextResponse.json(
         {
           success: false,
@@ -153,11 +166,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!Number.isFinite(amount) || amount <= 0) {
+    if (!/^\d{1,10}(?:\.\d{1,2})?$/.test(rawAmount) || !Number.isFinite(amount) || amount <= 0) {
       return NextResponse.json(
         {
           success: false,
-          message: "Expense amount must be greater than zero.",
+          message: "Enter an expense amount greater than zero, with up to two decimal places.",
         },
         { status: 400 }
       );
@@ -173,47 +186,31 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const expense = await prisma.expense.create({
-      data: {
-        expenseDate: new Date(
-          `${expenseDate}T00:00:00+05:30`
-        ),
-        category,
-        description,
-        amount: amount.toFixed(2),
-        paymentMethod:
-          paymentMethod as
-            | "CASH"
-            | "CARD"
-            | "BANK_TRANSFER"
-            | "CHEQUE",
-        referenceNo: referenceNo || null,
-        remarks: remarks || null,
-        createdByUserId: userId,
-      },
-    });
+    if (body.clientFileId !== undefined && body.clientFileId !== null) {
+      const actor = await getBusinessActor();
+      if (!actor || !permits(actor, "files.view")) return NextResponse.json({ success: false, message: "You do not have permission to link an expense to a file." }, { status: 403 });
+      if (typeof body.clientFileId !== "number" || !Number.isInteger(body.clientFileId) || body.clientFileId <= 0 || body.clientFileId > 2147483647) {
+        return NextResponse.json({ success: false, message: "Invalid file number." }, { status: 400 });
+      }
+      const file = await prisma.clientFile.findUnique({ where: { id: body.clientFileId }, select: { id: true, fileNumber: true } });
+      if (!file) return NextResponse.json({ success: false, message: "File not found." }, { status: 404 });
+      clientFileId = file.id;
+      fileNumber = file.fileNumber;
+    }
 
-    // --------------------------------------------------
-    // Audit Log: Expense created
-    // --------------------------------------------------
-
-    await writeAuditLog({
-      userId,
-      module: "EXPENSES",
-      action: "CREATE",
-      entity: "EXPENSE",
-      entityId: expense.id,
-      description: `Created expense "${description}" for ${amount.toFixed(2)}.`,
-      metadata: {
-        expenseId: expense.id,
-        expenseDate: expense.expenseDate.toISOString(),
-        category,
-        description,
-        amount: amount.toFixed(2),
-        paymentMethod,
-        referenceNo: referenceNo || null,
-        remarks: remarks || null,
-      },
+    const expense = await prisma.$transaction(async (tx) => {
+      const record = await tx.expense.create({ data: {
+        expenseDate: new Date(expenseDate + "T00:00:00+05:30"),
+        category, description, amount: amount.toFixed(2),
+        paymentMethod: paymentMethod as "CASH" | "CARD" | "BANK_TRANSFER" | "CHEQUE",
+        referenceNo: referenceNo || null, remarks: remarks || null, createdByUserId: userId, clientFileId,
+      } });
+      await tx.auditLog.create({ data: {
+        userId, module: "EXPENSES", action: "CREATE", entity: "EXPENSE", entityId: record.id,
+        description: "Created expense " + description + (fileNumber ? " for file " + fileNumber : "") + " (LKR " + amount.toFixed(2) + ").",
+        metadata: JSON.stringify({ expenseId: record.id, clientFileId, fileNumber, expenseDate: record.expenseDate.toISOString(), category, description, amount: amount.toFixed(2), paymentMethod, referenceNo: referenceNo || null, remarks: remarks || null }),
+      } });
+      return record;
     });
 
     return NextResponse.json(

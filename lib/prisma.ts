@@ -22,9 +22,11 @@ const adapter = new PrismaMariaDb({
   allowPublicKeyRetrieval: true,
 });
 
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({ adapter });
+// The dev server can retain a client from before a schema change.
+const cachedClient = globalForPrisma.prisma;
+export const prisma = cachedClient?.companyProfile && cachedClient?.paymentReceipt
+  ? cachedClient
+  : new PrismaClient({ adapter });
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;

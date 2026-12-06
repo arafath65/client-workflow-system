@@ -1,13 +1,18 @@
+import { authorizeBusinessApi } from "@/lib/business-access";
+import { readSessionCookie } from "@/lib/request-session";
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { cookies } from "next/headers";
+import { parseStaffLogin, staffPasswordMinimum } from "@/lib/staff-login-policy";
 
 import { prisma } from "@/lib/prisma";
+import { SESSION_COOKIE } from "@/lib/session-token";
 import { writeAuditLog } from "@/lib/audit";
 
 export async function POST(request: NextRequest) {
+  const accessDenied = await authorizeBusinessApi("/api/settings/change-password", "POST");
+  if (accessDenied) return accessDenied;
   try {
-    const sessionUser = (await cookies()).get("session_user");
+    const sessionUser = (await readSessionCookie());
 
     if (!sessionUser?.value) {
       return NextResponse.json(
@@ -46,11 +51,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (newPassword.length < 4) {
+    const minimum = staffPasswordMinimum(request.nextUrl.hostname);
+    if (!parseStaffLogin("account", newPassword, minimum)) {
       return NextResponse.json(
         {
           success: false,
-          message: "New password must be at least 4 characters.",
+          message: `Use at least ${minimum} characters and at most 72 bytes for the new password.`,
         },
         { status: 400 }
       );
@@ -107,7 +113,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const passwordHash = await bcrypt.hash(newPassword, 6);
+    const passwordHash = await bcrypt.hash(newPassword, 12);
 
     await prisma.user.update({
       where: {
@@ -115,7 +121,9 @@ export async function POST(request: NextRequest) {
       },
       data: {
         passwordHash,
+        sessionVersion: { increment: 1 },
       },
+      select: { id: true },
     });
 
     // Audit log: successful password change only.
@@ -129,10 +137,9 @@ export async function POST(request: NextRequest) {
       description: "User changed their password successfully.",
     });
 
-    return NextResponse.json({
-      success: true,
-      message: "Password changed successfully.",
-    });
+    const response = NextResponse.json({ success: true, message: "Password changed. Sign in again." });
+    response.cookies.delete(SESSION_COOKIE);
+    return response;
   } catch (error) {
     console.error("Change password error:", error);
 

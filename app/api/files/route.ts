@@ -1,7 +1,10 @@
+import { authorizeBusinessApi, getBusinessActor } from "@/lib/business-access";
+import { permits } from "@/lib/access-policy";
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { writeAuditLog } from "@/lib/audit";
+import { getSessionUserId, writeAuditLog } from "@/lib/audit";
+import { failFollowUp, FollowUpError, validId, writeFollowUpAudit } from "@/lib/follow-ups";
 import { TaskStatus } from "@/generated/prisma/client";
 
 // ==================================================
@@ -57,6 +60,8 @@ function parseMoney(
 export async function GET(
   request: NextRequest
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/files", "GET");
+  if (accessDenied) return accessDenied;
   try {
     const { searchParams } =
       new URL(request.url);
@@ -145,7 +150,20 @@ export async function GET(
 
     return NextResponse.json({
       success: true,
-      files,
+      files: permits(await getBusinessActor() ?? { isOwner: false, keys: new Set() }, "finance.payments.view")
+        ? files
+        : files.map((file) => ({
+          id: file.id, fileNumber: file.fileNumber, title: file.title, status: file.status, createdAt: file.createdAt,
+          client: { id: file.client.id, name: file.client.name },
+          fileWorkflows: file.fileWorkflows.map((workflow) => ({
+            id: workflow.id, status: workflow.status, assignedStaff: workflow.assignedStaff?.name ?? null,
+            tasks: workflow.tasks.map((task) => ({
+              id: task.id, status: task.status, title: task.workflowStep.title,
+              assignedStaff: task.assignedStaff?.name ?? null,
+              subTasks: task.subTasks.map((subTask) => ({ id: subTask.id, status: subTask.status, title: subTask.workflowSubTask.title })),
+            })),
+          })),
+        })),
     });
   } catch (error) {
     console.error(
@@ -170,6 +188,8 @@ export async function GET(
 export async function POST(
   request: NextRequest
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/files", "POST");
+  if (accessDenied) return accessDenied;
   try {
     const body: Record<
       string,
@@ -180,8 +200,22 @@ export async function POST(
     // Basic Values
     // --------------------------------------------------
 
-    const clientId =
-      Number(body.clientId);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ success: false, message: "Invalid request." }, { status: 400 });
+    }
+    const followUpId = body.followUpId == null ? null : validId(body.followUpId);
+    const conversionActor = followUpId === null ? null : await getBusinessActor();
+    const conversionUserId = followUpId === null ? null : await getSessionUserId();
+    if (followUpId !== null && (!conversionActor || !conversionUserId ||
+      !permits(conversionActor, "followups.view") || !permits(conversionActor, "followups.convert") ||
+      !permits(conversionActor, "clients.view"))) {
+      throw new FollowUpError("You do not have permission to convert this enquiry.", 403);
+    }
+    if (followUpId !== null && (!conversionActor || !permits(conversionActor, "followups.view")
+      || !permits(conversionActor, "followups.convert") || !permits(conversionActor, "clients.view"))) {
+      return NextResponse.json({ success: false, message: "You do not have permission to convert this enquiry." }, { status: 403 });
+    }
+    const requestedClientId = followUpId === null ? Number(body.clientId) : body.clientId == null ? null : validId(body.clientId);
 
     const workflowTemplateId =
       Number(
@@ -197,6 +231,13 @@ export async function POST(
         : Number(
             body.assignedStaffId
           );
+
+    if (assignedStaffId !== null) {
+      const accessActor = await getBusinessActor();
+      if (!accessActor || !permits(accessActor, "files.assign")) {
+        return NextResponse.json({ success: false, message: "You cannot assign staff to this file." }, { status: 403 });
+      }
+    }
 
     const thirdPartyId =
       body.thirdPartyId === null ||
@@ -233,8 +274,8 @@ export async function POST(
     // ==================================================
 
     if (
-      !Number.isInteger(clientId) ||
-      clientId <= 0
+      followUpId === null && (requestedClientId === null ||
+      !Number.isInteger(requestedClientId) || requestedClientId <= 0)
     ) {
       return NextResponse.json(
         {
@@ -246,13 +287,11 @@ export async function POST(
       );
     }
 
-    const client = await prisma.client.findUnique({
-  where: {
-    id: clientId,
-  },
-});
+    const existingClient = followUpId === null ? await prisma.client.findUnique({
+      where: { id: requestedClientId! },
+    }) : null;
 
-if (!client) {
+if (followUpId === null && !existingClient) {
   return NextResponse.json(
     {
       success: false,
@@ -262,7 +301,7 @@ if (!client) {
   );
 }
 
-if (!client.status) {
+if (existingClient && !existingClient.status) {
   return NextResponse.json(
     {
       success: false,
@@ -360,9 +399,8 @@ if (!client.status) {
     // Determine Tracking Mode
     // ==================================================
 
-    const isDocumentBased =
-      workflow.trackingMode ===
-      "DOCUMENT_BASED";
+    const trackingMode = workflow.trackingMode;
+    const isDocumentBased = trackingMode === "DOCUMENT_BASED";
 
     // Document-based services no longer use a workflow-level
     // Document Base. Documents are selected when creating
@@ -942,6 +980,17 @@ if (!client.status) {
     const result =
       await prisma.$transaction(
         async (tx) => {
+          let clientId = existingClient?.id ?? 0;
+          if (followUpId !== null) {
+            const enquiry = await tx.followUp.findUnique({ where: { id: followUpId },
+              select: { status: true, clientId: true, fileId: true, transferredAt: true, client: { select: { status: true } } } });
+            if (!enquiry) throw new FollowUpError("Enquiry not found.", 404);
+            if (enquiry.status !== "ACCEPTED" || enquiry.fileId || !enquiry.transferredAt || !enquiry.clientId) throw new FollowUpError("Transfer the accepted enquiry to Clients before creating its job file.", 409);
+            if (!enquiry.client?.status || (requestedClientId !== null && requestedClientId !== enquiry.clientId)) {
+              throw new FollowUpError("Use the active client already linked to this enquiry.", 409);
+            }
+            clientId = enquiry.clientId;
+          }
           // ----------------------------------------------
           // Generate System File Number
           // ----------------------------------------------
@@ -1036,7 +1085,7 @@ if (!client.status) {
                     null,
 
                   status:
-                    "IN_PROGRESS",
+                    "OPEN",
                 },
               }
             );
@@ -1059,7 +1108,7 @@ if (!client.status) {
                     effectiveAssignedStaffId,
 
                   status:
-                    "IN_PROGRESS",
+                    "NOT_STARTED",
 
                   baseAmount,
 
@@ -1068,9 +1117,6 @@ if (!client.status) {
                   discountAmount,
 
                   finalAmount,
-
-                  startedAt:
-                    new Date(),
                 },
               }
             );
@@ -1117,13 +1163,10 @@ if (!client.status) {
                         document.finalAmount,
 
                       status:
-                        "IN_PROGRESS",
+                        "NOT_STARTED",
 
                       sortOrder:
                         document.sortOrder,
-
-                      startedAt:
-                        new Date(),
                     },
                   }
                 );
@@ -1160,17 +1203,7 @@ if (!client.status) {
                         assignedStaffId:
                           null,
 
-                        status:
-                          index ===
-                          0
-                            ? TaskStatus.ACTIVE
-                            : TaskStatus.PENDING,
-
-                        startedAt:
-                          index ===
-                          0
-                            ? new Date()
-                            : null,
+                        status: TaskStatus.PENDING,
                       },
                     }
                   );
@@ -1200,11 +1233,7 @@ if (!client.status) {
                           assignedStaffId:
                             null,
 
-                          status:
-                            index ===
-                            0
-                              ? TaskStatus.ACTIVE
-                              : TaskStatus.PENDING,
+                          status: TaskStatus.PENDING,
                         })
                       ),
                     }
@@ -1245,17 +1274,7 @@ if (!client.status) {
                       assignedStaffId:
                         null,
 
-                      status:
-                        index ===
-                        0
-                          ? TaskStatus.ACTIVE
-                          : TaskStatus.PENDING,
-
-                      startedAt:
-                        index ===
-                        0
-                          ? new Date()
-                          : null,
+                      status: TaskStatus.PENDING,
                     },
                   }
                 );
@@ -1285,11 +1304,7 @@ if (!client.status) {
                         assignedStaffId:
                           null,
 
-                        status:
-                          index ===
-                          0
-                            ? TaskStatus.ACTIVE
-                            : TaskStatus.PENDING,
+                        status: TaskStatus.PENDING,
                       })
                     ),
                   }
@@ -1298,15 +1313,27 @@ if (!client.status) {
             }
           }
 
+          if (followUpId !== null) {
+            const completed = await tx.followUp.updateMany({
+              where: { id: followUpId, status: "ACCEPTED", fileId: null, clientId, transferredAt: { not: null } },
+              data: { status: "CONVERTED", fileId: clientFile.id, clientId, callbackOn: null },
+            });
+            if (completed.count !== 1) throw new FollowUpError("This enquiry has already been converted.", 409);
+            await writeFollowUpAudit(tx, conversionUserId!, followUpId, "CONVERT", "Converted to job file " + fileNumber + ".", { fileId: clientFile.id, fileNumber, clientId });
+            await tx.auditLog.create({ data: { userId: conversionUserId!, module: "FILES", action: "CREATE",
+              entity: "CLIENT_FILE", entityId: clientFile.id, description: "Job file " + fileNumber + " created from an enquiry.",
+              metadata: JSON.stringify({ followUpId, clientId, workflowTemplateId: workflow.id }) } });
+          }
           return clientFile;
-        }
+        },
+        followUpId === null ? undefined : { isolationLevel: "Serializable" }
       );
 
     // ==================================================
     // Audit Log
     // ==================================================
 
-    await writeAuditLog({
+    if (followUpId === null) await writeAuditLog({
       module: "FILES",
 
       action: "CREATE",
@@ -1316,12 +1343,12 @@ if (!client.status) {
       entityId: result.id,
 
       description:
-        `Client file ${fileNumber} created for ${client.name}.`,
+        `Client file ${fileNumber} created for ${existingClient!.name}.`,
 
       metadata: {
         fileNumber,
 
-        clientId,
+        clientId: result.clientId,
 
         workflowTemplateId:
           workflow.id,
@@ -1329,8 +1356,7 @@ if (!client.status) {
         workflowName:
           workflow.name,
 
-        trackingMode:
-          workflow.trackingMode,
+        trackingMode,
 
         assignedStaffId:
           effectiveAssignedStaffId,
@@ -1386,7 +1412,7 @@ if (!client.status) {
         message:
           "File created successfully.",
 
-        file: result,
+        file: { id: result.id, fileNumber: result.fileNumber },
       },
       { status: 201 }
     );
@@ -1395,6 +1421,7 @@ if (!client.status) {
     // Known Errors
     // ==================================================
 
+    if (error instanceof FollowUpError || (error instanceof Error && "code" in error && error.code === "P2034")) return failFollowUp(error);
     if (
       error instanceof Error
     ) {

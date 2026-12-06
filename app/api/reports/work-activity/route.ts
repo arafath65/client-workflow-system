@@ -1,6 +1,7 @@
+import { authorizeBusinessApi } from "@/lib/business-access";
+import { readSessionCookie } from "@/lib/request-session";
 import { join } from "node:path";
 import { existsSync } from "node:fs";
-import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import PDFDocument from "pdfkit";
 import { prisma } from "@/lib/prisma";
@@ -313,8 +314,10 @@ function createPdf(
 }
 
 export async function GET(request: NextRequest) {
+  const accessDenied = await authorizeBusinessApi("/api/reports/work-activity", "GET");
+  if (accessDenied) return accessDenied;
   try {
-    const rawUserId = (await cookies()).get("session_user")?.value;
+    const rawUserId = (await readSessionCookie())?.value;
     const userId = Number(rawUserId);
     if (!rawUserId || !Number.isInteger(userId) || userId <= 0) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 401 });

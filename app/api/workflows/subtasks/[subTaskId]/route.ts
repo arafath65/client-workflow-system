@@ -1,3 +1,4 @@
+import { authorizeBusinessApi } from "@/lib/business-access";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "@/lib/audit";
@@ -12,6 +13,8 @@ export async function PATCH(
   request: NextRequest,
   context: RouteContext
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/workflows/subtasks/:id", "PATCH");
+  if (accessDenied) return accessDenied;
   try {
     const { subTaskId } = await context.params;
 
@@ -178,6 +181,8 @@ export async function DELETE(
   request: NextRequest,
   context: RouteContext
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/workflows/subtasks/:id", "DELETE");
+  if (accessDenied) return accessDenied;
   try {
     const { subTaskId } = await context.params;
 

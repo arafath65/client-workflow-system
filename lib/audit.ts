@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { readSessionCookie } from "@/lib/request-session";
 import { prisma } from "@/lib/prisma";
 
 export type AuditLogInput = {
@@ -12,7 +12,7 @@ export type AuditLogInput = {
 };
 
 export async function getSessionUserId(): Promise<number | null> {
-  const sessionUser = (await cookies()).get("session_user");
+  const sessionUser = (await readSessionCookie());
   if (!sessionUser?.value) return null;
 
   const userId = Number(sessionUser.value);

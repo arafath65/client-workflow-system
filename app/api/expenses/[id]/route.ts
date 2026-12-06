@@ -1,4 +1,5 @@
-import { cookies } from "next/headers";
+import { authorizeBusinessApi } from "@/lib/business-access";
+import { readSessionCookie } from "@/lib/request-session";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "@/lib/audit";
@@ -11,7 +12,7 @@ const allowedMethods = new Set([
 ]);
 
 async function getSessionUserId() {
-  const sessionUser = (await cookies()).get("session_user");
+  const sessionUser = (await readSessionCookie());
   if (!sessionUser?.value) return null;
 
   const userId = Number(sessionUser.value);
@@ -33,6 +34,8 @@ export async function PATCH(
   request: NextRequest,
   { params }: Context
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/expenses/:id", "PATCH");
+  if (accessDenied) return accessDenied;
   try {
     const userId = await getSessionUserId();
 
@@ -156,6 +159,7 @@ export async function PATCH(
       description: `Updated expense "${description}" (ID: ${expense.id}).`,
       metadata: {
         expenseId: expense.id,
+        clientFileId: existing.clientFileId,
 
         previousValues: {
           expenseDate: existing.expenseDate.toISOString(),
@@ -200,6 +204,8 @@ export async function DELETE(
   request: NextRequest,
   { params }: Context
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/expenses/:id", "DELETE");
+  if (accessDenied) return accessDenied;
   try {
     const userId = await getSessionUserId();
 
@@ -255,6 +261,7 @@ export async function DELETE(
       description: `Deleted expense "${existing.description}" (ID: ${existing.id}).`,
       metadata: {
         expenseId: existing.id,
+        clientFileId: existing.clientFileId,
         expenseDate: existing.expenseDate.toISOString(),
         category: existing.category,
         description: existing.description,

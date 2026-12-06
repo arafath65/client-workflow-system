@@ -1,9 +1,11 @@
 "use client";
 
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import Link from "next/link";
 import {
   useCallback,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import {
@@ -17,7 +19,6 @@ type FileStatusFilter =
   | "ALL"
   | "OPEN"
   | "IN_PROGRESS"
-  | "ON_HOLD"
   | "COMPLETED"
   | "CANCELLED";
 
@@ -27,8 +28,11 @@ type FileRow = {
   title: string;
   status: string;
   createdAt: string | null;
-  paymentStatus: string;
-  outstandingAmount: number;
+  paymentStatus?: string;
+  outstandingAmount?: number;
+  closed: boolean;
+  delivered: boolean;
+  canCancel: boolean;
 
   client: {
     id: number;
@@ -49,6 +53,8 @@ type FileRow = {
 };
 
 type FilesListProps = {
+  showFinance: boolean;
+  canViewClientDetails: boolean;
   files: FileRow[];
   totalFiles: number;
   currentPage: number;
@@ -129,6 +135,8 @@ function formatEventDate(value: string) {
 
 export default function FilesList({
   files,
+  showFinance,
+  canViewClientDetails,
   totalFiles,
   currentPage,
   totalPages,
@@ -140,11 +148,18 @@ export default function FilesList({
   const pathname = usePathname();
   const currentSearchParams = useSearchParams();
 
+  const searchTimer = useRef<number | null>(null);
+  const composing = useRef(false);
   const [search, setSearch] =
     useState(initialSearch);
 
   const [statusFilter, setStatusFilter] =
     useState<FileStatusFilter>(initialStatus);
+
+  const cancelSearch = useCallback(() => {
+    if (searchTimer.current !== null) window.clearTimeout(searchTimer.current);
+    searchTimer.current = null;
+  }, []);
 
   const navigate = useCallback(
     (
@@ -152,6 +167,7 @@ export default function FilesList({
       nextStatus: FileStatusFilter,
       page: number
     ) => {
+      cancelSearch();
       const params = new URLSearchParams(
         currentSearchParams.toString()
       );
@@ -182,37 +198,32 @@ export default function FilesList({
         { scroll: false }
       );
     },
-    [currentSearchParams, pathname, router]
+    [cancelSearch, currentSearchParams, pathname, router]
   );
 
   useEffect(() => {
-    const trimmedSearch =
-      search.trim();
-
-    if (
-      trimmedSearch ===
-      initialSearch.trim()
-    ) {
-      return;
-    }
-
-    const timer = window.setTimeout(() => {
-      navigate(
-        trimmedSearch,
-        statusFilter,
-        1
-      );
-    }, 350);
-
-    return () => {
-      window.clearTimeout(timer);
+    const restoreFromHistory = () => {
+      cancelSearch();
+      const params = new URLSearchParams(window.location.search);
+      setSearch(params.get("search") ?? "");
+      const value = params.get("status");
+      setStatusFilter(value === "OPEN" || value === "IN_PROGRESS" ||
+        value === "COMPLETED" || value === "CANCELLED" ? value : "ALL");
     };
-  }, [
-    search,
-    initialSearch,
-    statusFilter,
-    navigate,
-  ]);
+    window.addEventListener("popstate", restoreFromHistory);
+    return () => {
+      cancelSearch();
+      window.removeEventListener("popstate", restoreFromHistory);
+    };
+  }, [cancelSearch]);
+
+  const updateSearch = (value: string) => {
+    setSearch(value);
+    cancelSearch();
+    if (!composing.current) {
+      searchTimer.current = window.setTimeout(() => navigate(value, statusFilter, 1), 350);
+    }
+  };
 
   const handleStatusChange = (
     nextStatus: FileStatusFilter
@@ -313,9 +324,9 @@ export default function FilesList({
             <input
               type="text"
               value={search}
-              onChange={(event) =>
-                setSearch(event.target.value)
-              }
+              onChange={(event) => updateSearch(event.target.value)}
+              onCompositionStart={() => { composing.current = true; cancelSearch(); }}
+              onCompositionEnd={(event) => { composing.current = false; updateSearch(event.currentTarget.value); }}
               placeholder="Search file or client..."
               className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 pr-9 text-xs outline-none transition placeholder:text-black/30 focus:border-[#f9a800] focus:ring-2 focus:ring-[#f9a800]/10"
               aria-label="Search files"
@@ -333,7 +344,7 @@ export default function FilesList({
             ) : null}
           </div>
 
-          <select
+          <ChoiceButtons pickerLabel="File status"
             value={statusFilter}
             onChange={(event) =>
               handleStatusChange(
@@ -355,10 +366,6 @@ export default function FilesList({
               In Progress
             </option>
 
-            <option value="ON_HOLD">
-              On Hold
-            </option>
-
             <option value="COMPLETED">
               Completed
             </option>
@@ -366,7 +373,7 @@ export default function FilesList({
             <option value="CANCELLED">
               Cancelled
             </option>
-          </select>
+          </ChoiceButtons>
         </div>
       </div>
 
@@ -421,12 +428,10 @@ export default function FilesList({
                   </th>
 
                   <th className="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-black/40">
-                    Workflow Status
+                    File Status
                   </th>
 
-                  <th className="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-black/40">
-                    Payment Status
-                  </th>
+                  {showFinance && <th className="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-black/40">Payment Status</th>}
 
                   <th className="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-black/40">
                     Workflow
@@ -479,12 +484,12 @@ export default function FilesList({
                       </td>
 
                       <td className="px-4 py-4">
-                        <Link
+                        {canViewClientDetails ? <Link
                           href={`/clients/${file.client.id}`}
                           className="text-xs font-medium transition hover:text-[#d99000]"
                         >
                           {file.client.name}
-                        </Link>
+                        </Link> : <span className="text-xs font-medium">{file.client.name}</span>}
 
                         {file.client.whatsapp ? (
                           <p className="mt-1 text-[10px] text-black/35">
@@ -502,25 +507,25 @@ export default function FilesList({
                       <td className="px-4 py-4">
                         <span
                           className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold ${statusClass(
-                            file.status
+                            !file.closed && file.status === "COMPLETED" ? "OPEN" : file.status
                           )}`}
                         >
-                          {formatStatus(file.status)}
+                          {file.closed ? "Completed" : file.delivered ? "Delivered · Open" : file.status === "COMPLETED" ? "Work done · Open" : formatStatus(file.status)}
                         </span>
                       </td>
 
-                      <td className="px-4 py-4">
+                      {showFinance && <td className="px-4 py-4">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold ${paymentStatusClass(file.paymentStatus)}`}
+                          className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold ${paymentStatusClass(file.paymentStatus ?? "")}`}
                         >
-                          {formatPaymentStatus(file.paymentStatus)}
+                          {formatPaymentStatus(file.paymentStatus ?? "")}
                         </span>
-                        {file.outstandingAmount > 0 ? (
+                        {!!file.outstandingAmount && file.outstandingAmount > 0 ? (
                           <p className="mt-1.5 whitespace-nowrap text-[10px] font-medium text-red-600">
-                            Due: {formatLkr(file.outstandingAmount)}
+                            Payment outstanding: {formatLkr(file.outstandingAmount)}
                           </p>
                         ) : null}
-                      </td>
+                      </td>}
 
                       <td className="px-4 py-4">
                         <p className="text-xs font-medium">
@@ -581,10 +586,7 @@ export default function FilesList({
                             fileNumber={file.fileNumber}
                             clientName={file.client.name}
                             title={file.title}
-                            canCancel={
-                              file.status !== "CANCELLED" &&
-                              file.status !== "COMPLETED"
-                            }
+                            canCancel={file.canCancel}
                           />
                         </div>
                       </td>

@@ -1,4 +1,7 @@
-import { cookies } from "next/headers";
+import ChoiceButtons from "@/app/components/ChoiceButtons";
+import { authorizeBusinessPage } from "@/lib/business-access";
+import { restrictedAuditModules } from "@/lib/audit-visibility";
+import { readSessionCookie } from "@/lib/request-session";
 import { redirect } from "next/navigation";
 import Navigation from "../components/Navigation";
 import LogoutButton from "../dashboard/LogoutButton";
@@ -13,6 +16,7 @@ const MODULES = [
   "AUTH",
   "CLIENTS",
   "FILES",
+  "FOLLOW_UPS",
   "WORKFLOWS",
   "SUBTASKS",
   "STAFF",
@@ -37,6 +41,11 @@ const ACTIONS = [
   "DELETE",
   "REVERSE",
   "REFUND",
+  "STATUS_CHANGE",
+  "RESCHEDULE",
+  "NOTE",
+  "CONTACT",
+  "CONVERT",
   "EXPENSE_CREATE",
   "EXPENSE_UPDATE",
   "EXPENSE_DELETE",
@@ -48,7 +57,8 @@ export default async function AuditLogsPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const sessionUser = (await cookies()).get("session_user");
+  const actor = await authorizeBusinessPage("/audit-logs");
+  const sessionUser = (await readSessionCookie());
 
   if (!sessionUser?.value) {
     redirect("/login");
@@ -107,6 +117,7 @@ export default async function AuditLogsPage({
   rangeEnd.setUTCDate(rangeEnd.getUTCDate() + 1);
 
   const where: Prisma.AuditLogWhereInput = {
+    NOT: { module: { in: restrictedAuditModules(actor) } },
     createdAt: {
       gte: rangeStart,
       lt: rangeEnd,
@@ -223,7 +234,7 @@ export default async function AuditLogsPage({
 
       {/* Main Content */}
       <section className="mx-auto max-w-7xl px-6 py-8">
-        <div>
+        <div className="workspace-hero workspace-hero-copy">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f9a800]">
             Audit Logs
           </p>
@@ -263,7 +274,7 @@ export default async function AuditLogsPage({
             </FilterField>
 
             <FilterField label="Module">
-              <select
+              <ChoiceButtons pickerLabel="Module"
                 name="module"
                 defaultValue={moduleFilter}
                 className={inputClass}
@@ -275,11 +286,11 @@ export default async function AuditLogsPage({
                     {formatLabel(item)}
                   </option>
                 ))}
-              </select>
+              </ChoiceButtons>
             </FilterField>
 
             <FilterField label="Action">
-              <select
+              <ChoiceButtons pickerLabel="Action"
                 name="action"
                 defaultValue={action}
                 className={inputClass}
@@ -291,7 +302,7 @@ export default async function AuditLogsPage({
                     {formatLabel(item)}
                   </option>
                 ))}
-              </select>
+              </ChoiceButtons>
             </FilterField>
 
             <FilterField label="Search">

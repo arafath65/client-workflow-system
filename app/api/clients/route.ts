@@ -1,3 +1,4 @@
+import { authorizeBusinessApi } from "@/lib/business-access";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "@/lib/audit";
@@ -5,6 +6,8 @@ import { writeAuditLog } from "@/lib/audit";
 export async function GET(
   request: NextRequest
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/clients", "GET");
+  if (accessDenied) return accessDenied;
   try {
     const {
       searchParams,
@@ -81,6 +84,8 @@ export async function GET(
 export async function POST(
   request: NextRequest
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/clients", "POST");
+  if (accessDenied) return accessDenied;
   try {
     const body =
       await request.json();

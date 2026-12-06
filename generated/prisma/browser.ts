@@ -138,6 +138,11 @@ export type ThirdParty = Prisma.ThirdPartyModel
  */
 export type FileNumberSequence = Prisma.FileNumberSequenceModel
 /**
+ * Model FollowUp
+ * 
+ */
+export type FollowUp = Prisma.FollowUpModel
+/**
  * Model AuditLog
  * 
  */
@@ -147,3 +152,28 @@ export type AuditLog = Prisma.AuditLogModel
  * 
  */
 export type WorkflowActivityLog = Prisma.WorkflowActivityLogModel
+/**
+ * Model AccessRole
+ * 
+ */
+export type AccessRole = Prisma.AccessRoleModel
+/**
+ * Model AccessRoleAssignment
+ * 
+ */
+export type AccessRoleAssignment = Prisma.AccessRoleAssignmentModel
+/**
+ * Model AccessRoleGrant
+ * 
+ */
+export type AccessRoleGrant = Prisma.AccessRoleGrantModel
+/**
+ * Model CompanyProfile
+ * 
+ */
+export type CompanyProfile = Prisma.CompanyProfileModel
+/**
+ * Model PaymentReceipt
+ * 
+ */
+export type PaymentReceipt = Prisma.PaymentReceiptModel

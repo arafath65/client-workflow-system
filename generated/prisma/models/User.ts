@@ -28,10 +28,14 @@ export type AggregateUser = {
 
 export type UserAvgAggregateOutputType = {
   id: number | null
+  sessionVersion: number | null
+  staffId: number | null
 }
 
 export type UserSumAggregateOutputType = {
   id: number | null
+  sessionVersion: number | null
+  staffId: number | null
 }
 
 export type UserMinAggregateOutputType = {
@@ -40,6 +44,10 @@ export type UserMinAggregateOutputType = {
   passwordHash: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  isOwner: boolean | null
+  loginDisabled: boolean | null
+  sessionVersion: number | null
+  staffId: number | null
 }
 
 export type UserMaxAggregateOutputType = {
@@ -48,6 +56,10 @@ export type UserMaxAggregateOutputType = {
   passwordHash: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  isOwner: boolean | null
+  loginDisabled: boolean | null
+  sessionVersion: number | null
+  staffId: number | null
 }
 
 export type UserCountAggregateOutputType = {
@@ -56,16 +68,24 @@ export type UserCountAggregateOutputType = {
   passwordHash: number
   createdAt: number
   updatedAt: number
+  isOwner: number
+  loginDisabled: number
+  sessionVersion: number
+  staffId: number
   _all: number
 }
 
 
 export type UserAvgAggregateInputType = {
   id?: true
+  sessionVersion?: true
+  staffId?: true
 }
 
 export type UserSumAggregateInputType = {
   id?: true
+  sessionVersion?: true
+  staffId?: true
 }
 
 export type UserMinAggregateInputType = {
@@ -74,6 +94,10 @@ export type UserMinAggregateInputType = {
   passwordHash?: true
   createdAt?: true
   updatedAt?: true
+  isOwner?: true
+  loginDisabled?: true
+  sessionVersion?: true
+  staffId?: true
 }
 
 export type UserMaxAggregateInputType = {
@@ -82,6 +106,10 @@ export type UserMaxAggregateInputType = {
   passwordHash?: true
   createdAt?: true
   updatedAt?: true
+  isOwner?: true
+  loginDisabled?: true
+  sessionVersion?: true
+  staffId?: true
 }
 
 export type UserCountAggregateInputType = {
@@ -90,6 +118,10 @@ export type UserCountAggregateInputType = {
   passwordHash?: true
   createdAt?: true
   updatedAt?: true
+  isOwner?: true
+  loginDisabled?: true
+  sessionVersion?: true
+  staffId?: true
   _all?: true
 }
 
@@ -185,6 +217,10 @@ export type UserGroupByOutputType = {
   passwordHash: string
   createdAt: Date
   updatedAt: Date
+  isOwner: boolean
+  loginDisabled: boolean
+  sessionVersion: number
+  staffId: number | null
   _count: UserCountAggregateOutputType | null
   _avg: UserAvgAggregateOutputType | null
   _sum: UserSumAggregateOutputType | null
@@ -216,8 +252,14 @@ export type UserWhereInput = {
   passwordHash?: Prisma.StringFilter<"User"> | string
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  isOwner?: Prisma.BoolFilter<"User"> | boolean
+  loginDisabled?: Prisma.BoolFilter<"User"> | boolean
+  sessionVersion?: Prisma.IntFilter<"User"> | number
+  staffId?: Prisma.IntNullableFilter<"User"> | number | null
   expenses?: Prisma.ExpenseListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
+  accessRoles?: Prisma.AccessRoleAssignmentListRelationFilter
+  staff?: Prisma.XOR<Prisma.StaffNullableScalarRelationFilter, Prisma.StaffWhereInput> | null
 }
 
 export type UserOrderByWithRelationInput = {
@@ -226,23 +268,35 @@ export type UserOrderByWithRelationInput = {
   passwordHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  isOwner?: Prisma.SortOrder
+  loginDisabled?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
+  staffId?: Prisma.SortOrderInput | Prisma.SortOrder
   expenses?: Prisma.ExpenseOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
+  accessRoles?: Prisma.AccessRoleAssignmentOrderByRelationAggregateInput
+  staff?: Prisma.StaffOrderByWithRelationInput
   _relevance?: Prisma.UserOrderByRelevanceInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
   id?: number
   username?: string
+  staffId?: number
   AND?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   passwordHash?: Prisma.StringFilter<"User"> | string
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  isOwner?: Prisma.BoolFilter<"User"> | boolean
+  loginDisabled?: Prisma.BoolFilter<"User"> | boolean
+  sessionVersion?: Prisma.IntFilter<"User"> | number
   expenses?: Prisma.ExpenseListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
-}, "id" | "username">
+  accessRoles?: Prisma.AccessRoleAssignmentListRelationFilter
+  staff?: Prisma.XOR<Prisma.StaffNullableScalarRelationFilter, Prisma.StaffWhereInput> | null
+}, "id" | "username" | "staffId">
 
 export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -250,6 +304,10 @@ export type UserOrderByWithAggregationInput = {
   passwordHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  isOwner?: Prisma.SortOrder
+  loginDisabled?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
+  staffId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _avg?: Prisma.UserAvgOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
@@ -266,6 +324,10 @@ export type UserScalarWhereWithAggregatesInput = {
   passwordHash?: Prisma.StringWithAggregatesFilter<"User"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
+  isOwner?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  loginDisabled?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  sessionVersion?: Prisma.IntWithAggregatesFilter<"User"> | number
+  staffId?: Prisma.IntNullableWithAggregatesFilter<"User"> | number | null
 }
 
 export type UserCreateInput = {
@@ -273,8 +335,13 @@ export type UserCreateInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  isOwner?: boolean
+  loginDisabled?: boolean
+  sessionVersion?: number
   expenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  accessRoles?: Prisma.AccessRoleAssignmentCreateNestedManyWithoutUserInput
+  staff?: Prisma.StaffCreateNestedOneWithoutLoginUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -283,8 +350,13 @@ export type UserUncheckedCreateInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  isOwner?: boolean
+  loginDisabled?: boolean
+  sessionVersion?: number
+  staffId?: number | null
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  accessRoles?: Prisma.AccessRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -292,8 +364,13 @@ export type UserUpdateInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  loginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   expenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  accessRoles?: Prisma.AccessRoleAssignmentUpdateManyWithoutUserNestedInput
+  staff?: Prisma.StaffUpdateOneWithoutLoginUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -302,8 +379,13 @@ export type UserUncheckedUpdateInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  loginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  staffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  accessRoles?: Prisma.AccessRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -312,6 +394,10 @@ export type UserCreateManyInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  isOwner?: boolean
+  loginDisabled?: boolean
+  sessionVersion?: number
+  staffId?: number | null
 }
 
 export type UserUpdateManyMutationInput = {
@@ -319,6 +405,9 @@ export type UserUpdateManyMutationInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  loginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type UserUncheckedUpdateManyInput = {
@@ -327,6 +416,10 @@ export type UserUncheckedUpdateManyInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  loginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  staffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type UserOrderByRelevanceInput = {
@@ -341,10 +434,16 @@ export type UserCountOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  isOwner?: Prisma.SortOrder
+  loginDisabled?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
+  staffId?: Prisma.SortOrder
 }
 
 export type UserAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
+  staffId?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -353,6 +452,10 @@ export type UserMaxOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  isOwner?: Prisma.SortOrder
+  loginDisabled?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
+  staffId?: Prisma.SortOrder
 }
 
 export type UserMinOrderByAggregateInput = {
@@ -361,10 +464,21 @@ export type UserMinOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  isOwner?: Prisma.SortOrder
+  loginDisabled?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
+  staffId?: Prisma.SortOrder
 }
 
 export type UserSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
+  staffId?: Prisma.SortOrder
+}
+
+export type UserNullableScalarRelationFilter = {
+  is?: Prisma.UserWhereInput | null
+  isNot?: Prisma.UserWhereInput | null
 }
 
 export type UserScalarRelationFilter = {
@@ -380,12 +494,56 @@ export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
 }
 
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
 export type IntFieldUpdateOperationsInput = {
   set?: number
   increment?: number
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type UserCreateNestedOneWithoutStaffInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStaffInput, Prisma.UserUncheckedCreateWithoutStaffInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStaffInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUncheckedCreateNestedOneWithoutStaffInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStaffInput, Prisma.UserUncheckedCreateWithoutStaffInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStaffInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutStaffNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStaffInput, Prisma.UserUncheckedCreateWithoutStaffInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStaffInput
+  upsert?: Prisma.UserUpsertWithoutStaffInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutStaffInput, Prisma.UserUpdateWithoutStaffInput>, Prisma.UserUncheckedUpdateWithoutStaffInput>
+}
+
+export type UserUncheckedUpdateOneWithoutStaffNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStaffInput, Prisma.UserUncheckedCreateWithoutStaffInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStaffInput
+  upsert?: Prisma.UserUpsertWithoutStaffInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutStaffInput, Prisma.UserUpdateWithoutStaffInput>, Prisma.UserUncheckedUpdateWithoutStaffInput>
 }
 
 export type UserCreateNestedOneWithoutExpensesInput = {
@@ -416,12 +574,101 @@ export type UserUpdateOneRequiredWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.UserUpdateWithoutAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type UserCreateNestedOneWithoutAccessRolesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAccessRolesInput, Prisma.UserUncheckedCreateWithoutAccessRolesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAccessRolesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAccessRolesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAccessRolesInput, Prisma.UserUncheckedCreateWithoutAccessRolesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAccessRolesInput
+  upsert?: Prisma.UserUpsertWithoutAccessRolesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAccessRolesInput, Prisma.UserUpdateWithoutAccessRolesInput>, Prisma.UserUncheckedUpdateWithoutAccessRolesInput>
+}
+
+export type UserCreateWithoutStaffInput = {
+  username: string
+  passwordHash: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  isOwner?: boolean
+  loginDisabled?: boolean
+  sessionVersion?: number
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  accessRoles?: Prisma.AccessRoleAssignmentCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutStaffInput = {
+  id?: number
+  username: string
+  passwordHash: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  isOwner?: boolean
+  loginDisabled?: boolean
+  sessionVersion?: number
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  accessRoles?: Prisma.AccessRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutStaffInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutStaffInput, Prisma.UserUncheckedCreateWithoutStaffInput>
+}
+
+export type UserUpsertWithoutStaffInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutStaffInput, Prisma.UserUncheckedUpdateWithoutStaffInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutStaffInput, Prisma.UserUncheckedCreateWithoutStaffInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutStaffInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutStaffInput, Prisma.UserUncheckedUpdateWithoutStaffInput>
+}
+
+export type UserUpdateWithoutStaffInput = {
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  loginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  expenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  accessRoles?: Prisma.AccessRoleAssignmentUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutStaffInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  loginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  accessRoles?: Prisma.AccessRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+}
+
 export type UserCreateWithoutExpensesInput = {
   username: string
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  isOwner?: boolean
+  loginDisabled?: boolean
+  sessionVersion?: number
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  accessRoles?: Prisma.AccessRoleAssignmentCreateNestedManyWithoutUserInput
+  staff?: Prisma.StaffCreateNestedOneWithoutLoginUserInput
 }
 
 export type UserUncheckedCreateWithoutExpensesInput = {
@@ -430,7 +677,12 @@ export type UserUncheckedCreateWithoutExpensesInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  isOwner?: boolean
+  loginDisabled?: boolean
+  sessionVersion?: number
+  staffId?: number | null
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  accessRoles?: Prisma.AccessRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutExpensesInput = {
@@ -454,7 +706,12 @@ export type UserUpdateWithoutExpensesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  loginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  accessRoles?: Prisma.AccessRoleAssignmentUpdateManyWithoutUserNestedInput
+  staff?: Prisma.StaffUpdateOneWithoutLoginUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutExpensesInput = {
@@ -463,7 +720,12 @@ export type UserUncheckedUpdateWithoutExpensesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  loginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  staffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  accessRoles?: Prisma.AccessRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -471,7 +733,12 @@ export type UserCreateWithoutAuditLogsInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  isOwner?: boolean
+  loginDisabled?: boolean
+  sessionVersion?: number
   expenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
+  accessRoles?: Prisma.AccessRoleAssignmentCreateNestedManyWithoutUserInput
+  staff?: Prisma.StaffCreateNestedOneWithoutLoginUserInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -480,7 +747,12 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  isOwner?: boolean
+  loginDisabled?: boolean
+  sessionVersion?: number
+  staffId?: number | null
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  accessRoles?: Prisma.AccessRoleAssignmentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -504,7 +776,12 @@ export type UserUpdateWithoutAuditLogsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  loginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   expenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
+  accessRoles?: Prisma.AccessRoleAssignmentUpdateManyWithoutUserNestedInput
+  staff?: Prisma.StaffUpdateOneWithoutLoginUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -513,7 +790,82 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  loginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  staffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  accessRoles?: Prisma.AccessRoleAssignmentUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAccessRolesInput = {
+  username: string
+  passwordHash: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  isOwner?: boolean
+  loginDisabled?: boolean
+  sessionVersion?: number
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  staff?: Prisma.StaffCreateNestedOneWithoutLoginUserInput
+}
+
+export type UserUncheckedCreateWithoutAccessRolesInput = {
+  id?: number
+  username: string
+  passwordHash: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  isOwner?: boolean
+  loginDisabled?: boolean
+  sessionVersion?: number
+  staffId?: number | null
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAccessRolesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAccessRolesInput, Prisma.UserUncheckedCreateWithoutAccessRolesInput>
+}
+
+export type UserUpsertWithoutAccessRolesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAccessRolesInput, Prisma.UserUncheckedUpdateWithoutAccessRolesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAccessRolesInput, Prisma.UserUncheckedCreateWithoutAccessRolesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAccessRolesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAccessRolesInput, Prisma.UserUncheckedUpdateWithoutAccessRolesInput>
+}
+
+export type UserUpdateWithoutAccessRolesInput = {
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  loginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  expenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  staff?: Prisma.StaffUpdateOneWithoutLoginUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAccessRolesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isOwner?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  loginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  staffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -524,11 +876,13 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
 export type UserCountOutputType = {
   expenses: number
   auditLogs: number
+  accessRoles: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   expenses?: boolean | UserCountOutputTypeCountExpensesArgs
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
+  accessRoles?: boolean | UserCountOutputTypeCountAccessRolesArgs
 }
 
 /**
@@ -555,6 +909,13 @@ export type UserCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.
   where?: Prisma.AuditLogWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAccessRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AccessRoleAssignmentWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -562,8 +923,14 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   passwordHash?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  isOwner?: boolean
+  loginDisabled?: boolean
+  sessionVersion?: boolean
+  staffId?: boolean
   expenses?: boolean | Prisma.User$expensesArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
+  accessRoles?: boolean | Prisma.User$accessRolesArgs<ExtArgs>
+  staff?: boolean | Prisma.User$staffArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -575,12 +942,18 @@ export type UserSelectScalar = {
   passwordHash?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  isOwner?: boolean
+  loginDisabled?: boolean
+  sessionVersion?: boolean
+  staffId?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "passwordHash" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "passwordHash" | "createdAt" | "updatedAt" | "isOwner" | "loginDisabled" | "sessionVersion" | "staffId", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   expenses?: boolean | Prisma.User$expensesArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
+  accessRoles?: boolean | Prisma.User$accessRolesArgs<ExtArgs>
+  staff?: boolean | Prisma.User$staffArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -589,6 +962,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     expenses: Prisma.$ExpensePayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
+    accessRoles: Prisma.$AccessRoleAssignmentPayload<ExtArgs>[]
+    staff: Prisma.$StaffPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -596,6 +971,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     passwordHash: string
     createdAt: Date
     updatedAt: Date
+    isOwner: boolean
+    loginDisabled: boolean
+    sessionVersion: number
+    staffId: number | null
   }, ExtArgs["result"]["user"]>
   composites: {}
 }
@@ -938,6 +1317,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   expenses<T extends Prisma.User$expensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$expensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  accessRoles<T extends Prisma.User$accessRolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$accessRolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccessRoleAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  staff<T extends Prisma.User$staffArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$staffArgs<ExtArgs>>): Prisma.Prisma__StaffClient<runtime.Types.Result.GetResult<Prisma.$StaffPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -972,6 +1353,10 @@ export interface UserFieldRefs {
   readonly passwordHash: Prisma.FieldRef<"User", 'String'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly isOwner: Prisma.FieldRef<"User", 'Boolean'>
+  readonly loginDisabled: Prisma.FieldRef<"User", 'Boolean'>
+  readonly sessionVersion: Prisma.FieldRef<"User", 'Int'>
+  readonly staffId: Prisma.FieldRef<"User", 'Int'>
 }
     
 
@@ -1365,6 +1750,49 @@ export type User$auditLogsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.AuditLogScalarFieldEnum | Prisma.AuditLogScalarFieldEnum[]
+}
+
+/**
+ * User.accessRoles
+ */
+export type User$accessRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AccessRoleAssignment
+   */
+  select?: Prisma.AccessRoleAssignmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AccessRoleAssignment
+   */
+  omit?: Prisma.AccessRoleAssignmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AccessRoleAssignmentInclude<ExtArgs> | null
+  where?: Prisma.AccessRoleAssignmentWhereInput
+  orderBy?: Prisma.AccessRoleAssignmentOrderByWithRelationInput | Prisma.AccessRoleAssignmentOrderByWithRelationInput[]
+  cursor?: Prisma.AccessRoleAssignmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AccessRoleAssignmentScalarFieldEnum | Prisma.AccessRoleAssignmentScalarFieldEnum[]
+}
+
+/**
+ * User.staff
+ */
+export type User$staffArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Staff
+   */
+  select?: Prisma.StaffSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Staff
+   */
+  omit?: Prisma.StaffOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StaffInclude<ExtArgs> | null
+  where?: Prisma.StaffWhereInput
 }
 
 /**

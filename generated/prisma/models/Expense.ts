@@ -28,18 +28,21 @@ export type AggregateExpense = {
 
 export type ExpenseAvgAggregateOutputType = {
   id: number | null
+  clientFileId: number | null
   amount: runtime.Decimal | null
   createdByUserId: number | null
 }
 
 export type ExpenseSumAggregateOutputType = {
   id: number | null
+  clientFileId: number | null
   amount: runtime.Decimal | null
   createdByUserId: number | null
 }
 
 export type ExpenseMinAggregateOutputType = {
   id: number | null
+  clientFileId: number | null
   expenseDate: Date | null
   category: string | null
   description: string | null
@@ -54,6 +57,7 @@ export type ExpenseMinAggregateOutputType = {
 
 export type ExpenseMaxAggregateOutputType = {
   id: number | null
+  clientFileId: number | null
   expenseDate: Date | null
   category: string | null
   description: string | null
@@ -68,6 +72,7 @@ export type ExpenseMaxAggregateOutputType = {
 
 export type ExpenseCountAggregateOutputType = {
   id: number
+  clientFileId: number
   expenseDate: number
   category: number
   description: number
@@ -84,18 +89,21 @@ export type ExpenseCountAggregateOutputType = {
 
 export type ExpenseAvgAggregateInputType = {
   id?: true
+  clientFileId?: true
   amount?: true
   createdByUserId?: true
 }
 
 export type ExpenseSumAggregateInputType = {
   id?: true
+  clientFileId?: true
   amount?: true
   createdByUserId?: true
 }
 
 export type ExpenseMinAggregateInputType = {
   id?: true
+  clientFileId?: true
   expenseDate?: true
   category?: true
   description?: true
@@ -110,6 +118,7 @@ export type ExpenseMinAggregateInputType = {
 
 export type ExpenseMaxAggregateInputType = {
   id?: true
+  clientFileId?: true
   expenseDate?: true
   category?: true
   description?: true
@@ -124,6 +133,7 @@ export type ExpenseMaxAggregateInputType = {
 
 export type ExpenseCountAggregateInputType = {
   id?: true
+  clientFileId?: true
   expenseDate?: true
   category?: true
   description?: true
@@ -225,6 +235,7 @@ export type ExpenseGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 
 export type ExpenseGroupByOutputType = {
   id: number
+  clientFileId: number | null
   expenseDate: Date
   category: string
   description: string
@@ -262,6 +273,7 @@ export type ExpenseWhereInput = {
   OR?: Prisma.ExpenseWhereInput[]
   NOT?: Prisma.ExpenseWhereInput | Prisma.ExpenseWhereInput[]
   id?: Prisma.IntFilter<"Expense"> | number
+  clientFileId?: Prisma.IntNullableFilter<"Expense"> | number | null
   expenseDate?: Prisma.DateTimeFilter<"Expense"> | Date | string
   category?: Prisma.StringFilter<"Expense"> | string
   description?: Prisma.StringFilter<"Expense"> | string
@@ -273,10 +285,12 @@ export type ExpenseWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Expense"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Expense"> | Date | string
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  clientFile?: Prisma.XOR<Prisma.ClientFileNullableScalarRelationFilter, Prisma.ClientFileWhereInput> | null
 }
 
 export type ExpenseOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  clientFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   expenseDate?: Prisma.SortOrder
   category?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -288,6 +302,7 @@ export type ExpenseOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   createdBy?: Prisma.UserOrderByWithRelationInput
+  clientFile?: Prisma.ClientFileOrderByWithRelationInput
   _relevance?: Prisma.ExpenseOrderByRelevanceInput
 }
 
@@ -296,6 +311,7 @@ export type ExpenseWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.ExpenseWhereInput | Prisma.ExpenseWhereInput[]
   OR?: Prisma.ExpenseWhereInput[]
   NOT?: Prisma.ExpenseWhereInput | Prisma.ExpenseWhereInput[]
+  clientFileId?: Prisma.IntNullableFilter<"Expense"> | number | null
   expenseDate?: Prisma.DateTimeFilter<"Expense"> | Date | string
   category?: Prisma.StringFilter<"Expense"> | string
   description?: Prisma.StringFilter<"Expense"> | string
@@ -307,10 +323,12 @@ export type ExpenseWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Expense"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Expense"> | Date | string
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  clientFile?: Prisma.XOR<Prisma.ClientFileNullableScalarRelationFilter, Prisma.ClientFileWhereInput> | null
 }, "id">
 
 export type ExpenseOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  clientFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   expenseDate?: Prisma.SortOrder
   category?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -333,6 +351,7 @@ export type ExpenseScalarWhereWithAggregatesInput = {
   OR?: Prisma.ExpenseScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ExpenseScalarWhereWithAggregatesInput | Prisma.ExpenseScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Expense"> | number
+  clientFileId?: Prisma.IntNullableWithAggregatesFilter<"Expense"> | number | null
   expenseDate?: Prisma.DateTimeWithAggregatesFilter<"Expense"> | Date | string
   category?: Prisma.StringWithAggregatesFilter<"Expense"> | string
   description?: Prisma.StringWithAggregatesFilter<"Expense"> | string
@@ -356,10 +375,12 @@ export type ExpenseCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy: Prisma.UserCreateNestedOneWithoutExpensesInput
+  clientFile?: Prisma.ClientFileCreateNestedOneWithoutExpensesInput
 }
 
 export type ExpenseUncheckedCreateInput = {
   id?: number
+  clientFileId?: number | null
   expenseDate: Date | string
   category: string
   description: string
@@ -383,10 +404,12 @@ export type ExpenseUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneRequiredWithoutExpensesNestedInput
+  clientFile?: Prisma.ClientFileUpdateOneWithoutExpensesNestedInput
 }
 
 export type ExpenseUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  clientFileId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   expenseDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
@@ -401,6 +424,7 @@ export type ExpenseUncheckedUpdateInput = {
 
 export type ExpenseCreateManyInput = {
   id?: number
+  clientFileId?: number | null
   expenseDate: Date | string
   category: string
   description: string
@@ -427,6 +451,7 @@ export type ExpenseUpdateManyMutationInput = {
 
 export type ExpenseUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  clientFileId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   expenseDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
@@ -457,6 +482,7 @@ export type ExpenseOrderByRelevanceInput = {
 
 export type ExpenseCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  clientFileId?: Prisma.SortOrder
   expenseDate?: Prisma.SortOrder
   category?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -471,12 +497,14 @@ export type ExpenseCountOrderByAggregateInput = {
 
 export type ExpenseAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  clientFileId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
 }
 
 export type ExpenseMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  clientFileId?: Prisma.SortOrder
   expenseDate?: Prisma.SortOrder
   category?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -491,6 +519,7 @@ export type ExpenseMaxOrderByAggregateInput = {
 
 export type ExpenseMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  clientFileId?: Prisma.SortOrder
   expenseDate?: Prisma.SortOrder
   category?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -505,6 +534,7 @@ export type ExpenseMinOrderByAggregateInput = {
 
 export type ExpenseSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  clientFileId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
 }
@@ -551,6 +581,48 @@ export type ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput = {
   deleteMany?: Prisma.ExpenseScalarWhereInput | Prisma.ExpenseScalarWhereInput[]
 }
 
+export type ExpenseCreateNestedManyWithoutClientFileInput = {
+  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutClientFileInput, Prisma.ExpenseUncheckedCreateWithoutClientFileInput> | Prisma.ExpenseCreateWithoutClientFileInput[] | Prisma.ExpenseUncheckedCreateWithoutClientFileInput[]
+  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutClientFileInput | Prisma.ExpenseCreateOrConnectWithoutClientFileInput[]
+  createMany?: Prisma.ExpenseCreateManyClientFileInputEnvelope
+  connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+}
+
+export type ExpenseUncheckedCreateNestedManyWithoutClientFileInput = {
+  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutClientFileInput, Prisma.ExpenseUncheckedCreateWithoutClientFileInput> | Prisma.ExpenseCreateWithoutClientFileInput[] | Prisma.ExpenseUncheckedCreateWithoutClientFileInput[]
+  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutClientFileInput | Prisma.ExpenseCreateOrConnectWithoutClientFileInput[]
+  createMany?: Prisma.ExpenseCreateManyClientFileInputEnvelope
+  connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+}
+
+export type ExpenseUpdateManyWithoutClientFileNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutClientFileInput, Prisma.ExpenseUncheckedCreateWithoutClientFileInput> | Prisma.ExpenseCreateWithoutClientFileInput[] | Prisma.ExpenseUncheckedCreateWithoutClientFileInput[]
+  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutClientFileInput | Prisma.ExpenseCreateOrConnectWithoutClientFileInput[]
+  upsert?: Prisma.ExpenseUpsertWithWhereUniqueWithoutClientFileInput | Prisma.ExpenseUpsertWithWhereUniqueWithoutClientFileInput[]
+  createMany?: Prisma.ExpenseCreateManyClientFileInputEnvelope
+  set?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+  delete?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+  connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+  update?: Prisma.ExpenseUpdateWithWhereUniqueWithoutClientFileInput | Prisma.ExpenseUpdateWithWhereUniqueWithoutClientFileInput[]
+  updateMany?: Prisma.ExpenseUpdateManyWithWhereWithoutClientFileInput | Prisma.ExpenseUpdateManyWithWhereWithoutClientFileInput[]
+  deleteMany?: Prisma.ExpenseScalarWhereInput | Prisma.ExpenseScalarWhereInput[]
+}
+
+export type ExpenseUncheckedUpdateManyWithoutClientFileNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseCreateWithoutClientFileInput, Prisma.ExpenseUncheckedCreateWithoutClientFileInput> | Prisma.ExpenseCreateWithoutClientFileInput[] | Prisma.ExpenseUncheckedCreateWithoutClientFileInput[]
+  connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutClientFileInput | Prisma.ExpenseCreateOrConnectWithoutClientFileInput[]
+  upsert?: Prisma.ExpenseUpsertWithWhereUniqueWithoutClientFileInput | Prisma.ExpenseUpsertWithWhereUniqueWithoutClientFileInput[]
+  createMany?: Prisma.ExpenseCreateManyClientFileInputEnvelope
+  set?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+  delete?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+  connect?: Prisma.ExpenseWhereUniqueInput | Prisma.ExpenseWhereUniqueInput[]
+  update?: Prisma.ExpenseUpdateWithWhereUniqueWithoutClientFileInput | Prisma.ExpenseUpdateWithWhereUniqueWithoutClientFileInput[]
+  updateMany?: Prisma.ExpenseUpdateManyWithWhereWithoutClientFileInput | Prisma.ExpenseUpdateManyWithWhereWithoutClientFileInput[]
+  deleteMany?: Prisma.ExpenseScalarWhereInput | Prisma.ExpenseScalarWhereInput[]
+}
+
 export type EnumPaymentMethodFieldUpdateOperationsInput = {
   set?: $Enums.PaymentMethod
 }
@@ -565,10 +637,12 @@ export type ExpenseCreateWithoutCreatedByInput = {
   remarks?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  clientFile?: Prisma.ClientFileCreateNestedOneWithoutExpensesInput
 }
 
 export type ExpenseUncheckedCreateWithoutCreatedByInput = {
   id?: number
+  clientFileId?: number | null
   expenseDate: Date | string
   category: string
   description: string
@@ -611,6 +685,7 @@ export type ExpenseScalarWhereInput = {
   OR?: Prisma.ExpenseScalarWhereInput[]
   NOT?: Prisma.ExpenseScalarWhereInput | Prisma.ExpenseScalarWhereInput[]
   id?: Prisma.IntFilter<"Expense"> | number
+  clientFileId?: Prisma.IntNullableFilter<"Expense"> | number | null
   expenseDate?: Prisma.DateTimeFilter<"Expense"> | Date | string
   category?: Prisma.StringFilter<"Expense"> | string
   description?: Prisma.StringFilter<"Expense"> | string
@@ -623,8 +698,62 @@ export type ExpenseScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Expense"> | Date | string
 }
 
+export type ExpenseCreateWithoutClientFileInput = {
+  expenseDate: Date | string
+  category: string
+  description: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod
+  referenceNo?: string | null
+  remarks?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy: Prisma.UserCreateNestedOneWithoutExpensesInput
+}
+
+export type ExpenseUncheckedCreateWithoutClientFileInput = {
+  id?: number
+  expenseDate: Date | string
+  category: string
+  description: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod
+  referenceNo?: string | null
+  remarks?: string | null
+  createdByUserId: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ExpenseCreateOrConnectWithoutClientFileInput = {
+  where: Prisma.ExpenseWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExpenseCreateWithoutClientFileInput, Prisma.ExpenseUncheckedCreateWithoutClientFileInput>
+}
+
+export type ExpenseCreateManyClientFileInputEnvelope = {
+  data: Prisma.ExpenseCreateManyClientFileInput | Prisma.ExpenseCreateManyClientFileInput[]
+  skipDuplicates?: boolean
+}
+
+export type ExpenseUpsertWithWhereUniqueWithoutClientFileInput = {
+  where: Prisma.ExpenseWhereUniqueInput
+  update: Prisma.XOR<Prisma.ExpenseUpdateWithoutClientFileInput, Prisma.ExpenseUncheckedUpdateWithoutClientFileInput>
+  create: Prisma.XOR<Prisma.ExpenseCreateWithoutClientFileInput, Prisma.ExpenseUncheckedCreateWithoutClientFileInput>
+}
+
+export type ExpenseUpdateWithWhereUniqueWithoutClientFileInput = {
+  where: Prisma.ExpenseWhereUniqueInput
+  data: Prisma.XOR<Prisma.ExpenseUpdateWithoutClientFileInput, Prisma.ExpenseUncheckedUpdateWithoutClientFileInput>
+}
+
+export type ExpenseUpdateManyWithWhereWithoutClientFileInput = {
+  where: Prisma.ExpenseScalarWhereInput
+  data: Prisma.XOR<Prisma.ExpenseUpdateManyMutationInput, Prisma.ExpenseUncheckedUpdateManyWithoutClientFileInput>
+}
+
 export type ExpenseCreateManyCreatedByInput = {
   id?: number
+  clientFileId?: number | null
   expenseDate: Date | string
   category: string
   description: string
@@ -646,10 +775,12 @@ export type ExpenseUpdateWithoutCreatedByInput = {
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clientFile?: Prisma.ClientFileUpdateOneWithoutExpensesNestedInput
 }
 
 export type ExpenseUncheckedUpdateWithoutCreatedByInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  clientFileId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   expenseDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
@@ -663,6 +794,7 @@ export type ExpenseUncheckedUpdateWithoutCreatedByInput = {
 
 export type ExpenseUncheckedUpdateManyWithoutCreatedByInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  clientFileId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   expenseDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
@@ -674,10 +806,66 @@ export type ExpenseUncheckedUpdateManyWithoutCreatedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type ExpenseCreateManyClientFileInput = {
+  id?: number
+  expenseDate: Date | string
+  category: string
+  description: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: $Enums.PaymentMethod
+  referenceNo?: string | null
+  remarks?: string | null
+  createdByUserId: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ExpenseUpdateWithoutClientFileInput = {
+  expenseDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  referenceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutExpensesNestedInput
+}
+
+export type ExpenseUncheckedUpdateWithoutClientFileInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  expenseDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  referenceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ExpenseUncheckedUpdateManyWithoutClientFileInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  expenseDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  referenceNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 
 
 export type ExpenseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  clientFileId?: boolean
   expenseDate?: boolean
   category?: boolean
   description?: boolean
@@ -689,12 +877,14 @@ export type ExpenseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   createdAt?: boolean
   updatedAt?: boolean
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  clientFile?: boolean | Prisma.Expense$clientFileArgs<ExtArgs>
 }, ExtArgs["result"]["expense"]>
 
 
 
 export type ExpenseSelectScalar = {
   id?: boolean
+  clientFileId?: boolean
   expenseDate?: boolean
   category?: boolean
   description?: boolean
@@ -707,18 +897,21 @@ export type ExpenseSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ExpenseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "expenseDate" | "category" | "description" | "amount" | "paymentMethod" | "referenceNo" | "remarks" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["expense"]>
+export type ExpenseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clientFileId" | "expenseDate" | "category" | "description" | "amount" | "paymentMethod" | "referenceNo" | "remarks" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["expense"]>
 export type ExpenseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  clientFile?: boolean | Prisma.Expense$clientFileArgs<ExtArgs>
 }
 
 export type $ExpensePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Expense"
   objects: {
     createdBy: Prisma.$UserPayload<ExtArgs>
+    clientFile: Prisma.$ClientFilePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    clientFileId: number | null
     expenseDate: Date
     category: string
     description: string
@@ -1070,6 +1263,7 @@ readonly fields: ExpenseFieldRefs;
 export interface Prisma__ExpenseClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  clientFile<T extends Prisma.Expense$clientFileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Expense$clientFileArgs<ExtArgs>>): Prisma.Prisma__ClientFileClient<runtime.Types.Result.GetResult<Prisma.$ClientFilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1100,6 +1294,7 @@ export interface Prisma__ExpenseClient<T, Null = never, ExtArgs extends runtime.
  */
 export interface ExpenseFieldRefs {
   readonly id: Prisma.FieldRef<"Expense", 'Int'>
+  readonly clientFileId: Prisma.FieldRef<"Expense", 'Int'>
   readonly expenseDate: Prisma.FieldRef<"Expense", 'DateTime'>
   readonly category: Prisma.FieldRef<"Expense", 'String'>
   readonly description: Prisma.FieldRef<"Expense", 'String'>
@@ -1455,6 +1650,25 @@ export type ExpenseDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Expenses to delete.
    */
   limit?: number
+}
+
+/**
+ * Expense.clientFile
+ */
+export type Expense$clientFileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ClientFile
+   */
+  select?: Prisma.ClientFileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ClientFile
+   */
+  omit?: Prisma.ClientFileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ClientFileInclude<ExtArgs> | null
+  where?: Prisma.ClientFileWhereInput
 }
 
 /**

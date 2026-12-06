@@ -1,6 +1,8 @@
 
 "use client";
 
+import RowActionIcon from "@/app/components/RowActionIcon";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -102,9 +104,9 @@ export default function EditClientButton({
       <button
         type="button"
         onClick={handleOpen}
-        className="text-xs font-medium text-black/50 hover:text-black"
+        className="record-action app-edit-action"
       >
-        Edit
+        <RowActionIcon kind="edit" /> Edit
       </button>
 
       {open && (
@@ -172,7 +174,7 @@ export default function EditClientButton({
                   type="button"
                   onClick={handleClose}
                   disabled={saving}
-                  className="rounded-lg border border-black/10 px-4 py-2.5 text-xs font-medium hover:bg-black/[0.03]"
+                  className="rounded-lg border border-black/10 px-4 py-2.5 text-xs font-medium hover:bg-black/[0.03] app-red-action"
                 >
                   Cancel
                 </button>

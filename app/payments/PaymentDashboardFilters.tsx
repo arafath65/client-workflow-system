@@ -1,5 +1,6 @@
 "use client";
 
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
@@ -200,7 +201,7 @@ export default function PaymentDashboardFilters({
           >
             Payment History
           </label>
-          <select
+          <ChoiceButtons pickerLabel="Payment status"
             id="payments-status"
             value={status}
             onChange={(e) => handleStatusChange(e.target.value)}
@@ -210,7 +211,7 @@ export default function PaymentDashboardFilters({
             <option value="CLEARED">Cleared</option>
             <option value="REFUNDED">Refunded</option>
             <option value="CANCELLED">Cancelled</option>
-          </select>
+          </ChoiceButtons>
         </div>
 
         <div className="min-w-56 flex-1">

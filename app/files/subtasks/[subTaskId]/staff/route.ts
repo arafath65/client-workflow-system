@@ -1,3 +1,4 @@
+import { authorizeBusinessApi } from "@/lib/business-access";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -11,6 +12,8 @@ export async function PATCH(
   request: NextRequest,
   { params }: RouteContext
 ) {
+  const accessDenied = await authorizeBusinessApi("/files/subtasks/:id/staff", "PATCH");
+  if (accessDenied) return accessDenied;
   try {
     const { subTaskId } = await params;
 

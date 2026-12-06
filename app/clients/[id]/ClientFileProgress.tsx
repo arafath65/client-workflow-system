@@ -18,9 +18,9 @@ export default function ClientFileProgress({
     fileStatus === "COMPLETED";
 
   return (
-    <div className="min-w-[180px]">
-      <div className="flex items-center gap-3">
-        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-black/[0.06]">
+    <div className="min-w-0 max-w-[112px]">
+      <div className="flex items-center gap-1.5">
+        <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-black/[0.06]">
           <div
             className={`h-full rounded-full transition-all ${
               isCompleted
@@ -33,7 +33,7 @@ export default function ClientFileProgress({
           />
         </div>
 
-        <span className="w-10 text-right text-xs font-semibold text-black/65">
+        <span className="shrink-0 text-right text-[11px] font-semibold tabular-nums text-black/65">
           {percentage}%
         </span>
       </div>

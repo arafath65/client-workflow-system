@@ -1,8 +1,14 @@
+import { allowsRoute } from "@/lib/access-routes";
+import FileLifecyclePanel from "@/app/components/FileLifecyclePanel";
+import DeliveryPanel from "@/app/components/DeliveryPanel";
+import { authorizeBusinessPage } from "@/lib/business-access";
+import { canUpdateWorkflowTask, permits, type AccessActor } from "@/lib/access-policy";
+import { readSessionCookie } from "@/lib/request-session";
 import Link from "next/link";
-import PaymentSummary from "./PaymentSummary";
-import { cookies } from "next/headers";
+import FileFinance from "./FileFinance";
 import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { getFileStatusBadge } from "@/lib/client-file-filters";
 import Navigation from "../../components/Navigation";
 import WorkflowTaskCheckbox from "./WorkflowTaskCheckbox";
 import StepStaffAssignment from "./StepStaffAssignment";
@@ -17,12 +23,14 @@ type FileDetailsPageProps = {
 export default async function FileDetailsPage({
   params,
 }: FileDetailsPageProps) {
+  const accessActor = await authorizeBusinessPage("/files/:id");
+  const showFinance = permits(accessActor, "finance.payments.view");
+  const showFileExpenses = permits(accessActor, "finance.expenses.view");
   // --------------------------------------------------
   // Authentication
   // --------------------------------------------------
 
-  const cookieStore = await cookies();
-  const sessionUser = cookieStore.get("session_user");
+  const sessionUser = (await readSessionCookie());
 
   if (!sessionUser?.value) {
     redirect("/login");
@@ -234,6 +242,18 @@ export default async function FileDetailsPage({
     fileWorkflow?.workflowTemplate.defaultStaff?.name ||
     "";
 
+  const fileStatusLabel = getFileStatusBadge(clientFile).label;
+  const canManageDelivery = permits(accessActor, "files.delivery.manage");
+  const deliveryStaffNames = canManageDelivery && clientFile.status === "COMPLETED" && clientFile.deliveryReadyAt && !clientFile.deliveredOn
+    ? [...new Set((await prisma.staff.findMany({ where: { status: true }, select: { name: true }, orderBy: { name: "asc" } })).map(({ name }) => name.trim()).filter(Boolean))]
+    : [];
+
+  const [expenseRows, expenseTotals] = showFileExpenses ? await Promise.all([
+    prisma.expense.findMany({ where: { clientFileId: clientFile.id }, orderBy: [{ expenseDate: "desc" }, { id: "desc" }],
+      select: { id: true, expenseDate: true, category: true, description: true, amount: true, paymentMethod: true, referenceNo: true } }),
+    prisma.expense.aggregate({ where: { clientFileId: clientFile.id }, _sum: { amount: true } }),
+  ]) : [[], null];
+
   return (
     <main className="min-h-screen bg-[#f6f6f4] text-[#171717]">
       {/* Header */}
@@ -290,14 +310,20 @@ export default async function FileDetailsPage({
 
       {/* Main Content */}
       <section className="mx-auto max-w-7xl px-6 py-8">
+        <FileLifecyclePanel fileId={clientFile.id} status={clientFile.status} closed={!!clientFile.closedAt}
+        delivered={!!clientFile.deliveredOn} canManage={permits(accessActor, "files.lifecycle.manage")} />
+      <div className="mb-4 rounded-xl bg-white"><DeliveryPanel fileId={clientFile.id} status={clientFile.status} ready={!!clientFile.deliveryReadyAt}
+            deliveredOn={clientFile.deliveredOn?.toISOString().slice(0, 10) ?? null} method={clientFile.deliveryMethod}
+            handedBy={clientFile.deliveryHandedBy} reference={clientFile.deliveryReference} recordedBy={clientFile.deliveryRecordedBy}
+            canManage={canManageDelivery} staffNames={deliveryStaffNames} /></div>
         {/* Breadcrumb */}
         <div className="mb-6 flex items-center gap-2">
-          <Link
+          {allowsRoute(accessActor, "/clients/:id", "GET") ? <Link
             href={`/clients/${clientFile.client.id}`}
             className="text-xs font-medium text-black/40 hover:text-black"
           >
             ← Back to Client
-          </Link>
+          </Link> : <Link href="/files" className="text-xs font-medium text-black/40 hover:text-black">Back to Files</Link>}
 
           <span className="text-xs text-black/20">
             /
@@ -310,9 +336,9 @@ export default async function FileDetailsPage({
 
         {/* File Header */}
         <div className="rounded-xl border border-black/10 bg-white p-6">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+          <div className="workspace-hero workspace-hero-inset flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
             {/* Main Info */}
-            <div>
+            <div className="workspace-hero-copy">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f9a800]">
                 Client File
               </p>
@@ -328,9 +354,7 @@ export default async function FileDetailsPage({
             </div>
 
             {/* Status */}
-            <FileStatusBadge
-              status={clientFile.status}
-            />
+            <FileStatusBadge label={fileStatusLabel} />
           </div>
 
           {/* Information */}
@@ -378,9 +402,7 @@ export default async function FileDetailsPage({
 
             <InfoItem
               label="File Status"
-              value={formatStatus(
-                clientFile.status
-              )}
+              value={fileStatusLabel}
             />
 
             <InfoItem
@@ -446,15 +468,7 @@ export default async function FileDetailsPage({
             )}
           </div>
 
-          {fileWorkflow?.workflowTemplate.trackingMode ===
-          "DOCUMENT_BASED" ? (
-            fileWorkflow.documents.length === 0 ? (
-              <div className="mt-6 flex min-h-32 items-center justify-center rounded-lg border border-dashed border-black/10 bg-[#fafaf9]">
-                <p className="text-sm text-black/40">
-                  No documents found for this document-based workflow.
-                </p>
-              </div>
-            ) : (
+          {fileWorkflow && fileWorkflow.documents.length > 0 ? (
               <div className="mt-6 space-y-5">
                 {fileWorkflow.documents.map((document, index) => {
                   const documentTasks = workflowTasks.filter(
@@ -506,9 +520,9 @@ export default async function FileDetailsPage({
                           </div>
 
                           <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                            <span className="rounded-full bg-black/[0.04] px-2.5 py-1 text-[9px] font-medium text-black/50">
+                            {showFinance && <span className="rounded-full bg-black/[0.04] px-2.5 py-1 text-[9px] font-medium text-black/50">
                               LKR {formatMoney(document.finalAmount)}
-                            </span>
+                            </span>}
 
                             <DocumentStatusBadge
                               status={document.status}
@@ -564,6 +578,8 @@ export default async function FileDetailsPage({
                                 <WorkflowTaskRow
                                   key={task.id}
                                   taskId={task.id}
+                    accessActor={accessActor}
+                    effectiveStaffId={task.assignedStaffId ?? task.workflowStep.defaultStaffId ?? fileWorkflow?.assignedStaffId}
                                   stepNumber={
                                     task.workflowStep.stepNumber
                                   }
@@ -594,7 +610,6 @@ export default async function FileDetailsPage({
                   );
                 })}
               </div>
-            )
           ) : workflowTasks.length === 0 ? (
             <div className="mt-6 flex min-h-32 items-center justify-center rounded-lg border border-dashed border-black/10 bg-[#fafaf9]">
               <p className="text-sm text-black/40">
@@ -614,6 +629,8 @@ export default async function FileDetailsPage({
                   <WorkflowTaskRow
                     key={task.id}
                     taskId={task.id}
+                    accessActor={accessActor}
+                    effectiveStaffId={task.assignedStaffId ?? task.workflowStep.defaultStaffId ?? fileWorkflow?.assignedStaffId}
                     stepNumber={task.workflowStep.stepNumber}
                     title={task.workflowStep.title}
                     description={task.workflowStep.description}
@@ -635,7 +652,7 @@ export default async function FileDetailsPage({
           )}        </div>
 
          {/* Service Pricing */}
-<div className="mt-6 rounded-xl border border-black/10 bg-white p-5">
+{showFinance && <><div className="mt-6 rounded-xl border border-black/10 bg-white p-5">
   <div>
     <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#f9a800]">
       Billing
@@ -785,8 +802,23 @@ export default async function FileDetailsPage({
   )}
 </div>
 
-        {/* Payments Placeholder */}
-        <PaymentSummary fileId={clientFile.id} />
+</>}
+        <FileFinance key={clientFile.id}
+          payment={showFinance ? {
+            fileId: clientFile.id,
+            canRecord: permits(accessActor, "finance.payments.create"),
+            canRefund: permits(accessActor, "finance.payments.refund"),
+            canReverse: permits(accessActor, "finance.payments.reverse"),
+            canAddCharges: permits(accessActor, "finance.charges.manage"),
+          } : null}
+          expenses={showFileExpenses ? {
+            fileId: clientFile.id,
+            fileNumber: clientFile.fileNumber,
+            canManage: permits(accessActor, "finance.expenses.manage"),
+            expenses: expenseRows.map(({ expenseDate, amount, ...row }) => ({ ...row, date: expenseDate.toISOString(), amount: amount.toString() })),
+            total: expenseTotals?._sum.amount?.toString() ?? "0",
+          } : null}
+        />
       </section>
     </main>
   );
@@ -822,6 +854,8 @@ function InfoItem({
 
 function WorkflowTaskRow({
   taskId,
+  accessActor,
+  effectiveStaffId,
   stepNumber,
   title,
   description,
@@ -832,6 +866,8 @@ function WorkflowTaskRow({
   effectiveStepStaff,
 }: {
   taskId: number;
+  accessActor: AccessActor;
+  effectiveStaffId: number | null | undefined;
   stepNumber: number;
   title: string;
   description: string | null;
@@ -879,10 +915,7 @@ function WorkflowTaskRow({
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(260px,340px)] sm:items-start sm:gap-5">
         {/* Step information */}
         <div className="flex min-w-0 items-start gap-3">
-          <WorkflowTaskCheckbox
-            taskId={taskId}
-            status={status}
-          />
+          {canUpdateWorkflowTask(accessActor, effectiveStaffId) && <WorkflowTaskCheckbox taskId={taskId} status={status} />}
 
           <div
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
@@ -955,6 +988,8 @@ function WorkflowTaskRow({
                               assignedStaffId={subTask.assignedStaffId}
                               inheritedStaffName={effectiveSubTaskStaff}
                               status={subTask.status}
+                              canAssign={permits(accessActor, "files.assign")}
+                              canUpdate={canUpdateWorkflowTask(accessActor, subTask.assignedStaffId ?? subTask.workflowSubTask.defaultStaffId ?? effectiveStaffId)}
                             />
                           </div>
                         </div>
@@ -969,12 +1004,12 @@ function WorkflowTaskRow({
 
         {/* Step staff assignment - use the otherwise empty right side */}
         <div className="sm:border-l sm:border-black/10 sm:pl-4">
-          <StepStaffAssignment
+          {permits(accessActor, "files.assign") ? <StepStaffAssignment
             taskId={taskId}
             assignedStaffId={assignedStaffId}
             inheritedStaffName={inheritedStaffName}
             compact
-          />
+          /> : <span className="text-xs text-black/60">{effectiveStepStaff}</span>}
         </div>
       </div>
     </div>
@@ -1013,19 +1048,11 @@ function DocumentStatusBadge({
    File Status Badge
 -------------------------------------------------- */
 
-function FileStatusBadge({
-  status,
-}: {
-  status:
-    | "OPEN"
-    | "IN_PROGRESS"
-    | "ON_HOLD"
-    | "COMPLETED"
-    | "CANCELLED";
-}) {
+function FileStatusBadge({ label }: { label: string }) {
   return (
-    <span className="inline-flex whitespace-nowrap rounded-full bg-black/[0.05] px-3 py-1.5 text-xs font-semibold text-black/60">
-      {formatStatus(status)}
+    <span className="inline-flex w-fit shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-white px-3.5 py-2 text-xs font-bold text-[#173b2d] shadow-sm">
+      <span className="font-semibold">File status:</span>
+      {label}
     </span>
   );
 }

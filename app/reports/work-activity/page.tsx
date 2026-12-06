@@ -1,6 +1,8 @@
+import ChoiceButtons from "@/app/components/ChoiceButtons";
+import { authorizeBusinessPage } from "@/lib/business-access";
+import { readSessionCookie } from "@/lib/request-session";
 import Link from "next/link";
 import { Fragment } from "react";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Navigation from "../../components/Navigation";
@@ -127,8 +129,8 @@ export default async function WorkActivityReportPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const cookieStore = await cookies();
-  const rawUserId = cookieStore.get("session_user")?.value;
+  await authorizeBusinessPage("/reports/work-activity");
+  const rawUserId = (await readSessionCookie())?.value;
   const userId = Number(rawUserId);
   if (!rawUserId || !Number.isInteger(userId) || userId <= 0) redirect("/login");
 
@@ -244,8 +246,8 @@ export default async function WorkActivityReportPage({
       <Navigation currentPage="work-activity" />
 
       <section className="mx-auto max-w-7xl px-6 py-8">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
+        <div className="workspace-hero flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="workspace-hero-copy">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f9a800]">Operations & Reporting</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight">Staff Work Activity</h1>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-black/50">An audit-backed report of workflow steps and subtasks completed, reopened, or reset during a selected period.</p>
@@ -257,14 +259,14 @@ export default async function WorkActivityReportPage({
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <label className="block"><span className="text-xs font-medium text-black/60">From date</span><input type="date" name="from" defaultValue={from} max={to} required className="mt-2 h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-xs outline-none focus:border-[#f9a800]" /></label>
             <label className="block"><span className="text-xs font-medium text-black/60">To date</span><input type="date" name="to" defaultValue={to} min={from} required className="mt-2 h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-xs outline-none focus:border-[#f9a800]" /></label>
-            <label className="block"><span className="text-xs font-medium text-black/60">Staff</span><select name="staffId" defaultValue={staffId ? String(staffId) : "all"} className="mt-2 h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-xs outline-none focus:border-[#f9a800]"><option value="all">All staff</option>{staffOptions.map((member) => <option key={member.id} value={member.id}>{member.name}{member.status ? "" : " (Inactive)"}</option>)}</select></label>
-            <label className="block"><span className="text-xs font-medium text-black/60">Activity</span><select name="activityType" defaultValue={activityTypeFilter} className="mt-2 h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-xs outline-none focus:border-[#f9a800]"><option value="ALL">All types</option><option value="WORKFLOW_STEP">Workflow steps</option><option value="SUBTASK">Subtasks</option></select></label>
-            <label className="block"><span className="text-xs font-medium text-black/60">Action</span><select name="action" defaultValue={actionFilter} className="mt-2 h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-xs outline-none focus:border-[#f9a800]"><option value="ALL">All activity</option><option value="COMPLETED">Completed</option><option value="REOPENED">Reopened</option><option value="RESET">Reset to pending</option></select></label>
+            <label className="block"><span className="text-xs font-medium text-black/60">Staff</span><ChoiceButtons pickerLabel="Staff member" searchable name="staffId" defaultValue={staffId ? String(staffId) : "all"} className="mt-2 h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-xs outline-none focus:border-[#f9a800]"><option value="all">All staff</option>{staffOptions.map((member) => <option key={member.id} value={member.id}>{member.name}{member.status ? "" : " (Inactive)"}</option>)}</ChoiceButtons></label>
+            <label className="block"><span className="text-xs font-medium text-black/60">Activity</span><ChoiceButtons pickerLabel="Activity type" name="activityType" defaultValue={activityTypeFilter} className="mt-2 h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-xs outline-none focus:border-[#f9a800]"><option value="ALL">All types</option><option value="WORKFLOW_STEP">Workflow steps</option><option value="SUBTASK">Subtasks</option></ChoiceButtons></label>
+            <label className="block"><span className="text-xs font-medium text-black/60">Action</span><ChoiceButtons pickerLabel="Action" name="action" defaultValue={actionFilter} className="mt-2 h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-xs outline-none focus:border-[#f9a800]"><option value="ALL">All activity</option><option value="COMPLETED">Completed</option><option value="REOPENED">Reopened</option><option value="RESET">Reset to pending</option></ChoiceButtons></label>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2"><button type="submit" className="h-10 rounded-lg bg-black px-5 text-xs font-semibold text-white hover:bg-[#f9a800] hover:text-black">Apply filters</button><Link href="/reports/work-activity" className="inline-flex h-10 items-center rounded-lg border border-black/10 px-4 text-xs font-medium hover:bg-black/[0.03]">Reset</Link><p className="text-[10px] text-black/40">Dates use Sri Lanka time (Asia/Colombo).</p></div>
         </form>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="compact-summary mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <SummaryCard title="Completed workflow steps" value={completedSteps} description="Within selected dates and staff" />
           <SummaryCard title="Completed subtasks" value={completedSubtasks} description="Within selected dates and staff" />
           <SummaryCard title="Reopened or reset" value={reopenedOrReset} description="Recorded follow-up changes" />

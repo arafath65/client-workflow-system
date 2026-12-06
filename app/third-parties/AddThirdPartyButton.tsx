@@ -203,7 +203,7 @@ export default function AddThirdPartyButton() {
                   type="button"
                   onClick={handleClose}
                   disabled={saving}
-                  className="rounded-lg px-4 py-2 text-xs font-medium text-black/50 transition hover:bg-black/5 hover:text-black disabled:opacity-50"
+                  className="rounded-lg px-4 py-2 text-xs font-medium text-black/50 transition hover:bg-black/5 hover:text-black disabled:opacity-50 app-red-action"
                 >
                   Cancel
                 </button>

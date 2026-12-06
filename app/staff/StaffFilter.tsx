@@ -1,5 +1,6 @@
 "use client";
 
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import { useRouter, useSearchParams } from "next/navigation";
 
 export default function StaffFilter() {
@@ -31,7 +32,7 @@ export default function StaffFilter() {
         Show
       </label>
 
-      <select
+      <ChoiceButtons pickerLabel="Staff status"
         id="staff-status-filter"
         value={currentFilter}
         onChange={(e) => handleChange(e.target.value)}
@@ -40,7 +41,7 @@ export default function StaffFilter() {
         <option value="active">Active</option>
         <option value="inactive">Inactive</option>
         <option value="all">All</option>
-      </select>
+      </ChoiceButtons>
     </div>
   );
 }

@@ -36,7 +36,7 @@ export default function LoginPage() {
       return;
     }
 
-    router.push("/dashboard");
+    router.push(data.landing === "/follow-ups" || data.landing === "/settings" ? data.landing : "/dashboard");
   } catch (error) {
     console.error(error);
     alert("Unable to connect to the server.");

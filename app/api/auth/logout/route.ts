@@ -1,3 +1,4 @@
+import { SESSION_COOKIE } from "@/lib/session-token";
 import { NextResponse } from "next/server";
 
 export async function POST() {
@@ -6,7 +7,7 @@ export async function POST() {
     message: "Logged out successfully.",
   });
 
-  response.cookies.set("session_user", "", {
+  response.cookies.set(SESSION_COOKIE, "", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",

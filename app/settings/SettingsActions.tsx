@@ -3,14 +3,14 @@
 
 import { FormEvent, useState } from "react";
 
-export default function SettingsActions({ username }: { username: string }) {
+export default function SettingsActions({ username, canBackup }: { username: string; canBackup: boolean }) {
   const [backupLoading, setBackupLoading] = useState(false);
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   const handleBackup = async () => {
-    if (backupLoading) return;
+    if (!canBackup || backupLoading) return;
 
     setBackupLoading(true);
     setMessage("");
@@ -87,11 +87,6 @@ export default function SettingsActions({ username }: { username: string }) {
       return;
     }
 
-    if (newPassword.length < 4) {
-      setError("New password must be at least 4 characters.");
-      return;
-    }
-
     if (newPassword !== confirmPassword) {
       setError("New password and confirmation do not match.");
       return;
@@ -123,7 +118,7 @@ export default function SettingsActions({ username }: { username: string }) {
       }
 
       form.reset();
-      setMessage("Password changed successfully.");
+      window.location.assign("/login");
     } catch (err) {
       setError(
         err instanceof Error
@@ -138,7 +133,7 @@ export default function SettingsActions({ username }: { username: string }) {
   return (
     <div className="space-y-6">
       {/* Database Backup */}
-      <div className="rounded-xl border border-black/10 bg-white p-6 shadow-sm">
+      {canBackup && <div className="rounded-xl border border-black/10 bg-white p-6 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f9a800]">
@@ -163,7 +158,7 @@ export default function SettingsActions({ username }: { username: string }) {
             {backupLoading ? "Creating..." : "Create SQL Backup"}
           </button>
         </div>
-      </div>
+      </div>}
 
       {/* Change Password */}
       <div className="rounded-xl border border-black/10 bg-white p-6 shadow-sm">

@@ -42,6 +42,7 @@ type WorkflowStep = {
 };
 
 type WorkflowStepsProps = {
+  canManage: boolean;
   steps: WorkflowStep[];
   staff: Staff[];
 };
@@ -49,6 +50,7 @@ type WorkflowStepsProps = {
 export default function WorkflowSteps({
   steps: initialSteps,
   staff,
+  canManage,
 }: WorkflowStepsProps) {
   const [steps, setSteps] = useState(initialSteps);
 
@@ -422,7 +424,7 @@ export default function WorkflowSteps({
       {steps.map((step) => (
         <div
           key={step.id}
-          draggable
+          draggable={canManage}
           onDragStart={(e) =>
             handleStepDragStart(e, step.id)
           }
@@ -495,7 +497,7 @@ export default function WorkflowSteps({
                 {/* Step Actions */}
 
                 <div className="flex items-center gap-4">
-                  <EditWorkflowStepButton
+                  {canManage && <EditWorkflowStepButton
                     step={{
                       id: step.id,
                       title: step.title,
@@ -503,12 +505,12 @@ export default function WorkflowSteps({
                         step.defaultStaffId,
                     }}
                     staff={staff}
-                  />
+                  />}
 
-                  <WorkflowStepStatusButton
+                  {canManage && <WorkflowStepStatusButton
                     stepId={step.id}
                     active={step.status}
-                  />
+                  />}
                 </div>
               </div>
 
@@ -533,7 +535,7 @@ export default function WorkflowSteps({
                       (subTask) => (
                         <div
                           key={subTask.id}
-                          draggable
+                          draggable={canManage}
                           onDragStart={(e) =>
                             handleSubTaskDragStart(
                               e,
@@ -612,7 +614,7 @@ export default function WorkflowSteps({
                                 e.stopPropagation();
                               }}
                             >
-                              <EditWorkflowSubTaskButton
+                              {canManage && <EditWorkflowSubTaskButton
                                 subTaskId={subTask.id}
                                 initialTitle={
                                   subTask.title
@@ -623,12 +625,12 @@ export default function WorkflowSteps({
                                 initialDefaultStaffId={
                                   subTask.defaultStaffId
                                 }
-                              />
+                              />}
                             </div>
 
-                            <DeleteWorkflowSubTaskButton
+                            {canManage && <DeleteWorkflowSubTaskButton
                               subTaskId={subTask.id}
-                            />
+                            />}
                           </div>
                         </div>
                       )
@@ -639,11 +641,7 @@ export default function WorkflowSteps({
 
               {/* Add Sub Task */}
 
-              {step.status && (
-                <AddWorkflowSubTaskButton
-                  workflowStepId={step.id}
-                />
-              )}
+              {canManage && step.status && <AddWorkflowSubTaskButton workflowStepId={step.id} />}
             </div>
           </div>
         </div>

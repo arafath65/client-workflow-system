@@ -1,6 +1,10 @@
+import { authorizeBusinessApi, authorizeBusinessPermission } from "@/lib/business-access";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { writeAuditLog } from "@/lib/audit";
+import { fileBilling } from "@/lib/file-billing";
+import { getSessionUserId, writeAuditLog } from "@/lib/audit";
+import { COMPANY_PROFILE_ID, DEFAULT_COMPANY_NAME } from "@/lib/company-profile";
+import { startFileWork } from "@/lib/file-lifecycle";
 import {
   PaymentMethod,
   PaymentStatus,
@@ -143,6 +147,8 @@ export async function GET(
   _request: NextRequest,
   { params }: RouteContext
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/files/:id/payments", "GET");
+  if (accessDenied) return accessDenied;
   try {
     const { id } = await params;
     const clientFileId = parseFileId(id);
@@ -204,6 +210,7 @@ export async function GET(
                 },
               },
             },
+            receipt: { select: { paymentId: true } },
             allocations: {
               orderBy: {
                 createdAt: "asc",
@@ -246,25 +253,7 @@ export async function GET(
     // Billing Summary
     // --------------------------------------------------
 
-    const workflowFees = clientFile.fileWorkflows.reduce(
-      (sum, workflow) =>
-        sum + decimalToNumber(workflow.finalAmount),
-      0
-    );
-
-    const extraCharges = clientFile.charges.reduce(
-      (sum, charge) =>
-        sum + decimalToNumber(charge.totalAmount),
-      0
-    );
-
-    const totalAmount =
-      workflowFees + extraCharges;
-
-    const totalPaid = clientFile.payments.reduce(
-      (sum, payment) => sum + netPaidAmount(payment),
-      0
-    );
+    const { workflowFees, extraCharges, totalAmount, totalPaid, outstanding } = fileBilling(clientFile);
 
     const paymentsWithRefundSummary = clientFile.payments.map((payment) => {
       const recordedRefunds = refundedAmount(payment);
@@ -287,14 +276,6 @@ export async function GET(
             : payment.status,
       };
     });
-
-    const outstanding =
-      clientFile.status === "CANCELLED"
-        ? 0
-        : Math.max(
-            totalAmount - totalPaid,
-            0
-          );
 
     return NextResponse.json({
       success: true,
@@ -331,6 +312,8 @@ export async function PATCH(
   request: NextRequest,
   { params }: RouteContext
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/files/:id/payments", "PATCH");
+  if (accessDenied) return accessDenied;
   try {
     const { id } = await params;
     const clientFileId = parseFileId(id);
@@ -393,6 +376,11 @@ export async function PATCH(
         { status: 400 }
       );
     }
+
+    const paymentAccess = await authorizeBusinessPermission(
+      action === "REFUND" ? "finance.payments.refund" : "finance.payments.reverse",
+    );
+    if (paymentAccess) return paymentAccess;
 
     const payment = await prisma.payment.findUnique({
       where: {
@@ -734,6 +722,8 @@ export async function POST(
   request: NextRequest,
   { params }: RouteContext
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/files/:id/payments", "POST");
+  if (accessDenied) return accessDenied;
   try {
     const { id } = await params;
     const clientFileId = parseFileId(id);
@@ -846,196 +836,239 @@ export async function POST(
       }
     }
 
-    const clientFile = await prisma.clientFile.findUnique({
-      where: {
-        id: clientFileId,
-      },
-      select: {
-        id: true,
-        fileNumber: true,
-        status: true,
-        fileWorkflows: {
-          select: {
-            finalAmount: true,
-          },
+    const userId = await getSessionUserId();
+    if (!userId) return NextResponse.json({ success: false, message: "Sign in to continue." }, { status: 401 });
+
+    return await prisma.$transaction(async (tx) => {
+      const clientFile = await tx.clientFile.findUnique({
+        where: {
+          id: clientFileId,
         },
-        charges: {
-          select: {
-            totalAmount: true,
-          },
-        },
-        payments: {
-          where: {
-            status: {
-              in: ["CLEARED", "REFUNDED"],
+        select: {
+          id: true,
+          fileNumber: true,
+          status: true,
+          closedAt: true,
+          title: true,
+          client: { select: { name: true, whatsapp: true } },
+          deliveredOn: true,
+          deliveryReadyAt: true,
+          fileWorkflows: {
+            select: {
+              id: true,
+              finalAmount: true,
             },
           },
-          select: {
-            amount: true,
-            status: true,
-            refunds: {
-              select: {
-                amount: true,
+          charges: {
+            select: {
+              totalAmount: true,
+            },
+          },
+          payments: {
+            where: {
+              status: {
+                in: ["CLEARED", "REFUNDED"],
+              },
+            },
+            select: {
+              amount: true,
+              status: true,
+              refunds: {
+                select: {
+                  amount: true,
+                },
               },
             },
           },
         },
-      },
-    });
+      });
 
-    if (!clientFile) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Client file not found.",
-        },
-        { status: 404 }
-      );
-    }
+      if (!clientFile) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Client file not found.",
+          },
+          { status: 404 }
+        );
+      }
 
-    // --------------------------------------------------
-    // Prevent overpayment
-    //
-    // Example:
-    // Outstanding = 8,000
-    // Payment     = 9,000
-    // Result      = REJECTED
-    // --------------------------------------------------
+      // --------------------------------------------------
+      // Prevent overpayment
+      //
+      // Example:
+      // Outstanding = 8,000
+      // Payment     = 9,000
+      // Result      = REJECTED
+      // --------------------------------------------------
 
-    const currentWorkflowFees =
-      clientFile.fileWorkflows.reduce(
-        (sum, workflow) =>
-          sum +
-          decimalToNumber(
-            workflow.finalAmount
-          ),
+      const currentWorkflowFees =
+        clientFile.fileWorkflows.reduce(
+          (sum, workflow) =>
+            sum +
+            decimalToNumber(
+              workflow.finalAmount
+            ),
+          0
+        );
+
+      const currentExtraCharges =
+        clientFile.charges.reduce(
+          (sum, charge) =>
+            sum +
+            decimalToNumber(
+              charge.totalAmount
+            ),
+          0
+        );
+
+      const currentTotalAmount =
+        currentWorkflowFees +
+        currentExtraCharges;
+
+      const currentTotalPaid = clientFile.payments.reduce(
+        (sum, payment) => sum + netPaidAmount(payment),
         0
       );
 
-    const currentExtraCharges =
-      clientFile.charges.reduce(
-        (sum, charge) =>
-          sum +
-          decimalToNumber(
-            charge.totalAmount
-          ),
-        0
-      );
+      const currentOutstanding =
+        clientFile.status === "CANCELLED"
+          ? 0
+          : Math.max(
+              currentTotalAmount -
+                currentTotalPaid,
+              0
+            );
 
-    const currentTotalAmount =
-      currentWorkflowFees +
-      currentExtraCharges;
+      const requestedPayment =
+        decimalToNumber(amount);
 
-    const currentTotalPaid = clientFile.payments.reduce(
-      (sum, payment) => sum + netPaidAmount(payment),
-      0
-    );
-
-    const currentOutstanding =
-      clientFile.status === "CANCELLED"
-        ? 0
-        : Math.max(
-            currentTotalAmount -
-              currentTotalPaid,
-            0
-          );
-
-    const requestedPayment =
-      decimalToNumber(amount);
-
-    if (
-      status === "CLEARED" &&
-      requestedPayment >
-        currentOutstanding
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            `Payment amount cannot exceed the current outstanding balance of LKR ${currentOutstanding.toFixed(2)}.`,
-        },
-        { status: 400 }
-      );
-    }
-
-    if (rawFileWorkflowId !== null) {
-      const workflow =
-        await prisma.fileWorkflow.findFirst({
-          where: {
-            id: rawFileWorkflowId,
-            clientFileId,
-          },
-          select: {
-            id: true,
-          },
-        });
-
-      if (!workflow) {
+      if (
+        status === "CLEARED" &&
+        requestedPayment >
+          currentOutstanding
+      ) {
         return NextResponse.json(
           {
             success: false,
             message:
-              "Selected workflow does not belong to this client file.",
+              `Payment amount cannot exceed the current outstanding balance of LKR ${currentOutstanding.toFixed(2)}.`,
           },
           { status: 400 }
         );
       }
-    }
 
-    const payment = await prisma.payment.create({
-      data: {
-        clientFileId,
-        amount,
-        paymentMethod,
-        status,
-        referenceNo,
-        remarks,
-        paidAt,
-        fileWorkflowId: rawFileWorkflowId,
-      },
-      include: {
-        fileWorkflow: {
-          select: {
-            id: true,
-            workflowTemplate: {
-              select: {
-                id: true,
-                name: true,
+      if (rawFileWorkflowId !== null) {
+        const workflow =
+          await tx.fileWorkflow.findFirst({
+            where: {
+              id: rawFileWorkflowId,
+              clientFileId,
+            },
+            select: {
+              id: true,
+            },
+          });
+
+        if (!workflow) {
+          return NextResponse.json(
+            {
+              success: false,
+              message:
+                "Selected workflow does not belong to this client file.",
+            },
+            { status: 400 }
+          );
+        }
+      }
+
+      const payment = await tx.payment.create({
+        data: {
+          clientFileId,
+          amount,
+          paymentMethod,
+          status,
+          referenceNo,
+          remarks,
+          paidAt,
+          fileWorkflowId: rawFileWorkflowId,
+        },
+        include: {
+          fileWorkflow: {
+            select: {
+              id: true,
+              workflowTemplate: {
+                select: {
+                  id: true,
+                  name: true,
+                },
               },
             },
           },
         },
-      },
-    });
+      });
 
-    await writeAuditLog({
-      module: "PAYMENTS",
-      action: "CREATE",
-      entity: "PAYMENT",
-      entityId: payment.id,
-      description: `Payment of ${amount} recorded for file ${clientFile.fileNumber}.`,
-      metadata: {
-        paymentId: payment.id,
-        clientFileId,
-        fileNumber: clientFile.fileNumber,
-        amount,
-        paymentMethod,
-        status,
-        referenceNo,
-        paidAt: paidAt.toISOString(),
-        fileWorkflowId: rawFileWorkflowId,
-      },
-    });
+      const receiptId = status === "CLEARED" && requestedPayment > 0 ? payment.id : null;
+      if (receiptId !== null) {
+        const companyProfile = await tx.companyProfile.findUnique({
+          where: { id: COMPANY_PROFILE_ID },
+          select: { name: true, address: true, phone: true, whatsapp: true, email: true, website: true, logo: true },
+        });
+        const { logo, ...company } = companyProfile ?? {
+          name: DEFAULT_COMPANY_NAME, address: null, phone: null, whatsapp: null, email: null, website: null, logo: null,
+        };
+        const totalAfter = Math.round(currentTotalAmount * 100) / 100;
+        const paidAfter = Math.round((currentTotalPaid + requestedPayment) * 100) / 100;
+        await tx.paymentReceipt.create({ data: {
+          paymentId: receiptId, logo,
+          snapshot: {
+            company, clientName: clientFile.client.name, fileNumber: clientFile.fileNumber,
+            service: payment.fileWorkflow?.workflowTemplate.name ?? clientFile.title,
+            total: totalAfter.toFixed(2), paid: paidAfter.toFixed(2), outstanding: Math.max(totalAfter - paidAfter, 0).toFixed(2),
+          },
+        } });
+      }
 
-    return NextResponse.json(
-      {
-        success: true,
-        message: "Payment recorded successfully.",
-        payment,
-      },
-      { status: 201 }
-    );
+      const workStarted = status === "CLEARED" && requestedPayment > 0 &&
+        Math.round(currentTotalPaid * 100) === 0 && clientFile.status === "OPEN" &&
+        !clientFile.closedAt && !clientFile.deliveredOn && !clientFile.deliveryReadyAt &&
+        await startFileWork(tx, clientFileId, clientFile.fileWorkflows.map(({ id }) => id), new Date());
+      await tx.auditLog.create({
+        data: {
+          userId, module: "PAYMENTS", action: "CREATE", entity: "PAYMENT", entityId: payment.id,
+          description: `Payment of ${amount} recorded for file ${clientFile.fileNumber}.`,
+          metadata: JSON.stringify({
+            paymentId: payment.id, clientFileId, fileNumber: clientFile.fileNumber,
+            amount, paymentMethod, status, referenceNo, paidAt: paidAt.toISOString(), fileWorkflowId: rawFileWorkflowId,
+          }),
+        },
+      });
+      if (workStarted) {
+        await tx.auditLog.create({
+          data: {
+            userId, module: "FILES", action: "START_WORK", entity: "CLIENT_FILE", entityId: clientFileId,
+            description: "Work started automatically after the first cleared payment.",
+            metadata: JSON.stringify({ paymentId: payment.id, trigger: "FIRST_CLEARED_PAYMENT" }),
+          },
+        });
+      }
+
+      return NextResponse.json(
+        {
+          success: true,
+          message: workStarted ? "Payment recorded and work started." : "Payment recorded successfully.",
+          workStarted,
+          receiptId,
+          receiptWhatsapp: receiptId === null ? null : clientFile.client.whatsapp,
+          payment,
+        },
+        { status: 201 }
+      );
+    }, { isolationLevel: "Serializable" });
   } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === "P2034") {
+      return NextResponse.json({ success: false, message: "This file changed while recording payment. Refresh and try again." }, { status: 409 });
+    }
     console.error("Create payment error:", error);
 
     return NextResponse.json(

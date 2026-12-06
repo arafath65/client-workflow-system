@@ -1,5 +1,9 @@
+import { allowsRoute } from "@/lib/access-routes";
+import ChoiceButtons from "@/app/components/ChoiceButtons";
+import { authorizeBusinessPage } from "@/lib/business-access";
+import { permits } from "@/lib/access-policy";
+import { readSessionCookie } from "@/lib/request-session";
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -7,8 +11,8 @@ import Navigation from "../components/Navigation";
 import LogoutButton from "../dashboard/LogoutButton";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
-import ExpenseManager from "./ExpenseManager";
 import FinanceQuickRange from "./FinanceQuickRange";
+import ChartRange from "./ChartRange";
 import PaymentHistory from "./PaymentHistory";
 
 type SearchParams = Record<
@@ -16,11 +20,7 @@ type SearchParams = Record<
   string | string[] | undefined
 >;
 
-type MonthlyPoint = {
-  key: string;
-  label: string;
-  amount: number;
-};
+type DailyCashPoint = { date: string; received: number; expenses: number };
 
 type ReceivableRow = {
   fileId: number;
@@ -39,11 +39,12 @@ export default async function PaymentsPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  const actor = await authorizeBusinessPage("/payments");
+  const showExpenses = permits(actor, "finance.expenses.view");
   // --------------------------------------------------
   // Authentication
   // --------------------------------------------------
-  const cookieStore = await cookies();
-  const sessionUser = cookieStore.get("session_user");
+  const sessionUser = (await readSessionCookie());
 
   if (!sessionUser?.value) {
     redirect("/login");
@@ -92,6 +93,20 @@ export default async function PaymentsPage({
   const lastTwelveMonthsStart = getMonthStartYearsAgo(1);
   const lastTwelveMonthsEnd = nowColombo.date;
 
+  const requestedChartRange = getParam(rawParams.chartRange);
+  const chartRange = ["last-month", "3-months", "6-months", "1-year", "all"].includes(requestedChartRange)
+    ? requestedChartRange : "this-month";
+  const chartMonths = chartRange === "3-months" ? 3 : chartRange === "6-months" ? 6 : chartRange === "1-year" ? 12 : 1;
+  const chartStartDay = chartRange === "last-month"
+    ? lastMonthStart
+    : new Date(Date.UTC(Number(nowColombo.year), Number(nowColombo.month) - chartMonths, 1))
+        .toISOString().slice(0, 10);
+  const chartEndDay = chartRange === "last-month" ? lastMonthEnd : nowColombo.date;
+  const chartWindow = chartRange === "all" ? undefined : {
+    gte: sriLankaStartOfDay(chartStartDay),
+    lt: sriLankaStartOfDay(addDays(chartEndDay, 1)),
+  };
+
   const rawFrom = getParam(rawParams.from);
   const rawTo = getParam(rawParams.to);
   const from = isDateString(rawFrom)
@@ -115,27 +130,15 @@ export default async function PaymentsPage({
   const search = getParam(rawParams.search).trim();
 
   // --------------------------------------------------
-  // Selected-period files
-  //
-  // Billed = current value of workflows + file charges
-  // on files opened in the selected date range.
-  // Received = all CLEARED payments against those files.
-  // Refunded = all REFUNDED payments against those files.
-  // Due = current outstanding balance; cancelled files are always 0 due.
-  // --------------------------------------------------
-  const selectedFiles = await prisma.clientFile.findMany({
-    where: {
-      createdAt: {
-        gte: rangeStart,
-        lt: rangeEndExclusive,
-      },
-    },
+  // Billed uses file creation dates; outstanding is a current, all-date balance.
+  // Include delivered files that still have a balance, but never cancelled files.
+  const collectibleFiles = await prisma.clientFile.findMany({
+    where: { status: { not: "CANCELLED" } },
     select: {
       id: true,
       clientId: true,
       fileNumber: true,
       title: true,
-      status: true,
       createdAt: true,
       client: {
         select: {
@@ -242,45 +245,11 @@ export default async function PaymentsPage({
   });
 
   // --------------------------------------------------
-  // Expenses in selected period
-  // --------------------------------------------------
-  const periodExpenses = await prisma.expense.findMany({
-    where: {
-      expenseDate: {
-        gte: rangeStart,
-        lt: rangeEndExclusive,
-      },
-      ...(search
-        ? {
-            OR: [
-              { category: { contains: search } },
-              { description: { contains: search } },
-              { referenceNo: { contains: search } },
-              { remarks: { contains: search } },
-            ],
-          }
-        : {}),
-    },
-    select: {
-      id: true,
-      expenseDate: true,
-      category: true,
-      description: true,
-      amount: true,
-      paymentMethod: true,
-      referenceNo: true,
-      remarks: true,
-      createdBy: {
-        select: {
-          username: true,
-        },
-      },
-    },
-    orderBy: {
-      expenseDate: "desc",
-    },
-    take: 250,
-  });
+  // Calculate period expenses from the full ledger, independently of table/search filters.
+  const periodExpenseSummary = showExpenses ? await prisma.expense.aggregate({
+    where: { expenseDate: { gte: rangeStart, lt: rangeEndExclusive } },
+    _sum: { amount: true },
+  }) : null;
 
   // --------------------------------------------------
   // Payment history in selected period
@@ -385,36 +354,19 @@ export default async function PaymentsPage({
   // --------------------------------------------------
   // Financial totals
   // --------------------------------------------------
-  let totalBilled = 0;
-  let totalDue = 0;
+  const fileBalances = collectibleFiles.map((file) => {
+    const services = file.fileWorkflows.reduce((sum, service) => sum + Number(service.finalAmount), 0);
+    const charges = file.charges.reduce((sum, charge) => sum + Number(charge.totalAmount), 0);
+    const billed = roundMoney(services + charges);
+    const paid = roundMoney(file.payments.reduce((sum, payment) => sum + netPaidAmount(payment), 0));
+    const due = roundMoney(Math.max(billed - paid, 0));
+    return { file, billed, paid, due };
+  });
 
-  for (const file of selectedFiles) {
-    const workflowTotal = file.fileWorkflows.reduce(
-      (sum, workflow) => sum + Number(workflow.finalAmount),
-      0
-    );
-
-    const extraChargeTotal = file.charges.reduce(
-      (sum, charge) => sum + Number(charge.totalAmount),
-      0
-    );
-
-    const billed = roundMoney(workflowTotal + extraChargeTotal);
-    const received = roundMoney(
-      file.payments.reduce((sum, payment) => sum + netPaidAmount(payment), 0)
-    );
-
-    const due =
-      file.status === "CANCELLED"
-        ? 0
-        : roundMoney(Math.max(billed - received, 0));
-
-    totalBilled += billed;
-    totalDue += due;
-  }
-
-  totalBilled = roundMoney(totalBilled);
-  totalDue = roundMoney(totalDue);
+  const periodFiles = fileBalances.filter(({ file }) =>
+    file.createdAt >= rangeStart && file.createdAt < rangeEndExclusive
+  );
+  const totalBilled = roundMoney(periodFiles.reduce((sum, { billed }) => sum + billed, 0));
 
   const totalIncome = roundMoney(
     periodClearedPayments.reduce(
@@ -433,38 +385,15 @@ export default async function PaymentsPage({
     )
   );
 
-  const totalExpenses = roundMoney(
-    periodExpenses.reduce(
-      (sum, expense) => sum + Number(expense.amount),
-      0
-    )
-  );
+  const ledgerExpenses = roundMoney(Number(periodExpenseSummary?._sum.amount ?? 0));
+  const totalExpenses = roundMoney(ledgerExpenses + totalRefunded);
 
   const netIncome = roundMoney(totalIncome - totalRefunded);
-  const totalProfit = roundMoney(netIncome - totalExpenses);
+  const totalProfit = roundMoney(totalIncome - totalExpenses);
 
-  const receivables: ReceivableRow[] = selectedFiles
-    .flatMap((file) => {
-      const workflowTotal = file.fileWorkflows.reduce(
-        (sum, workflow) => sum + Number(workflow.finalAmount),
-        0
-      );
-
-      const extraChargeTotal = file.charges.reduce(
-        (sum, charge) => sum + Number(charge.totalAmount),
-        0
-      );
-
-      const billed = roundMoney(workflowTotal + extraChargeTotal);
-      const paid = roundMoney(
-        file.payments.reduce((sum, payment) => sum + netPaidAmount(payment), 0)
-      );
-
-      const due =
-        file.status === "CANCELLED"
-          ? 0
-          : roundMoney(Math.max(billed - paid, 0));
-
+  const receivables: ReceivableRow[] = fileBalances
+    .flatMap(({ file, billed, paid, due }) => {
+      if (due <= 0) return [];
       const clearedPayments = file.payments.filter(
         (payment) => netPaidAmount(payment) > 0
       );
@@ -477,10 +406,6 @@ export default async function PaymentsPage({
               clearedPayments[0].paidAt
             )
           : null;
-
-      if (due <= 0) {
-        return [];
-      }
 
       return [
         {
@@ -497,14 +422,40 @@ export default async function PaymentsPage({
       ];
     })
     .sort(
-      (a, b) => b.due - a.due || a.clientName.localeCompare(b.clientName)
+      (a, b) => b.due - a.due || a.clientName.localeCompare(b.clientName) || a.fileId - b.fileId
     );
+  const totalDue = roundMoney(receivables.reduce((sum, row) => sum + row.due, 0));
 
-  const monthlyGrowth = buildMonthlySeries(
-    periodClearedPayments,
-    normalizedRange.from,
-    normalizedRange.to
-  );
+  const [dailyReceipts, dailyLedger, dailyRefunds, legacyRefunds] = await Promise.all([
+    prisma.payment.groupBy({
+      by: ["paidAt"], where: { status: { in: ["CLEARED", "REFUNDED"] }, ...(chartWindow ? { paidAt: chartWindow } : {}) },
+      _sum: { amount: true },
+    }),
+    showExpenses ? prisma.expense.groupBy({
+      by: ["expenseDate"], where: chartWindow ? { expenseDate: chartWindow } : {}, _sum: { amount: true },
+    }) : [],
+    showExpenses ? prisma.paymentRefund.groupBy({
+      by: ["refundedAt"], where: chartWindow ? { refundedAt: chartWindow } : {}, _sum: { amount: true },
+    }) : [],
+    showExpenses ? prisma.payment.groupBy({
+      by: ["paidAt"],
+      where: { status: "REFUNDED", refunds: { none: {} }, ...(chartWindow ? { paidAt: chartWindow } : {}) },
+      _sum: { amount: true },
+    }) : [],
+  ]);
+  const dailyCash = new Map<string, DailyCashPoint>();
+  const recordCash = (at: Date, amount: number, kind: "received" | "expenses") => {
+    if (!amount) return;
+    const date = toDateString(at);
+    const day = dailyCash.get(date) ?? { date, received: 0, expenses: 0 };
+    day[kind] = roundMoney(day[kind] + amount);
+    dailyCash.set(date, day);
+  };
+  for (const row of dailyReceipts) recordCash(row.paidAt, Number(row._sum.amount ?? 0), "received");
+  for (const row of dailyLedger) recordCash(row.expenseDate, Number(row._sum.amount ?? 0), "expenses");
+  for (const row of dailyRefunds) recordCash(row.refundedAt, Number(row._sum.amount ?? 0), "expenses");
+  for (const row of legacyRefunds) recordCash(row.paidAt, Number(row._sum.amount ?? 0), "expenses");
+  const cashPoints = [...dailyCash.values()].sort((a, b) => a.date.localeCompare(b.date));
 
   const selectedRangeLabel = formatDisplayRange(
     normalizedRange.from,
@@ -512,8 +463,7 @@ export default async function PaymentsPage({
   );
 
   const outstandingCount = receivables.length;
-  const selectedFileCount = selectedFiles.length;
-  const expenseCount = periodExpenses.length;
+  const selectedFileCount = periodFiles.length;
 
   return (
     <main className="min-h-screen bg-[#f4f4f1] text-[#171717]">
@@ -549,13 +499,10 @@ export default async function PaymentsPage({
 
       <section className="mx-auto max-w-[1480px] px-5 py-6 sm:px-8 sm:py-8">
         {/* Hero */}
-        <div className="overflow-hidden rounded-2xl bg-black shadow-[0_18px_55px_rgba(0,0,0,0.09)]">
-          <div className="relative px-6 py-7 sm:px-8 sm:py-8">
-            <div className="absolute right-0 top-0 h-40 w-40 rounded-full bg-[#f9a800]/10 blur-3xl" />
-            <div className="absolute bottom-0 left-1/3 h-24 w-24 rounded-full bg-white/[0.04] blur-2xl" />
-
-            <div className="relative flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
-              <div>
+        <div className="workspace-hero">
+          <div>
+            <div className="relative flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="workspace-hero-copy">
                 <div className="flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#f9a800]" />
                   <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#f9a800]">
@@ -566,12 +513,11 @@ export default async function PaymentsPage({
                   Financial Overview
                 </h1>
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-white/55">
-                  Monitor revenue, collections, outstanding balances, refunds,
-                  expenses and profit for the selected period.
+                  Review billing and cash movement for the selected period. Outstanding includes unpaid files from any date.
                 </p>
               </div>
 
-              <div className="shrink-0 rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-left lg:text-right">
+              <div className="workspace-hero-meta shrink-0 rounded-xl border border-white/10 text-left lg:text-right">
                 <p className="text-[10px] uppercase tracking-[0.18em] text-white/35">
                   Selected period
                 </p>
@@ -586,8 +532,9 @@ export default async function PaymentsPage({
         {/* Filters */}
         <form
           method="get"
-          className="relative z-10 -mt-5 rounded-2xl border border-black/10 bg-white p-4 shadow-[0_14px_40px_rgba(0,0,0,0.06)] sm:p-5"
+          className="relative z-10 rounded-2xl border border-black/10 bg-white p-4 shadow-[0_14px_40px_rgba(0,0,0,0.06)] sm:p-5"
         >
+          <input type="hidden" name="chartRange" value={chartRange} />
           <div className="grid gap-3 md:grid-cols-[1fr_1fr_1.2fr_2fr_auto]">
             <FilterField label="From">
               <input
@@ -608,7 +555,7 @@ export default async function PaymentsPage({
             </FilterField>
 
             <FilterField label="Payment status">
-              <select
+              <ChoiceButtons pickerLabel="Payment status"
                 name="status"
                 defaultValue={status}
                 className="h-10 w-full rounded-xl border border-black/10 bg-[#fafaf8] px-3 text-sm outline-none transition focus:border-[#f9a800] focus:ring-2 focus:ring-[#f9a800]/15"
@@ -617,7 +564,7 @@ export default async function PaymentsPage({
                 <option value="CLEARED">Cleared</option>
                 <option value="REFUNDED">Refunded</option>
                 <option value="CANCELLED">Cancelled</option>
-              </select>
+              </ChoiceButtons>
             </FilterField>
 
             <FilterField label="Search">
@@ -649,7 +596,7 @@ export default async function PaymentsPage({
         </form>
 
         {/* KPI row */}
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="compact-summary compact-summary-money compact-summary-leading compact-summary-finance mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
           <MetricCard
             eyebrow="Billed"
             title="Total billed"
@@ -659,74 +606,76 @@ export default async function PaymentsPage({
           />
           <MetricCard
             eyebrow="Received"
-            title="Money received"
+            title="Total received"
             value={formatLkr(totalIncome)}
             subtitle={`${periodClearedPayments.length} receipt${periodClearedPayments.length === 1 ? "" : "s"} recorded in this period`}
             tone="positive"
           />
           <MetricCard
             eyebrow="Outstanding"
-            title="Amount due"
+            title="Total outstanding"
             value={formatLkr(totalDue)}
-            subtitle={`${outstandingCount} open balance${outstandingCount === 1 ? "" : "s"}`}
+            subtitle={`${outstandingCount} unpaid file${outstandingCount === 1 ? "" : "s"} across all dates`}
             tone="warning"
           />
+          {showExpenses && <>
           <MetricCard
             eyebrow="Expenses"
-            title="Business expenses"
+            title="Total expenses"
             value={formatLkr(totalExpenses)}
-            subtitle={`${expenseCount} expense entr${expenseCount === 1 ? "y" : "ies"}`}
+            subtitle="File expenses, business expenses and refunds"
             tone="expense"
           />
           <MetricCard
             eyebrow="Profit"
-            title="Net profit"
+            title="Total profit"
             value={formatLkr(totalProfit)}
-            subtitle="Received − refunds − expenses"
+            subtitle="Total received minus total expenses"
             tone="accent"
           />
+          </>}
         </div>
 
         {/* Main analysis */}
-        <div className="mt-6 grid gap-6 xl:grid-cols-[1.75fr_1fr]">
-          <section className="rounded-2xl border border-black/10 bg-white p-5 shadow-sm sm:p-6">
+        <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+          <section className="min-w-0 rounded-2xl border border-black/10 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#b77900]">
                   Cash movement
                 </p>
                 <h2 className="mt-1 text-lg font-semibold tracking-tight">
-                  Income trend
+                  Daily cash movement
                 </h2>
                 <p className="mt-1 text-xs leading-5 text-black/40">
-                  Cleared payments received during the selected period.
+                  {showExpenses ? "Payments received and expenses (including refunds) on the same day." : "Payments received per day."}
+                  {" "}Only days with activity are shown.
                 </p>
               </div>
-              <span className="rounded-full border border-black/10 bg-[#fafaf8] px-3 py-1.5 text-[10px] font-semibold text-black/45">
-                {monthlyGrowth.length} month{monthlyGrowth.length === 1 ? "" : "s"}
-              </span>
+              <ChartRange value={chartRange} />
             </div>
-            <MonthlyPaymentChart points={monthlyGrowth} />
+            <DailyCashChart points={cashPoints} showExpenses={showExpenses} />
           </section>
 
-          <section className="rounded-2xl border border-black/10 bg-black p-5 text-white shadow-sm sm:p-6">
+          <section className="min-w-0 rounded-2xl border border-black/10 bg-black p-5 text-white shadow-sm sm:p-6">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#f9a800]">
               Financial snapshot
             </p>
             <h2 className="mt-1 text-lg font-semibold tracking-tight">
-              Where the money went
+              Collections and refunds
             </h2>
 
             <div className="mt-6 space-y-5">
-              <SnapshotLine label="Total billed" value={totalBilled} />
               <SnapshotLine label="Received" value={totalIncome} strong />
               <SnapshotLine label="Refunded" value={totalRefunded} />
-              <SnapshotLine label="Expenses" value={totalExpenses} />
+              <SnapshotLine label="Net received after refunds" value={netIncome} strong />
+              {showExpenses && <>
+              <SnapshotLine label="File and business expenses" value={ledgerExpenses} />
               <div className="border-t border-white/10 pt-5">
                 <div className="flex items-end justify-between gap-4">
                   <div>
                     <p className="text-[10px] uppercase tracking-[0.16em] text-white/35">
-                      Net profit
+                      Cash result
                     </p>
                     <p className="mt-1 text-2xl font-semibold tracking-tight text-[#f9a800]">
                       {formatLkr(totalProfit)}
@@ -737,16 +686,9 @@ export default async function PaymentsPage({
                   </p>
                 </div>
               </div>
+              </>}
             </div>
           </section>
-        </div>
-
-        {/* Snapshot tiles */}
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <MiniStat label="Files in period" value={selectedFileCount.toString()} />
-          <MiniStat label="Transactions" value={transactionCount.toString()} />
-          <MiniStat label="Outstanding files" value={outstandingCount.toString()} />
-          <MiniStat label="Expense entries" value={expenseCount.toString()} />
         </div>
 
         {/* Outstanding */}
@@ -760,7 +702,7 @@ export default async function PaymentsPage({
                 Outstanding balances
               </h2>
               <p className="mt-1 text-xs text-black/40">
-                Files with money still to be collected.
+                Current balances across all dates, including delivered files with money still due.
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -782,7 +724,7 @@ export default async function PaymentsPage({
           </div>
 
           {receivables.length === 0 ? (
-            <EmptyState message="No outstanding balances for the selected range." />
+            <EmptyState message="No outstanding balances." />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[900px]">
@@ -815,12 +757,12 @@ export default async function PaymentsPage({
                       className="border-t border-black/5 transition hover:bg-[#fcfcfa]"
                     >
                       <td className="px-5 py-4">
-                        <Link
+                        {allowsRoute(actor, "/clients/:id", "GET") ? <Link
                           href={`/clients/${row.clientId}`}
                           className="text-xs font-semibold hover:text-[#b77900]"
                         >
                           {row.clientName}
-                        </Link>
+                        </Link> : <span className="text-xs font-semibold">{row.clientName}</span>}
                       </td>
                       <td className="px-5 py-4">
                         <Link
@@ -853,35 +795,6 @@ export default async function PaymentsPage({
               </table>
             </div>
           )}
-        </section>
-
-        {/* Expense manager */}
-        <section className="mt-6 rounded-2xl border border-black/10 bg-white shadow-sm">
-          <div className="border-b border-black/10 px-5 py-5 sm:px-6">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#b77900]">
-              Operating costs
-            </p>
-            <h2 className="mt-1 text-lg font-semibold tracking-tight">Expenses</h2>
-            <p className="mt-1 text-xs text-black/40">
-              Record and manage business expenses for the selected period.
-            </p>
-          </div>
-          <div className="p-0">
-            <ExpenseManager
-              initialExpenses={periodExpenses.map((expense) => ({
-                id: expense.id,
-                expenseDate: expense.expenseDate.toISOString(),
-                category: expense.category,
-                description: expense.description,
-                amount: Number(expense.amount),
-                paymentMethod: expense.paymentMethod,
-                referenceNo: expense.referenceNo,
-                remarks: expense.remarks,
-                createdByName: expense.createdBy.username,
-              }))}
-              totalExpenses={totalExpenses}
-            />
-          </div>
         </section>
 
         {/* Transactions */}
@@ -1011,139 +924,35 @@ function SnapshotLine({
   );
 }
 
-function MiniStat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-2xl border border-black/10 bg-white px-4 py-4 shadow-sm">
-      <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-black/30">
-        {label}
-      </p>
-      <p className="mt-2 text-lg font-semibold tracking-tight">{value}</p>
-    </div>
-  );
-}
-
-/* --------------------------------------------------
-   Monthly payment chart
--------------------------------------------------- */
-
-function MonthlyPaymentChart({ points }: { points: MonthlyPoint[] }) {
-  if (points.length === 0) {
-    return (
-      <EmptyState message="No cleared payments in the selected date range." />
-    );
-  }
-
-  const width = Math.max(760, points.length * 88);
-  const height = 300;
-  const paddingLeft = 58;
-  const paddingRight = 28;
-  const paddingTop = 28;
-  const paddingBottom = 46;
-  const plotWidth = width - paddingLeft - paddingRight;
-  const plotHeight = height - paddingTop - paddingBottom;
-  const maxValue = Math.max(...points.map((point) => point.amount), 1);
-  const gridSteps = [0, 0.25, 0.5, 0.75, 1];
-
-  const coords = points.map((point, index) => {
-    const x =
-      paddingLeft +
-      (points.length === 1
-        ? plotWidth / 2
-        : (index / (points.length - 1)) * plotWidth);
-    const y = paddingTop + plotHeight - (point.amount / maxValue) * plotHeight;
-    return { ...point, x, y };
-  });
-
-  const polyline = coords.map((point) => `${point.x},${point.y}`).join(" ");
+function DailyCashChart({ points, showExpenses }: { points: DailyCashPoint[]; showExpenses: boolean }) {
+  if (!points.length) return <EmptyState message="No cash movement in this chart period." />;
+  const max = points.reduce((peak, point) => Math.max(peak, point.received, point.expenses), 0.01);
+  const dateLabel = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "2-digit", timeZone: "UTC" });
 
   return (
-    <div className="mt-5 overflow-x-auto rounded-2xl border border-black/5 bg-[#fbfbf8]">
-      <svg
-        width={width}
-        height={height}
-        viewBox={`0 0 ${width} ${height}`}
-        role="img"
-        aria-label="Monthly income chart"
-        className="block min-w-full"
-      >
-        {gridSteps.map((fraction) => {
-          const y = paddingTop + plotHeight - fraction * plotHeight;
-          const label = formatCompactLkr(maxValue * fraction);
-
-          return (
-            <g key={fraction}>
-              <line
-                x1={paddingLeft}
-                x2={width - paddingRight}
-                y1={y}
-                y2={y}
-                stroke="rgba(0,0,0,0.08)"
-                strokeWidth="1"
-                strokeDasharray={fraction === 0 ? undefined : "4 4"}
-              />
-              <text
-                x={paddingLeft - 10}
-                y={y + 4}
-                textAnchor="end"
-                fontSize="10"
-                fill="rgba(0,0,0,0.35)"
-              >
-                {label}
-              </text>
-            </g>
-          );
-        })}
-
-        {coords.length > 1 ? (
-          <polyline
-            points={polyline}
-            fill="none"
-            stroke="#f9a800"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        ) : null}
-
-        {coords.map((point) => (
-          <g key={point.key}>
-            <circle
-              cx={point.x}
-              cy={point.y}
-              r="4.5"
-              fill="#171717"
-              stroke="#f9a800"
-              strokeWidth="2"
-            />
-            <text
-              x={point.x}
-              y={point.y - 12}
-              textAnchor="middle"
-              fontSize="10"
-              fontWeight="600"
-              fill="#171717"
-            >
-              {formatCompactLkr(point.amount)}
-            </text>
-            <text
-              x={point.x}
-              y={height - 16}
-              textAnchor="middle"
-              fontSize="10"
-              fill="rgba(0,0,0,0.45)"
-            >
-              {point.label}
-            </text>
-          </g>
-        ))}
-      </svg>
-    </div>
+    <>
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-black/65">
+        <span className="flex items-center gap-2"><span aria-hidden className="h-3 w-3 rounded-sm bg-emerald-700" />Received payments</span>
+        {showExpenses && <span className="flex items-center gap-2"><span aria-hidden className="h-3 w-3 rounded-sm bg-rose-600" />Expenses incl. refunds</span>}
+      </div>
+      <div tabIndex={0} role="region" aria-label="Scrollable daily cash movement chart" className="mt-3 overflow-x-auto rounded-xl border border-black/10 bg-[#fbfbf8] p-3 focus-visible:outline-2 focus-visible:outline-emerald-700">
+        <div className="flex min-w-max items-start gap-2">
+          {points.map((point) => (
+            <div key={point.date} className="w-24 shrink-0 text-center">
+              <div aria-hidden className="flex h-44 items-end justify-center gap-1.5 border-b border-black/20 px-1">
+                <div className="w-5 rounded-t bg-emerald-700" style={{ height: (point.received / max * 100) + "%" }} />
+                {showExpenses && <div className="w-5 rounded-t bg-rose-600" style={{ height: (point.expenses / max * 100) + "%" }} />}
+              </div>
+              <p className="pt-2 text-[11px] font-semibold text-black/75"><time dateTime={point.date}>{dateLabel.format(new Date(point.date))}</time></p>
+              <p className="text-[10px] tabular-nums text-emerald-800"><span className="sr-only">Received: </span>{formatLkr(point.received)}</p>
+              {showExpenses && <p className="text-[10px] tabular-nums text-rose-700"><span className="sr-only">Expenses including refunds: </span>{formatLkr(point.expenses)}</p>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
   );
 }
-
-/* --------------------------------------------------
-   Empty state
--------------------------------------------------- */
 
 function EmptyState({ message }: { message: string }) {
   return (
@@ -1227,44 +1036,6 @@ function getMonthStartYearsAgo(yearsAgo: number) {
   return `${year}-${pad2(month)}-01`;
 }
 
-function buildMonthlySeries(
-  payments: Array<{ amount: unknown; paidAt: Date }>,
-  from: string,
-  to: string
-): MonthlyPoint[] {
-  const totals = new Map<string, number>();
-  const cursor = new Date(`${from}T00:00:00Z`);
-  const end = new Date(`${to}T00:00:00Z`);
-
-  while (cursor <= end) {
-    const key = `${cursor.getUTCFullYear()}-${pad2(cursor.getUTCMonth() + 1)}`;
-    totals.set(key, 0);
-    cursor.setUTCMonth(cursor.getUTCMonth() + 1);
-  }
-
-  for (const payment of payments) {
-    const parts = getColomboDateParts(payment.paidAt);
-    const key = `${parts.year}-${parts.month}`;
-    totals.set(
-      key,
-      roundMoney((totals.get(key) ?? 0) + Number(payment.amount))
-    );
-  }
-
-  return Array.from(totals.entries()).map(([key, amount]) => ({
-    key,
-    label: formatMonthKey(key),
-    amount,
-  }));
-}
-
-function formatMonthKey(key: string) {
-  const [year, month] = key.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-  }).format(new Date(Date.UTC(year, month - 1, 1)));
-}
-
 function formatDisplayRange(from: string, to: string) {
   const start = new Date(`${from}T00:00:00Z`);
   const end = new Date(`${to}T00:00:00Z`);
@@ -1296,20 +1067,6 @@ function formatLkr(value: number) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value)}`;
-}
-
-function formatCompactLkr(value: number) {
-  const absolute = Math.abs(value);
-
-  if (absolute >= 1_000_000) {
-    return `LKR ${(value / 1_000_000).toFixed(1)}M`;
-  }
-
-  if (absolute >= 1_000) {
-    return `LKR ${(value / 1_000).toFixed(0)}K`;
-  }
-
-  return `LKR ${Math.round(value)}`;
 }
 
 function roundMoney(value: number) {

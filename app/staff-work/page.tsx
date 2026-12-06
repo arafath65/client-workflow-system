@@ -1,4 +1,5 @@
-import { cookies } from "next/headers";
+import { authorizeBusinessPage } from "@/lib/business-access";
+import { readSessionCookie } from "@/lib/request-session";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { FileStatus } from "@/generated/prisma/client";
@@ -105,7 +106,8 @@ export default async function StaffWorkPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const sessionUser = (await cookies()).get("session_user");
+  await authorizeBusinessPage("/staff-work");
+  const sessionUser = (await readSessionCookie());
 
   if (!sessionUser?.value) {
     redirect("/login");
@@ -356,7 +358,7 @@ export default async function StaffWorkPage({
       <Navigation currentPage="staff-work" />
 
       <section className="mx-auto max-w-7xl px-6 py-8">
-        <div>
+        <div className="workspace-hero workspace-hero-copy">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f9a800]">
             Operations
           </p>

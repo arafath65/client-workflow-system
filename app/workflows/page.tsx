@@ -1,6 +1,8 @@
+import { authorizeBusinessPage } from "@/lib/business-access";
+import { permits } from "@/lib/access-policy";
+import { readSessionCookie } from "@/lib/request-session";
 
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 
@@ -18,12 +20,13 @@ export default async function WorkflowsPage({
     status?: string;
   }>;
 }) {
+  const actor = await authorizeBusinessPage("/workflows");
+  const canManage = permits(actor, "workflow.templates.manage");
   // --------------------------------------------------
   // Authentication
   // --------------------------------------------------
 
-  const cookieStore = await cookies();
-  const sessionUser = cookieStore.get("session_user");
+  const sessionUser = (await readSessionCookie());
 
   if (!sessionUser?.value) {
     redirect("/login");
@@ -163,8 +166,8 @@ export default async function WorkflowsPage({
       <section className="mx-auto max-w-7xl px-6 py-8">
         {/* Page Heading */}
 
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
+        <div className="workspace-hero flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="workspace-hero-copy">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f9a800]">
               Administration
             </p>
@@ -179,12 +182,12 @@ export default async function WorkflowsPage({
             </p>
           </div>
 
-          <AddWorkflowButton />
+          {canManage && <AddWorkflowButton />}
         </div>
 
         {/* Summary Cards */}
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <div className="compact-summary mt-8 grid gap-4 sm:grid-cols-3">
           <SummaryCard
             title="Total Workflows"
             value={totalWorkflows.toString()}
@@ -366,7 +369,7 @@ export default async function WorkflowsPage({
 
                       <td className="px-5 py-4">
                         <div className="flex items-center justify-end gap-4">
-                          <EditWorkflowButton
+                          {canManage && <EditWorkflowButton
                             workflow={{
                               id: workflow.id,
                               name: workflow.name,
@@ -383,15 +386,15 @@ export default async function WorkflowsPage({
                               documentType:
                                 workflow.documentType,
                             }}
-                          />
+                          />}
 
-                          <WorkflowStatusButton
+                          {canManage && <WorkflowStatusButton
                             workflow={{
                               id: workflow.id,
                               name: workflow.name,
                               status: workflow.status,
                             }}
-                          />
+                          />}
                         </div>
                       </td>
                     </tr>

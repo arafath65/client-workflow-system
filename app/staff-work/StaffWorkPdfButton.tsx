@@ -1,5 +1,6 @@
 "use client";
 
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import { useState } from "react";
 
 type FileFilter =
@@ -78,8 +79,8 @@ export default function StaffWorkPdfButton({
   };
 
   return (
-    <div className="flex w-full flex-col gap-2 border-t border-black/10 pt-3 sm:w-auto sm:flex-row sm:items-center sm:border-t-0 sm:border-l sm:pl-3 sm:pt-0">
-      <select
+    <div className="staff-work-pdf-actions w-full gap-2 border-t border-black/15 pt-3 xl:w-auto xl:border-t-0 xl:border-l xl:pl-3 xl:pt-0">
+      <ChoiceButtons pickerLabel="Staff member" searchable
         aria-label="Select staff for PDF report"
         value={selectedStaffId}
         onChange={(event) =>
@@ -107,13 +108,13 @@ export default function StaffWorkPdfButton({
             </option>
           )
         )}
-      </select>
+      </ChoiceButtons>
 
       <button
         type="button"
         onClick={openPdf}
         disabled={loading}
-        className="h-10 rounded-lg bg-black px-4 text-xs font-semibold text-white transition hover:bg-[#f9a800] hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
+        className="staff-work-pdf-submit rounded-lg bg-black px-3 sm:px-4 text-xs font-semibold text-white transition hover:bg-[#f9a800] hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading
           ? "Opening..."

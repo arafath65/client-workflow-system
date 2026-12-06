@@ -1,8 +1,10 @@
+import { authorizeBusinessPage } from "@/lib/business-access";
+import { permits } from "@/lib/access-policy";
+import { readSessionCookie } from "@/lib/request-session";
+import Link from "next/link";
 import Navigation from "../components/Navigation";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import AddClientButton from "./AddClientButton";
 import ClientsList from "./ClientsList";
 
 type ClientFileSummary = {
@@ -56,14 +58,15 @@ function calculateFileDue(file: ClientFileSummary) {
 }
 
 export default async function ClientsPage() {
+  const actor = await authorizeBusinessPage("/clients");
+  const canManage = permits(actor, "clients.edit");
   // --------------------------------------------------
   // Authentication
   // --------------------------------------------------
 
-  const cookieStore = await cookies();
 
   const sessionUser =
-    cookieStore.get("session_user");
+    (await readSessionCookie());
 
   if (!sessionUser?.value) {
     redirect("/login");
@@ -216,7 +219,7 @@ export default async function ClientsPage() {
         status: client.status,
         totalFiles,
         inProgressFiles,
-        totalDue,
+        ...(permits(actor, "finance.payments.view") ? { totalDue } : {}),
       };
     }
   );
@@ -275,8 +278,8 @@ export default async function ClientsPage() {
       {/* Main */}
       <section className="mx-auto max-w-7xl px-6 py-8">
         {/* Page Heading */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
+        <div className="workspace-hero flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="workspace-hero-copy">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f9a800]">
               Clients
             </p>
@@ -291,11 +294,11 @@ export default async function ClientsPage() {
             </p>
           </div>
 
-          <AddClientButton />
+          {permits(actor, "followups.view") && <Link href="/follow-ups" className="hero-outline rounded-lg px-4 py-2">Open Customer Follow-up</Link>}
         </div>
 
         {/* Summary */}
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <div className="compact-summary mt-8 grid gap-4 sm:grid-cols-3">
           <SummaryCard
             title="Total Clients"
             value={String(totalActiveClients)}
@@ -317,7 +320,7 @@ export default async function ClientsPage() {
 
         {/* Client List */}
         <div className="mt-6 rounded-xl border border-black/10 bg-white p-5">
-          <ClientsList clients={clientRows} />
+          <ClientsList clients={clientRows} canManage={canManage} showFinance={permits(actor, "finance.payments.view")} canViewFiles={permits(actor, "files.view")} />
         </div>
       </section>
     </main>

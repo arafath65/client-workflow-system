@@ -1,3 +1,6 @@
+import { ensureWorkOpen, FileLifecycleError } from "@/lib/file-lifecycle";
+import { authorizeBusinessApi, getBusinessActor } from "@/lib/business-access";
+import { canUpdateWorkflowTask } from "@/lib/access-policy";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "@/lib/audit";
@@ -9,25 +12,12 @@ type RouteContext = {
   }>;
 };
 
-function isDocumentBasedTask(task: {
-  workflowTask: {
-    fileWorkflow: {
-      workflowTemplate: {
-        trackingMode: "STANDARD" | "DOCUMENT_BASED";
-      };
-    };
-  };
-}) {
-  return (
-    task.workflowTask.fileWorkflow.workflowTemplate.trackingMode ===
-    "DOCUMENT_BASED"
-  );
-}
-
 export async function PATCH(
   request: NextRequest,
   { params }: RouteContext
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/files/subtasks/:id/status", "PATCH");
+  if (accessDenied) return accessDenied;
   try {
     const { subTaskId } = await params;
     const id = Number(subTaskId);
@@ -96,7 +86,7 @@ export async function PATCH(
                 assignedStaff: { select: { id: true, name: true } },
                 workflowTemplate: {
                   select: {
-                    trackingMode: true,
+
                     name: true,
                   },
                 },
@@ -134,7 +124,13 @@ export async function PATCH(
     }
 
     const parentTask = subTask.workflowTask;
-    const documentBased = isDocumentBasedTask(subTask);
+    const accessActor = await getBusinessActor();
+    const assignee = subTask.assignedStaffId ?? subTask.workflowSubTask.defaultStaffId ??
+      parentTask.assignedStaffId ?? parentTask.workflowStep.defaultStaffId ?? parentTask.fileWorkflow.assignedStaffId;
+    if (!accessActor || !canUpdateWorkflowTask(accessActor, assignee)) {
+      return NextResponse.json({ success: false, message: "You can only update subtasks assigned to you." }, { status: 403 });
+    }
+    const documentBased = parentTask.fileWorkflow.documents.length > 0;
     const documentId = parentTask.fileWorkflowDocumentId ?? null;
     const now = new Date();
     const actor = await resolveWorkflowActivityActor(request);
@@ -189,6 +185,7 @@ export async function PATCH(
     let completedClientFile = false;
 
     await prisma.$transaction(async (tx) => {
+      await ensureWorkOpen(tx, parentTask.fileWorkflow.clientFileId);
       // ------------------------------------------------
       // Update current subtask
       // ------------------------------------------------
@@ -736,9 +733,7 @@ export async function PATCH(
         workflowTaskId: parentTask.id,
         fileWorkflowId: parentTask.fileWorkflow.id,
         fileWorkflowDocumentId: documentId,
-        trackingMode:
-          parentTask.fileWorkflow.workflowTemplate
-            .trackingMode,
+        trackingMode: documentBased ? "DOCUMENT_BASED" : "STANDARD",
         completedDocument,
         completedWorkflow,
         completedClientFile,
@@ -755,6 +750,7 @@ export async function PATCH(
       completedClientFile,
     });
   } catch (error) {
+    if (error instanceof FileLifecycleError) return NextResponse.json({ success: false, message: error.message }, { status: error.status });
     console.error(
       "Update subtask status error:",
       error

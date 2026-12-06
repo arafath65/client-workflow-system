@@ -1,3 +1,4 @@
+import { authorizeBusinessApi } from "@/lib/business-access";
 import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
@@ -24,6 +25,8 @@ function serializeLanguage(language: {
 // ==================================================
 
 export async function GET() {
+  const accessDenied = await authorizeBusinessApi("/api/languages", "GET");
+  if (accessDenied) return accessDenied;
   try {
     const languages = await prisma.language.findMany({
       orderBy: {
@@ -58,6 +61,8 @@ export async function GET() {
 export async function POST(
   request: NextRequest
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/languages", "POST");
+  if (accessDenied) return accessDenied;
   try {
     const body = await request.json();
 

@@ -1,4 +1,5 @@
-import { cookies } from "next/headers";
+import { authorizeBusinessApi } from "@/lib/business-access";
+import { readSessionCookie } from "@/lib/request-session";
 import { NextRequest, NextResponse } from "next/server";
 import PDFDocument from "pdfkit";
 import { prisma } from "@/lib/prisma";
@@ -1215,13 +1216,11 @@ function createPdf(
 export async function GET(
   request: NextRequest
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/reports/staff-work", "GET");
+  if (accessDenied) return accessDenied;
   try {
     const sessionUser =
-      (
-        await cookies()
-      ).get(
-        "session_user"
-      );
+      (await readSessionCookie());
 
     if (
       !sessionUser?.value

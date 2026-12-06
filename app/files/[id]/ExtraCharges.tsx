@@ -1,5 +1,7 @@
 "use client";
 
+import FileEntryDialog from "./FileEntryDialog";
+
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 type Charge = {
@@ -12,12 +14,14 @@ type Charge = {
 };
 
 type Props = {
+  canManage: boolean;
   fileId: number;
   onChanged?: () => void;
 };
 
 export default function ExtraCharges({
   fileId,
+  canManage,
   onChanged,
 }: Props) {
   const [charges, setCharges] = useState<Charge[]>([]);
@@ -198,27 +202,23 @@ export default function ExtraCharges({
           </p>
         </div>
 
-        <button
+        {canManage && <button
           type="button"
           onClick={() => {
             setError("");
-            setOpen((value) => !value);
+            setOpen(true);
           }}
           className="rounded-lg border border-black/10 bg-white px-3 py-2 text-xs font-semibold text-black transition hover:border-[#f9a800] hover:bg-[#f9a800]/10"
         >
-          {open
-            ? "Cancel"
-            : "+ Add Extra Charge"}
-        </button>
+          + Add Extra Charge
+        </button>}
       </div>
 
       {/* Add Form */}
 
-      {open && (
-        <form
-          onSubmit={handleSubmit}
-          className="mt-4 rounded-xl border border-black/10 bg-[#fafaf9] p-4"
-        >
+      {canManage && <FileEntryDialog open={open} saving={saving} title="Add Extra Charge"
+        submitLabel="Add Charge" error={error} onSubmit={handleSubmit}
+        onClose={() => { setError(""); setOpen(false); }}>
           <div className="grid gap-4 md:grid-cols-3">
             <div>
               <label className="mb-1.5 block text-xs font-medium text-black/60">
@@ -227,6 +227,7 @@ export default function ExtraCharges({
 
               <input
                 type="text"
+                aria-label="Charge description"
                 value={description}
                 onChange={(e) =>
                   setDescription(
@@ -244,9 +245,10 @@ export default function ExtraCharges({
               </label>
 
               <input
-                type="number"
-                min="1"
-                step="1"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]+"
+                aria-label="Charge quantity"
                 value={quantity}
                 onChange={(e) =>
                   setQuantity(
@@ -265,6 +267,7 @@ export default function ExtraCharges({
               <input
                 type="text"
                 inputMode="decimal"
+                aria-label="Charge unit amount"
                 value={unitAmount}
                 onChange={(e) =>
                   setUnitAmount(
@@ -277,25 +280,8 @@ export default function ExtraCharges({
             </div>
           </div>
 
-          {error && (
-            <p className="mt-3 text-xs text-red-600">
-              {error}
-            </p>
-          )}
-
-          <div className="mt-4 flex justify-end">
-            <button
-              type="submit"
-              disabled={saving}
-              className="rounded-lg bg-black px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#f9a800] hover:text-black disabled:opacity-50"
-            >
-              {saving
-                ? "Adding..."
-                : "Add Charge"}
-            </button>
-          </div>
-        </form>
-      )}
+      </FileEntryDialog>}
+      {error && !open && <p className="app-action-error mt-3" role="alert">{error}</p>}
 
       {/* Charge List */}
 

@@ -1,3 +1,4 @@
+import { authorizeBusinessApi } from "@/lib/business-access";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "@/lib/audit";
@@ -8,6 +9,8 @@ type ReorderItem = {
 };
 
 export async function PATCH(request: NextRequest) {
+  const accessDenied = await authorizeBusinessApi("/api/workflows/subtasks/reorder", "PATCH");
+  if (accessDenied) return accessDenied;
   try {
     const body = await request.json();
 

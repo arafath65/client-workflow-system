@@ -1,5 +1,6 @@
 "use client";
 
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -47,7 +48,7 @@ export default function StepStaffAssignment({
         setLoadingStaff(true);
 
         const response = await fetch(
-          "/api/staff",
+          "/api/files/assignable-staff",
           {
             cache: "no-store",
           }
@@ -166,7 +167,7 @@ export default function StepStaffAssignment({
           )}
         </div>
 
-        <select
+        <ChoiceButtons pickerLabel="Assign staff" searchable
           value={selectedStaffId}
           onChange={(e) => handleChange(e.target.value)}
           disabled={loadingStaff || saving}
@@ -183,7 +184,7 @@ export default function StepStaffAssignment({
               {member.name}
             </option>
           ))}
-        </select>
+        </ChoiceButtons>
 
         <div className="mt-1 flex items-center justify-between gap-2">
           <p className="text-[8px] text-black/25">
@@ -223,7 +224,7 @@ export default function StepStaffAssignment({
       </div>
 
       <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <select
+        <ChoiceButtons pickerLabel="Assign staff" searchable
           value={selectedStaffId}
           onChange={(e) => handleChange(e.target.value)}
           disabled={loadingStaff || saving}
@@ -240,7 +241,7 @@ export default function StepStaffAssignment({
               {member.name}
             </option>
           ))}
-        </select>
+        </ChoiceButtons>
 
         {saving && (
           <span className="text-[10px] text-black/35">

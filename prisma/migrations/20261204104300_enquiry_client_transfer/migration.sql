@@ -1,0 +1,2 @@
+ALTER TABLE `clients` ADD COLUMN `email` VARCHAR(191) NULL;
+ALTER TABLE `follow_ups` ADD COLUMN `email` VARCHAR(191) NULL, ADD COLUMN `transferredAt` DATETIME(3) NULL;

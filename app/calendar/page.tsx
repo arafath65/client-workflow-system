@@ -1,5 +1,7 @@
+import { authorizeBusinessPage } from "@/lib/business-access";
+import { permits } from "@/lib/access-policy";
+import { readSessionCookie } from "@/lib/request-session";
 import Navigation from "../components/Navigation";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import LogoutButton from "../dashboard/LogoutButton";
@@ -12,8 +14,9 @@ export default async function CalendarPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const cookieStore = await cookies();
-  const sessionUser = cookieStore.get("session_user");
+  const actor = await authorizeBusinessPage("/calendar");
+  const canManage = permits(actor, "calendar.manage");
+  const sessionUser = (await readSessionCookie());
 
   if (!sessionUser?.value) {
     redirect("/login");
@@ -108,8 +111,8 @@ export default async function CalendarPage({
       <Navigation currentPage="calendar" />
 
       <section className="mx-auto max-w-7xl px-6 py-8">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
+        <div className="workspace-hero flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="workspace-hero-copy">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f9a800]">
               Schedule
             </p>
@@ -122,6 +125,7 @@ export default async function CalendarPage({
 
         <div className="mt-6">
           <CalendarBoard
+            canManage={canManage}
             initialYear={year}
             initialMonth={month}
             staff={staff}

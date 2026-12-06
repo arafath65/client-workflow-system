@@ -1,4 +1,5 @@
-import { cookies } from "next/headers";
+import { authorizeBusinessApi } from "@/lib/business-access";
+import { readSessionCookie } from "@/lib/request-session";
 import { NextResponse } from "next/server";
 import { Prisma, PaymentStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -6,7 +7,9 @@ import { prisma } from "@/lib/prisma";
 const PAGE_SIZE = 20;
 
 export async function GET(request: Request) {
-  const sessionUser = (await cookies()).get("session_user");
+  const accessDenied = await authorizeBusinessApi("/api/finance/transactions", "GET");
+  if (accessDenied) return accessDenied;
+  const sessionUser = (await readSessionCookie());
 
   if (!sessionUser?.value) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

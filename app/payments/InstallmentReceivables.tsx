@@ -130,7 +130,7 @@ export default async function InstallmentReceivables() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <div className="compact-summary compact-summary-money grid grid-cols-1 gap-2 sm:grid-cols-3">
           <MiniMetric
             label="Scheduled Balance"
             value={formatLkr(scheduledOutstanding)}

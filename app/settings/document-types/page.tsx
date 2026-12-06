@@ -1,4 +1,6 @@
-import { cookies } from "next/headers";
+import { authorizeBusinessPage } from "@/lib/business-access";
+import { permits } from "@/lib/access-policy";
+import { readSessionCookie } from "@/lib/request-session";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 
@@ -7,12 +9,13 @@ import LogoutButton from "../../dashboard/LogoutButton";
 import DocumentTypesClient from "./DocumentTypesClient";
 
 export default async function DocumentTypesPage() {
+  const actor = await authorizeBusinessPage("/settings/document-types");
+  const canManage = permits(actor, "catalog.manage");
   // --------------------------------------------------
   // Authentication
   // --------------------------------------------------
 
-  const cookieStore = await cookies();
-  const sessionUser = cookieStore.get("session_user");
+  const sessionUser = (await readSessionCookie());
 
   if (!sessionUser?.value) {
     redirect("/login");
@@ -187,7 +190,7 @@ export default async function DocumentTypesPage() {
       <section className="mx-auto max-w-7xl px-6 py-8">
         {/* Page Heading */}
 
-        <div className="mb-8">
+        <div className="workspace-hero workspace-hero-copy mb-8">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f9a800]">
             Settings
           </p>
@@ -205,7 +208,7 @@ export default async function DocumentTypesPage() {
 
         {/* Summary */}
 
-        <div className="mb-8 grid gap-4 sm:grid-cols-3">
+        <div className="compact-summary mb-8 grid gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-black/10 bg-white p-5">
             <p className="text-xs text-black/40">
               Total Document Types
@@ -241,6 +244,7 @@ export default async function DocumentTypesPage() {
 
         <div className="overflow-hidden rounded-xl border border-black/10 bg-white">
           <DocumentTypesClient
+            canManage={canManage}
             initialDocumentTypes={serializedDocumentTypes}
             initialLanguages={languages}
           />

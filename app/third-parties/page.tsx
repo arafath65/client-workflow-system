@@ -1,4 +1,6 @@
-import { cookies } from "next/headers";
+import { authorizeBusinessPage } from "@/lib/business-access";
+import { permits } from "@/lib/access-policy";
+import { readSessionCookie } from "@/lib/request-session";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 
@@ -17,12 +19,13 @@ export default async function ThirdPartiesPage({
     status?: string;
   }>;
 }) {
+  const actor = await authorizeBusinessPage("/third-parties");
+  const canManage = permits(actor, "thirdparties.manage");
   /* =========================================================
      AUTHENTICATION
      ========================================================= */
 
-  const cookieStore = await cookies();
-  const sessionUser = cookieStore.get("session_user");
+  const sessionUser = (await readSessionCookie());
 
   if (!sessionUser?.value) {
     redirect("/login");
@@ -154,8 +157,8 @@ export default async function ThirdPartiesPage({
       {/* Content */}
       <section className="mx-auto max-w-7xl px-6 py-8">
         {/* Page Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
+        <div className="workspace-hero flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="workspace-hero-copy">
             <h1 className="text-3xl font-semibold tracking-tight">
               Third Parties
             </h1>
@@ -166,11 +169,11 @@ export default async function ThirdPartiesPage({
             </p>
           </div>
 
-          <AddThirdPartyButton />
+          {canManage && <AddThirdPartyButton />}
         </div>
 
         {/* Summary Cards */}
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <div className="compact-summary mt-8 grid gap-4 sm:grid-cols-3">
           <SummaryCard
             title="Total Third Parties"
             value={totalCount.toString()}
@@ -280,23 +283,23 @@ export default async function ThirdPartiesPage({
                         {/* Actions */}
                         <td className="px-5 py-4">
                           <div className="flex items-center justify-end gap-4">
-                            <EditThirdPartyButton
+                            {canManage && <EditThirdPartyButton
                               thirdParty={{
                                 id: thirdParty.id,
                                 name: thirdParty.name,
                                 whatsapp:
                                   thirdParty.whatsapp,
                               }}
-                            />
+                            />}
 
-                            <ThirdPartyStatusButton
+                            {canManage && <ThirdPartyStatusButton
                               thirdPartyId={
                                 thirdParty.id
                               }
                               active={
                                 thirdParty.status
                               }
-                            />
+                            />}
                           </div>
                         </td>
                       </tr>

@@ -1,7 +1,13 @@
+import { allowsRoute } from "@/lib/access-routes";
+import { authorizeBusinessPage } from "@/lib/business-access";
+import { permits } from "@/lib/access-policy";
+import { readSessionCookie } from "@/lib/request-session";
 import Navigation from "../components/Navigation";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@/generated/prisma/client";
+import { cancellableFileWhere } from "@/lib/file-cancellation";
+import { clientFileStatusWhere, completedFileWhere } from "@/lib/client-file-filters";
 import FilesList from "./FilesList";
 
 const FILE_PAGE_SIZE = 20;
@@ -9,7 +15,6 @@ const FILE_PAGE_SIZE = 20;
 const fileStatuses = [
   "OPEN",
   "IN_PROGRESS",
-  "ON_HOLD",
   "COMPLETED",
   "CANCELLED",
 ] as const;
@@ -38,8 +43,9 @@ export default async function FilesPage({
     page?: string;
   }>;
 }) {
-  const cookieStore = await cookies();
-  const sessionUser = cookieStore.get("session_user");
+  const actor = await authorizeBusinessPage("/files");
+  const showFinance = permits(actor, "finance.payments.view");
+  const sessionUser = (await readSessionCookie());
 
   if (!sessionUser?.value) {
     redirect("/login");
@@ -76,7 +82,9 @@ export default async function FilesPage({
       ? requestedPage
       : 1;
 
-  const where = {
+  const statusWhere = statusFilter ? clientFileStatusWhere(statusFilter) : {};
+
+  const where: Prisma.ClientFileWhereInput = {
     ...(search
       ? {
           OR: [
@@ -109,11 +117,7 @@ export default async function FilesPage({
           ],
         }
       : {}),
-    ...(statusFilter
-      ? {
-          status: statusFilter,
-        }
-      : {}),
+    ...statusWhere,
   };
 
   const [
@@ -128,7 +132,7 @@ export default async function FilesPage({
       where: { status: "IN_PROGRESS" },
     }),
     prisma.clientFile.count({
-      where: { status: "COMPLETED" },
+      where: completedFileWhere,
     }),
   ]);
 
@@ -152,6 +156,8 @@ export default async function FilesPage({
       fileNumber: true,
       title: true,
       status: true,
+      closedAt: true,
+      deliveredOn: true,
       createdAt: true,
 
       client: {
@@ -233,6 +239,13 @@ export default async function FilesPage({
     },
   });
 
+  const cancellableIds = new Set(permits(actor, "files.cancel") && files.length
+    ? (await prisma.clientFile.findMany({
+        where: { id: { in: files.map((file) => file.id) }, ...cancellableFileWhere },
+        select: { id: true },
+      })).map((file) => file.id)
+    : []);
+
   const fileRows = files.map((file) => {
     const tasks = file.fileWorkflows.flatMap(
       (workflow) => workflow.tasks
@@ -293,9 +306,11 @@ export default async function FilesPage({
       fileNumber: file.fileNumber,
       title: file.title,
       status: file.status,
+      closed: !!file.closedAt && outstandingAmount < 0.005,
+      delivered: !!file.deliveredOn,
+      canCancel: cancellableIds.has(file.id),
       createdAt: formatDate(file.createdAt),
-      paymentStatus,
-      outstandingAmount: Number(outstandingAmount.toFixed(2)),
+      ...(showFinance ? { paymentStatus, outstandingAmount: Number(outstandingAmount.toFixed(2)) } : {}),
 
       client: {
         id: file.client.id,
@@ -367,7 +382,7 @@ export default async function FilesPage({
       <Navigation currentPage="files" />
 
       <section className="mx-auto max-w-7xl px-6 py-8">
-        <div>
+        <div className="workspace-hero workspace-hero-copy">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f9a800]">
             File Management
           </p>
@@ -381,7 +396,7 @@ export default async function FilesPage({
           </p>
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <div className="compact-summary mt-8 grid gap-4 sm:grid-cols-3">
           <SummaryCard
             title="Total Files"
             value={String(totalFiles)}
@@ -397,14 +412,15 @@ export default async function FilesPage({
           <SummaryCard
             title="Completed"
             value={String(completedFiles)}
-            description="Completed files"
+            description="Files finalized with Complete File"
           />
         </div>
 
         <div className="mt-6 rounded-xl border border-black/10 bg-white p-5">
           <FilesList
-            key={`${search}|${statusFilter ?? "ALL"}|${currentPage}`}
             files={fileRows}
+            showFinance={showFinance}
+            canViewClientDetails={allowsRoute(actor, "/clients/:id", "GET")}
             totalFiles={totalFilteredFiles}
             currentPage={currentPage}
             totalPages={totalPages}

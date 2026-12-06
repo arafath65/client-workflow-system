@@ -1,3 +1,4 @@
+import { authorizeBusinessApi } from "@/lib/business-access";
 import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
@@ -110,6 +111,8 @@ export async function PATCH(
   request: NextRequest,
   { params }: RouteContext
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/document-types/:id", "PATCH");
+  if (accessDenied) return accessDenied;
   try {
     const { id: rawId } = await params;
     const id = parseId(rawId);

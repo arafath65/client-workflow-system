@@ -1,4 +1,6 @@
-import { cookies } from "next/headers";
+import { authorizeBusinessApi, getBusinessActor } from "@/lib/business-access";
+import { restrictedAuditModules } from "@/lib/audit-visibility";
+import { readSessionCookie } from "@/lib/request-session";
 import { NextResponse } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -31,7 +33,9 @@ function getColomboDate(date: Date): string {
 }
 
 export async function GET(request: Request) {
-  const sessionUser = (await cookies()).get("session_user");
+  const accessDenied = await authorizeBusinessApi("/api/audit-logs", "GET");
+  if (accessDenied) return accessDenied;
+  const sessionUser = (await readSessionCookie());
 
   if (!sessionUser?.value) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -82,7 +86,10 @@ export async function GET(request: Request) {
   const rangeEnd = new Date(`${normalizedTo}T00:00:00+05:30`);
   rangeEnd.setUTCDate(rangeEnd.getUTCDate() + 1);
 
+  const actor = await getBusinessActor();
+  if (!actor) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const where: Prisma.AuditLogWhereInput = {
+    NOT: { module: { in: restrictedAuditModules(actor) } },
     createdAt: {
       gte: rangeStart,
       lt: rangeEnd,

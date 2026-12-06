@@ -1,5 +1,6 @@
 "use client";
 
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import { useRouter, useSearchParams } from "next/navigation";
 
 export default function ThirdPartyFilter() {
@@ -38,7 +39,7 @@ export default function ThirdPartyFilter() {
         Show
       </label>
 
-      <select
+      <ChoiceButtons pickerLabel="Third-party status"
         id="third-party-status-filter"
         value={currentFilter}
         onChange={(e) =>
@@ -57,7 +58,7 @@ export default function ThirdPartyFilter() {
         <option value="all">
           All
         </option>
-      </select>
+      </ChoiceButtons>
     </div>
   );
 }

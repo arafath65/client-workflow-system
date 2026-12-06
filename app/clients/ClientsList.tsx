@@ -1,5 +1,8 @@
 "use client";
 
+import RowActionIcon from "@/app/components/RowActionIcon";
+
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import EditClientButton from "./EditClientButton";
@@ -17,10 +20,13 @@ type ClientRow = {
   status: boolean;
   totalFiles: number;
   inProgressFiles: number;
-  totalDue: number;
+  totalDue?: number;
 };
 
 type ClientsListProps = {
+  canManage: boolean;
+  showFinance: boolean;
+  canViewFiles: boolean;
   clients: ClientRow[];
 };
 
@@ -33,6 +39,9 @@ function formatLkr(amount: number) {
 
 export default function ClientsList({
   clients,
+  canManage,
+  showFinance,
+  canViewFiles,
 }: ClientsListProps) {
   const [search, setSearch] = useState("");
 
@@ -129,7 +138,7 @@ export default function ClientsList({
           </div>
 
           {/* Status */}
-          <select
+          <ChoiceButtons pickerLabel="Client status"
             value={statusFilter}
             onChange={(event) =>
               setStatusFilter(
@@ -151,7 +160,7 @@ export default function ClientsList({
             <option value="ALL">
               All
             </option>
-          </select>
+          </ChoiceButtons>
         </div>
       </div>
 
@@ -216,9 +225,7 @@ export default function ClientsList({
                   In Progress
                 </th>
 
-                <th className="px-4 py-3 text-right text-[10px] font-semibold uppercase tracking-wider text-black/40">
-                  Total Due
-                </th>
+                {showFinance && <th className="px-4 py-3 text-right text-[10px] font-semibold uppercase tracking-wider text-black/40">Total Due</th>}
 
                 <th className="px-4 py-3 text-center text-[10px] font-semibold uppercase tracking-wider text-black/40">
                   Status
@@ -238,12 +245,12 @@ export default function ClientsList({
                 >
                   {/* Client */}
                   <td className="px-4 py-4">
-                    <Link
+                    {canViewFiles ? <Link
                       href={`/clients/${client.id}`}
                       className="text-xs font-semibold transition hover:text-[#d99000]"
                     >
                       {client.name}
-                    </Link>
+                    </Link> : <span className="text-xs font-semibold">{client.name}</span>}
 
                     <p className="mt-0.5 text-[10px] text-black/35">
                       Client #{client.id}
@@ -276,19 +283,19 @@ export default function ClientsList({
                   </td>
 
                   {/* Total Due */}
-                  <td className="px-4 py-4 text-right">
+                  {showFinance && <td className="px-4 py-4 text-right">
                     <span
                       className={`text-xs font-semibold ${
-                        client.totalDue > 0
+                        (client.totalDue ?? 0) > 0
                           ? "text-black"
                           : "text-black/35"
                       }`}
                     >
                       {formatLkr(
-                        client.totalDue
+                        client.totalDue ?? 0
                       )}
                     </span>
-                  </td>
+                  </td>}
 
                   {/* Status */}
                   <td className="px-4 py-4 text-center">
@@ -307,25 +314,28 @@ export default function ClientsList({
 
                   {/* Action */}
                   <td className="px-4 py-4 text-right">
-                    <div className="flex items-center justify-end gap-3">
-                      <Link
+                    <div className="record-action-stack record-action-stack--client">
+                      {(canViewFiles || canManage) && <div className="record-action-top">
+                      {canViewFiles && <Link
                         href={`/clients/${client.id}`}
-                        className="text-xs font-medium text-black/50 transition hover:text-black"
+                        className="record-action record-action--primary"
                       >
-                        View
-                      </Link>
+                        <RowActionIcon kind="view" /> View
+                      </Link>}
 
-                      <EditClientButton
+                      {canManage && <EditClientButton
                         id={client.id}
                         name={client.name}
                         whatsapp={client.whatsapp}
-                      />
+                      />}
 
-                      <ClientStatusButton
+                      </div>}
+
+                      {canManage && <ClientStatusButton
                         id={client.id}
                         name={client.name}
                         status={client.status}
-                      />
+                      />}
                     </div>
                   </td>
                 </tr>

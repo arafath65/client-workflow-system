@@ -1,4 +1,6 @@
-import { cookies } from "next/headers";
+import { authorizeBusinessPage } from "@/lib/business-access";
+import { permits } from "@/lib/access-policy";
+import { readSessionCookie } from "@/lib/request-session";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 
@@ -16,8 +18,9 @@ export default async function StaffPage({
     status?: string;
   }>;
 }) {
-  const cookieStore = await cookies();
-  const sessionUser = cookieStore.get("session_user");
+  const actor = await authorizeBusinessPage("/staff");
+  const canManage = permits(actor, "staff.manage");
+  const sessionUser = (await readSessionCookie());
 
   if (!sessionUser?.value) {
     redirect("/login");
@@ -118,8 +121,8 @@ export default async function StaffPage({
       {/* Main Content */}
       <section className="mx-auto max-w-7xl px-6 py-8">
         {/* Page Heading */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
+        <div className="workspace-hero flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="workspace-hero-copy">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f9a800]">
               Administration
             </p>
@@ -134,11 +137,11 @@ export default async function StaffPage({
             </p>
           </div>
 
-          <AddStaffButton />
+          {canManage && <AddStaffButton />}
         </div>
 
         {/* Summary Cards */}
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <div className="compact-summary mt-8 grid gap-4 sm:grid-cols-3">
           <SummaryCard
             title="Total Staff"
             value={totalStaff.toString()}
@@ -266,12 +269,12 @@ export default async function StaffPage({
                       {/* Actions */}
                       <td className="px-5 py-4">
                         <div className="flex items-center justify-end gap-4">
-                          <EditStaffButton staff={member} />
+                          {canManage && <EditStaffButton staff={member} />}
 
-                          <StaffStatusButton
+                          {canManage && <StaffStatusButton
                             id={member.id}
                             active={member.status}
-                          />
+                          />}
                         </div>
                       </td>
                     </tr>

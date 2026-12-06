@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmAction } from "@/app/components/ActionDialogs";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -21,9 +23,7 @@ export default function ThirdPartyStatusButton({
       ? "deactivate"
       : "activate";
 
-    const confirmed = window.confirm(
-      `Are you sure you want to ${action} this third party?`
-    );
+    const confirmed = (await confirmAction(`Are you sure you want to ${action} this third party?`, active ? "Deactivate third party" : "Activate third party", active));
 
     if (!confirmed) {
       return;
@@ -91,7 +91,7 @@ export default function ThirdPartyStatusButton({
       disabled={updating}
       className={`text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
         active
-          ? "text-red-500 hover:text-red-700"
+          ? "app-red-action"
           : "text-[#a66f00] hover:text-black"
       }`}
     >

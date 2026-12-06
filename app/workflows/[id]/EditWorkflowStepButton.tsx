@@ -1,5 +1,6 @@
 "use client";
 
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import { useState } from "react";
 
 type Staff = {
@@ -93,7 +94,7 @@ export default function EditWorkflowStepButton({
       <button
         type="button"
         onClick={handleOpen}
-        className="text-xs font-medium text-black/40 transition hover:text-[#f9a800]"
+        className="text-xs font-medium text-black/40 transition hover:text-[#f9a800] app-edit-action"
       >
         Edit
       </button>
@@ -143,7 +144,7 @@ export default function EditWorkflowStepButton({
                     Default Staff
                   </label>
 
-                  <select
+                  <ChoiceButtons pickerLabel="Step staff" searchable
                     id={`step-staff-${step.id}`}
                     value={defaultStaffId}
                     onChange={(e) =>
@@ -163,7 +164,7 @@ export default function EditWorkflowStepButton({
                         {member.name}
                       </option>
                     ))}
-                  </select>
+                  </ChoiceButtons>
                 </div>
 
                 {/* Error */}
@@ -180,7 +181,7 @@ export default function EditWorkflowStepButton({
                   type="button"
                   onClick={() => setOpen(false)}
                   disabled={saving}
-                  className="rounded-lg px-4 py-2 text-xs font-medium text-black/50 transition hover:bg-black/5 hover:text-black disabled:opacity-50"
+                  className="rounded-lg px-4 py-2 text-xs font-medium text-black/50 transition hover:bg-black/5 hover:text-black disabled:opacity-50 app-red-action"
                 >
                   Cancel
                 </button>

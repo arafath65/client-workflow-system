@@ -1,3 +1,4 @@
+import { authorizeBusinessApi } from "@/lib/business-access";
 import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
@@ -58,6 +59,8 @@ function serializeDocumentType(documentType: {
 // ==================================================
 
 export async function GET() {
+  const accessDenied = await authorizeBusinessApi("/api/document-types", "GET");
+  if (accessDenied) return accessDenied;
   try {
     const documentTypes =
       await prisma.documentType.findMany({
@@ -113,6 +116,8 @@ export async function GET() {
 export async function POST(
   request: NextRequest
 ) {
+  const accessDenied = await authorizeBusinessApi("/api/document-types", "POST");
+  if (accessDenied) return accessDenied;
   try {
     const body = await request.json();
 

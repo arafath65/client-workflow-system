@@ -1,5 +1,8 @@
 "use client";
 
+import { confirmAction } from "@/app/components/ActionDialogs";
+
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import { useState, type FormEvent } from "react";
 
 type Language = {
@@ -24,6 +27,7 @@ type DocumentType = {
 };
 
 type Props = {
+  canManage: boolean;
   initialDocumentTypes: DocumentType[];
   initialLanguages: Language[];
 };
@@ -52,6 +56,7 @@ const formatMoney = (value: number) =>
 export default function DocumentTypesClient({
   initialDocumentTypes,
   initialLanguages,
+  canManage,
 }: Props) {
   const [documentTypes, setDocumentTypes] =
     useState<DocumentType[]>(initialDocumentTypes);
@@ -164,6 +169,7 @@ export default function DocumentTypesClient({
   };
 
   const handleOpenAdd = () => {
+    if (!canManage) return;
     resetDocumentForm();
 
     const defaultPrice = "";
@@ -182,6 +188,7 @@ export default function DocumentTypesClient({
   };
 
   const handleOpenEdit = (documentType: DocumentType) => {
+    if (!canManage) return;
     setEditingId(documentType.id);
     setName(documentType.name);
     setDefaultAmount(documentType.defaultAmount.toFixed(2));
@@ -449,10 +456,8 @@ export default function DocumentTypesClient({
     const nextStatus = !documentType.status;
 
     if (!nextStatus) {
-      const confirmed = window.confirm(
-        `Deactivate "${documentType.name}"?\n\n` +
-          "It will no longer be available when adding new documents to client files."
-      );
+      const confirmed = (await confirmAction(`Deactivate "${documentType.name}"?\n\n` +
+          "It will no longer be available when adding new documents to client files.", "Deactivate document type", true));
 
       if (!confirmed) return;
     }
@@ -511,6 +516,7 @@ export default function DocumentTypesClient({
   };
 
   const handleOpenLanguageAdd = (target: "document" | "global") => {
+    if (!canManage) return;
     setNewLanguageName("");
     setLanguageTarget(target);
     setLanguageOpen(true);
@@ -612,10 +618,8 @@ export default function DocumentTypesClient({
     const nextStatus = !language.status;
 
     if (!nextStatus) {
-      const confirmed = window.confirm(
-        `Deactivate "${language.name}"?\n\n` +
-          "It will no longer be available for new translation documents. Existing files will keep their saved language."
-      );
+      const confirmed = (await confirmAction(`Deactivate "${language.name}"?\n\n` +
+          "It will no longer be available for new translation documents. Existing files will keep their saved language.", "Deactivate language", true));
 
       if (!confirmed) return;
     }
@@ -710,7 +714,7 @@ export default function DocumentTypesClient({
           </div>
 
           <div className="flex items-center gap-2">
-            <select
+            <ChoiceButtons pickerLabel="Document status"
               value={documentStatusFilter}
               onChange={(event) =>
                 setDocumentStatusFilter(
@@ -723,16 +727,16 @@ export default function DocumentTypesClient({
               <option value="ACTIVE">Active</option>
               <option value="INACTIVE">Inactive</option>
               <option value="ALL">All</option>
-            </select>
+            </ChoiceButtons>
 
-            <button
+            {canManage && <button
               type="button"
               onClick={handleOpenAdd}
               disabled={languageSaving}
               className="rounded-lg bg-black px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#f9a800] hover:text-black disabled:opacity-50"
             >
               + Add Document Type
-            </button>
+            </button>}
           </div>
         </div>
 
@@ -834,18 +838,18 @@ export default function DocumentTypesClient({
 
                     <td className="px-5 py-4 text-right">
                       <div className="flex items-center justify-end gap-4">
-                        <button
+                        {canManage && <button
                           type="button"
                           onClick={() =>
                             handleOpenEdit(documentType)
                           }
                           disabled={loading || languageSaving}
-                          className="text-xs font-medium text-black/45 transition hover:text-black disabled:opacity-50"
+                          className="text-xs font-medium text-black/45 transition hover:text-black disabled:opacity-50 app-edit-action"
                         >
                           Edit
-                        </button>
+                        </button>}
 
-                        <button
+                        {canManage && <button
                           type="button"
                           onClick={() =>
                             handleToggleStatus(documentType)
@@ -853,14 +857,14 @@ export default function DocumentTypesClient({
                           disabled={loading}
                           className={`text-xs font-medium transition disabled:opacity-50 ${
                             documentType.status
-                              ? "text-red-500 hover:text-red-700"
+                              ? "app-red-action"
                               : "text-green-600 hover:text-green-700"
                           }`}
                         >
                           {documentType.status
                             ? "Deactivate"
                             : "Activate"}
-                        </button>
+                        </button>}
                       </div>
                     </td>
                   </tr>
@@ -884,7 +888,7 @@ export default function DocumentTypesClient({
           </div>
 
           <div className="flex items-center gap-2">
-            <select
+            <ChoiceButtons pickerLabel="Language status"
               value={languageStatusFilter}
               onChange={(event) =>
                 setLanguageStatusFilter(
@@ -897,15 +901,15 @@ export default function DocumentTypesClient({
               <option value="ACTIVE">Active</option>
               <option value="INACTIVE">Inactive</option>
               <option value="ALL">All</option>
-            </select>
+            </ChoiceButtons>
 
-            <button
+            {canManage && <button
               type="button"
               onClick={() => handleOpenLanguageAdd("global")}
               className="rounded-lg bg-black px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#f9a800] hover:text-black"
             >
               + Add Language
-            </button>
+            </button>}
           </div>
         </div>
 
@@ -957,7 +961,7 @@ export default function DocumentTypesClient({
                     </td>
 
                     <td className="px-5 py-4 text-right">
-                      <button
+                      {canManage && <button
                         type="button"
                         onClick={() =>
                           handleToggleLanguageStatus(language)
@@ -965,14 +969,14 @@ export default function DocumentTypesClient({
                         disabled={languageSaving}
                         className={
                           language.status
-                            ? "text-xs font-medium text-red-500 transition hover:text-red-700 disabled:opacity-50"
+                            ? "app-red-action text-xs font-medium transition disabled:opacity-50"
                             : "text-xs font-medium text-green-600 transition hover:text-green-700 disabled:opacity-50"
                         }
                       >
                         {language.status
                           ? "Deactivate"
                           : "Activate"}
-                      </button>
+                      </button>}
                     </td>
                   </tr>
                 ))}
@@ -1113,9 +1117,9 @@ export default function DocumentTypesClient({
 
                   <div className="flex gap-2">
                     <input
-                      type="number"
-                      min="0"
-                      step="0.01"
+                      type="text"
+                      inputMode="decimal"
+                      pattern="[0-9]+(?:[.][0-9]{1,2})?"
                       value={defaultAmount}
                       onChange={(event) =>
                         handleDefaultAmountChange(
@@ -1174,14 +1178,14 @@ export default function DocumentTypesClient({
                       Clear All
                     </button>
 
-                    <button
+                    {canManage && <button
                       type="button"
                       onClick={() => handleOpenLanguageAdd("document")}
                       disabled={loading || languageSaving}
                       className="rounded-lg bg-black px-3 py-2 text-[11px] font-semibold text-white hover:bg-[#f9a800] hover:text-black disabled:opacity-50"
                     >
                       + Add Language
-                    </button>
+                    </button>}
                   </div>
                 </div>
 
@@ -1273,9 +1277,9 @@ export default function DocumentTypesClient({
                           </p>
 
                           <input
-                            type="number"
-                            min="0"
-                            step="0.01"
+                            type="text"
+                            inputMode="decimal"
+                            pattern="[0-9]+(?:[.][0-9]{1,2})?"
                             value={item.price}
                             onChange={(event) =>
                               updateLanguagePrice(
@@ -1306,7 +1310,7 @@ export default function DocumentTypesClient({
               </div>
 
               <div className="mt-4 rounded-lg border border-black/10 bg-white px-4 py-3">
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className="compact-summary compact-summary-money compact-summary-inline grid gap-3 sm:grid-cols-3">
                   <div>
                     <p className="text-[10px] uppercase tracking-wider text-black/35">
                       Selected Languages
@@ -1366,7 +1370,7 @@ export default function DocumentTypesClient({
                   type="button"
                   onClick={handleClose}
                   disabled={loading}
-                  className="rounded-lg border border-black/10 px-4 py-2.5 text-xs font-medium text-black/50 transition hover:bg-black/5 hover:text-black disabled:opacity-50"
+                  className="rounded-lg border border-black/10 px-4 py-2.5 text-xs font-medium text-black/50 transition hover:bg-black/5 hover:text-black disabled:opacity-50 app-red-action"
                 >
                   Cancel
                 </button>

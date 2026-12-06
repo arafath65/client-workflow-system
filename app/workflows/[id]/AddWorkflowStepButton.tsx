@@ -1,5 +1,6 @@
 "use client";
 
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import { FormEvent, useState } from "react";
 
 type Staff = {
@@ -159,7 +160,7 @@ export default function AddWorkflowStepButton({
                   Default Staff
                 </label>
 
-                <select
+                <ChoiceButtons pickerLabel="Step staff" searchable
                   id="workflow-step-staff"
                   name="defaultStaffId"
                   defaultValue=""
@@ -177,7 +178,7 @@ export default function AddWorkflowStepButton({
                       {member.name}
                     </option>
                   ))}
-                </select>
+                </ChoiceButtons>
 
                 {staff.length === 0 && (
                   <p className="mt-1.5 text-[10px] text-black/35">
@@ -192,7 +193,7 @@ export default function AddWorkflowStepButton({
                   type="button"
                   onClick={() => setOpen(false)}
                   disabled={loading}
-                  className="rounded-lg border border-black/10 px-4 py-2.5 text-xs font-medium text-black/50 transition hover:bg-black/5 hover:text-black disabled:opacity-50"
+                  className="rounded-lg border border-black/10 px-4 py-2.5 text-xs font-medium text-black/50 transition hover:bg-black/5 hover:text-black disabled:opacity-50 app-red-action"
                 >
                   Cancel
                 </button>

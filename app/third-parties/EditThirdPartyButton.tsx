@@ -119,7 +119,7 @@ export default function EditThirdPartyButton({
       <button
         type="button"
         onClick={handleOpen}
-        className="text-xs font-medium text-black/45 transition hover:text-black"
+        className="text-xs font-medium text-black/45 transition hover:text-black app-edit-action"
       >
         Edit
       </button>
@@ -212,7 +212,7 @@ export default function EditThirdPartyButton({
                   type="button"
                   onClick={handleClose}
                   disabled={saving}
-                  className="rounded-lg px-4 py-2 text-xs font-medium text-black/50 transition hover:bg-black/5 hover:text-black disabled:opacity-50"
+                  className="rounded-lg px-4 py-2 text-xs font-medium text-black/50 transition hover:bg-black/5 hover:text-black disabled:opacity-50 app-red-action"
                 >
                   Cancel
                 </button>

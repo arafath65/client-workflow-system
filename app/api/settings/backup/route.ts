@@ -1,4 +1,5 @@
-import { cookies } from "next/headers";
+import { authorizeBusinessApi } from "@/lib/business-access";
+import { readSessionCookie } from "@/lib/request-session";
 import { NextResponse } from "next/server";
 import { execFile } from "child_process";
 import { promisify } from "util";
@@ -99,6 +100,8 @@ function getSafeBackupName() {
 }
 
 export async function GET() {
+  const accessDenied = await authorizeBusinessApi("/api/settings/backup", "GET");
+  if (accessDenied) return accessDenied;
   let temporaryFile = "";
 
   try {
@@ -106,7 +109,7 @@ export async function GET() {
     // Authenticate user
     // --------------------------------------------------
 
-    const sessionUser = (await cookies()).get("session_user");
+    const sessionUser = (await readSessionCookie());
 
     if (!sessionUser?.value) {
       return NextResponse.json(

@@ -1,3 +1,4 @@
+import { authorizeBusinessApi } from "@/lib/business-access";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -22,6 +23,8 @@ function parseMoney(value: unknown): string | null {
 // ==================================================
 
 export async function GET() {
+  const accessDenied = await authorizeBusinessApi("/api/workflows", "GET");
+  if (accessDenied) return accessDenied;
   try {
     const workflows = await prisma.workflowTemplate.findMany({
       orderBy: {
@@ -59,6 +62,8 @@ export async function GET() {
 // ==================================================
 
 export async function POST(request: NextRequest) {
+  const accessDenied = await authorizeBusinessApi("/api/workflows", "POST");
+  if (accessDenied) return accessDenied;
   try {
     const body = await request.json();
 

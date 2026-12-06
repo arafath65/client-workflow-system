@@ -1,5 +1,6 @@
 "use client";
 
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import {
   usePathname,
   useRouter,
@@ -31,7 +32,7 @@ export default function DocumentTypeFilter() {
   };
 
   return (
-    <select
+    <ChoiceButtons pickerLabel="Document status"
       value={selectedStatus}
       onChange={handleChange}
       className="h-10 rounded-lg border border-black/10 bg-white px-3 text-xs outline-none transition focus:border-[#f9a800] focus:ring-2 focus:ring-[#f9a800]/10"
@@ -47,6 +48,6 @@ export default function DocumentTypeFilter() {
       <option value="all">
         All
       </option>
-    </select>
+    </ChoiceButtons>
   );
 }

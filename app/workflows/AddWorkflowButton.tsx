@@ -1,6 +1,7 @@
 
 "use client";
 
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import {
   useEffect,
   useRef,
@@ -353,9 +354,9 @@ export default function AddWorkflowButton() {
                 <input
                   id="workflow-base-amount"
                   name="baseAmount"
-                  type="number"
-                  min="0"
-                  step="0.01"
+                  type="text"
+                  inputMode="decimal"
+                  pattern="[0-9]+(?:[.][0-9]{1,2})?"
                   value={baseAmount}
                   onChange={(e) => setBaseAmount(e.target.value)}
                   placeholder="e.g. 65000.00"
@@ -379,7 +380,7 @@ export default function AddWorkflowButton() {
                   Default Responsible Staff
                 </label>
 
-                <select
+                <ChoiceButtons pickerLabel="Default staff" searchable
                   id="workflow-default-staff"
                   name="defaultStaffId"
                   value={defaultStaffId}
@@ -403,7 +404,7 @@ export default function AddWorkflowButton() {
                       {member.name}
                     </option>
                   ))}
-                </select>
+                </ChoiceButtons>
 
                 {staffError && (
                   <p className="mt-1.5 text-xs text-red-500">
@@ -424,7 +425,7 @@ export default function AddWorkflowButton() {
                   type="button"
                   onClick={handleClose}
                   disabled={loading}
-                  className="rounded-lg border border-black/10 px-4 py-2.5 text-xs font-medium text-black/50 transition hover:bg-black/5 hover:text-black disabled:opacity-50"
+                  className="rounded-lg border border-black/10 px-4 py-2.5 text-xs font-medium text-black/50 transition hover:bg-black/5 hover:text-black disabled:opacity-50 app-red-action"
                 >
                   Cancel
                 </button>

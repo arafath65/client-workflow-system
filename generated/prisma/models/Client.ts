@@ -37,7 +37,9 @@ export type ClientSumAggregateOutputType = {
 export type ClientMinAggregateOutputType = {
   id: number | null
   name: string | null
+  phone: string | null
   whatsapp: string | null
+  email: string | null
   status: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -46,7 +48,9 @@ export type ClientMinAggregateOutputType = {
 export type ClientMaxAggregateOutputType = {
   id: number | null
   name: string | null
+  phone: string | null
   whatsapp: string | null
+  email: string | null
   status: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -55,7 +59,9 @@ export type ClientMaxAggregateOutputType = {
 export type ClientCountAggregateOutputType = {
   id: number
   name: number
+  phone: number
   whatsapp: number
+  email: number
   status: number
   createdAt: number
   updatedAt: number
@@ -74,7 +80,9 @@ export type ClientSumAggregateInputType = {
 export type ClientMinAggregateInputType = {
   id?: true
   name?: true
+  phone?: true
   whatsapp?: true
+  email?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -83,7 +91,9 @@ export type ClientMinAggregateInputType = {
 export type ClientMaxAggregateInputType = {
   id?: true
   name?: true
+  phone?: true
   whatsapp?: true
+  email?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -92,7 +102,9 @@ export type ClientMaxAggregateInputType = {
 export type ClientCountAggregateInputType = {
   id?: true
   name?: true
+  phone?: true
   whatsapp?: true
+  email?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -188,7 +200,9 @@ export type ClientGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 export type ClientGroupByOutputType = {
   id: number
   name: string
+  phone: string | null
   whatsapp: string | null
+  email: string | null
   status: boolean
   createdAt: Date
   updatedAt: Date
@@ -220,21 +234,27 @@ export type ClientWhereInput = {
   NOT?: Prisma.ClientWhereInput | Prisma.ClientWhereInput[]
   id?: Prisma.IntFilter<"Client"> | number
   name?: Prisma.StringFilter<"Client"> | string
+  phone?: Prisma.StringNullableFilter<"Client"> | string | null
   whatsapp?: Prisma.StringNullableFilter<"Client"> | string | null
+  email?: Prisma.StringNullableFilter<"Client"> | string | null
   status?: Prisma.BoolFilter<"Client"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Client"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Client"> | Date | string
   files?: Prisma.ClientFileListRelationFilter
+  followUps?: Prisma.FollowUpListRelationFilter
 }
 
 export type ClientOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  phone?: Prisma.SortOrderInput | Prisma.SortOrder
   whatsapp?: Prisma.SortOrderInput | Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   files?: Prisma.ClientFileOrderByRelationAggregateInput
+  followUps?: Prisma.FollowUpOrderByRelationAggregateInput
   _relevance?: Prisma.ClientOrderByRelevanceInput
 }
 
@@ -244,17 +264,22 @@ export type ClientWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ClientWhereInput[]
   NOT?: Prisma.ClientWhereInput | Prisma.ClientWhereInput[]
   name?: Prisma.StringFilter<"Client"> | string
+  phone?: Prisma.StringNullableFilter<"Client"> | string | null
   whatsapp?: Prisma.StringNullableFilter<"Client"> | string | null
+  email?: Prisma.StringNullableFilter<"Client"> | string | null
   status?: Prisma.BoolFilter<"Client"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Client"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Client"> | Date | string
   files?: Prisma.ClientFileListRelationFilter
+  followUps?: Prisma.FollowUpListRelationFilter
 }, "id">
 
 export type ClientOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  phone?: Prisma.SortOrderInput | Prisma.SortOrder
   whatsapp?: Prisma.SortOrderInput | Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -271,7 +296,9 @@ export type ClientScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ClientScalarWhereWithAggregatesInput | Prisma.ClientScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Client"> | number
   name?: Prisma.StringWithAggregatesFilter<"Client"> | string
+  phone?: Prisma.StringNullableWithAggregatesFilter<"Client"> | string | null
   whatsapp?: Prisma.StringNullableWithAggregatesFilter<"Client"> | string | null
+  email?: Prisma.StringNullableWithAggregatesFilter<"Client"> | string | null
   status?: Prisma.BoolWithAggregatesFilter<"Client"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Client"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Client"> | Date | string
@@ -279,46 +306,60 @@ export type ClientScalarWhereWithAggregatesInput = {
 
 export type ClientCreateInput = {
   name: string
+  phone?: string | null
   whatsapp?: string | null
+  email?: string | null
   status?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   files?: Prisma.ClientFileCreateNestedManyWithoutClientInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutClientInput
 }
 
 export type ClientUncheckedCreateInput = {
   id?: number
   name: string
+  phone?: string | null
   whatsapp?: string | null
+  email?: string | null
   status?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   files?: Prisma.ClientFileUncheckedCreateNestedManyWithoutClientInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ClientUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   files?: Prisma.ClientFileUpdateManyWithoutClientNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutClientNestedInput
 }
 
 export type ClientUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   files?: Prisma.ClientFileUncheckedUpdateManyWithoutClientNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ClientCreateManyInput = {
   id?: number
   name: string
+  phone?: string | null
   whatsapp?: string | null
+  email?: string | null
   status?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -326,7 +367,9 @@ export type ClientCreateManyInput = {
 
 export type ClientUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -335,7 +378,9 @@ export type ClientUpdateManyMutationInput = {
 export type ClientUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -350,7 +395,9 @@ export type ClientOrderByRelevanceInput = {
 export type ClientCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  phone?: Prisma.SortOrder
   whatsapp?: Prisma.SortOrder
+  email?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -363,7 +410,9 @@ export type ClientAvgOrderByAggregateInput = {
 export type ClientMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  phone?: Prisma.SortOrder
   whatsapp?: Prisma.SortOrder
+  email?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -372,7 +421,9 @@ export type ClientMaxOrderByAggregateInput = {
 export type ClientMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  phone?: Prisma.SortOrder
   whatsapp?: Prisma.SortOrder
+  email?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -385,6 +436,11 @@ export type ClientSumOrderByAggregateInput = {
 export type ClientScalarRelationFilter = {
   is?: Prisma.ClientWhereInput
   isNot?: Prisma.ClientWhereInput
+}
+
+export type ClientNullableScalarRelationFilter = {
+  is?: Prisma.ClientWhereInput | null
+  isNot?: Prisma.ClientWhereInput | null
 }
 
 export type ClientCreateNestedOneWithoutFilesInput = {
@@ -401,21 +457,43 @@ export type ClientUpdateOneRequiredWithoutFilesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ClientUpdateToOneWithWhereWithoutFilesInput, Prisma.ClientUpdateWithoutFilesInput>, Prisma.ClientUncheckedUpdateWithoutFilesInput>
 }
 
+export type ClientCreateNestedOneWithoutFollowUpsInput = {
+  create?: Prisma.XOR<Prisma.ClientCreateWithoutFollowUpsInput, Prisma.ClientUncheckedCreateWithoutFollowUpsInput>
+  connectOrCreate?: Prisma.ClientCreateOrConnectWithoutFollowUpsInput
+  connect?: Prisma.ClientWhereUniqueInput
+}
+
+export type ClientUpdateOneWithoutFollowUpsNestedInput = {
+  create?: Prisma.XOR<Prisma.ClientCreateWithoutFollowUpsInput, Prisma.ClientUncheckedCreateWithoutFollowUpsInput>
+  connectOrCreate?: Prisma.ClientCreateOrConnectWithoutFollowUpsInput
+  upsert?: Prisma.ClientUpsertWithoutFollowUpsInput
+  disconnect?: Prisma.ClientWhereInput | boolean
+  delete?: Prisma.ClientWhereInput | boolean
+  connect?: Prisma.ClientWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClientUpdateToOneWithWhereWithoutFollowUpsInput, Prisma.ClientUpdateWithoutFollowUpsInput>, Prisma.ClientUncheckedUpdateWithoutFollowUpsInput>
+}
+
 export type ClientCreateWithoutFilesInput = {
   name: string
+  phone?: string | null
   whatsapp?: string | null
+  email?: string | null
   status?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutClientInput
 }
 
 export type ClientUncheckedCreateWithoutFilesInput = {
   id?: number
   name: string
+  phone?: string | null
   whatsapp?: string | null
+  email?: string | null
   status?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ClientCreateOrConnectWithoutFilesInput = {
@@ -436,19 +514,87 @@ export type ClientUpdateToOneWithWhereWithoutFilesInput = {
 
 export type ClientUpdateWithoutFilesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  followUps?: Prisma.FollowUpUpdateManyWithoutClientNestedInput
 }
 
 export type ClientUncheckedUpdateWithoutFilesInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutClientNestedInput
+}
+
+export type ClientCreateWithoutFollowUpsInput = {
+  name: string
+  phone?: string | null
+  whatsapp?: string | null
+  email?: string | null
+  status?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  files?: Prisma.ClientFileCreateNestedManyWithoutClientInput
+}
+
+export type ClientUncheckedCreateWithoutFollowUpsInput = {
+  id?: number
+  name: string
+  phone?: string | null
+  whatsapp?: string | null
+  email?: string | null
+  status?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  files?: Prisma.ClientFileUncheckedCreateNestedManyWithoutClientInput
+}
+
+export type ClientCreateOrConnectWithoutFollowUpsInput = {
+  where: Prisma.ClientWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClientCreateWithoutFollowUpsInput, Prisma.ClientUncheckedCreateWithoutFollowUpsInput>
+}
+
+export type ClientUpsertWithoutFollowUpsInput = {
+  update: Prisma.XOR<Prisma.ClientUpdateWithoutFollowUpsInput, Prisma.ClientUncheckedUpdateWithoutFollowUpsInput>
+  create: Prisma.XOR<Prisma.ClientCreateWithoutFollowUpsInput, Prisma.ClientUncheckedCreateWithoutFollowUpsInput>
+  where?: Prisma.ClientWhereInput
+}
+
+export type ClientUpdateToOneWithWhereWithoutFollowUpsInput = {
+  where?: Prisma.ClientWhereInput
+  data: Prisma.XOR<Prisma.ClientUpdateWithoutFollowUpsInput, Prisma.ClientUncheckedUpdateWithoutFollowUpsInput>
+}
+
+export type ClientUpdateWithoutFollowUpsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  files?: Prisma.ClientFileUpdateManyWithoutClientNestedInput
+}
+
+export type ClientUncheckedUpdateWithoutFollowUpsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatsapp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  files?: Prisma.ClientFileUncheckedUpdateManyWithoutClientNestedInput
 }
 
 
@@ -458,10 +604,12 @@ export type ClientUncheckedUpdateWithoutFilesInput = {
 
 export type ClientCountOutputType = {
   files: number
+  followUps: number
 }
 
 export type ClientCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   files?: boolean | ClientCountOutputTypeCountFilesArgs
+  followUps?: boolean | ClientCountOutputTypeCountFollowUpsArgs
 }
 
 /**
@@ -481,15 +629,25 @@ export type ClientCountOutputTypeCountFilesArgs<ExtArgs extends runtime.Types.Ex
   where?: Prisma.ClientFileWhereInput
 }
 
+/**
+ * ClientCountOutputType without action
+ */
+export type ClientCountOutputTypeCountFollowUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FollowUpWhereInput
+}
+
 
 export type ClientSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
+  phone?: boolean
   whatsapp?: boolean
+  email?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   files?: boolean | Prisma.Client$filesArgs<ExtArgs>
+  followUps?: boolean | Prisma.Client$followUpsArgs<ExtArgs>
   _count?: boolean | Prisma.ClientCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["client"]>
 
@@ -498,15 +656,18 @@ export type ClientSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 export type ClientSelectScalar = {
   id?: boolean
   name?: boolean
+  phone?: boolean
   whatsapp?: boolean
+  email?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ClientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "whatsapp" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["client"]>
+export type ClientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "phone" | "whatsapp" | "email" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["client"]>
 export type ClientInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   files?: boolean | Prisma.Client$filesArgs<ExtArgs>
+  followUps?: boolean | Prisma.Client$followUpsArgs<ExtArgs>
   _count?: boolean | Prisma.ClientCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -514,11 +675,14 @@ export type $ClientPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   name: "Client"
   objects: {
     files: Prisma.$ClientFilePayload<ExtArgs>[]
+    followUps: Prisma.$FollowUpPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     name: string
+    phone: string | null
     whatsapp: string | null
+    email: string | null
     status: boolean
     createdAt: Date
     updatedAt: Date
@@ -863,6 +1027,7 @@ readonly fields: ClientFieldRefs;
 export interface Prisma__ClientClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   files<T extends Prisma.Client$filesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$filesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClientFilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  followUps<T extends Prisma.Client$followUpsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$followUpsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -894,7 +1059,9 @@ export interface Prisma__ClientClient<T, Null = never, ExtArgs extends runtime.T
 export interface ClientFieldRefs {
   readonly id: Prisma.FieldRef<"Client", 'Int'>
   readonly name: Prisma.FieldRef<"Client", 'String'>
+  readonly phone: Prisma.FieldRef<"Client", 'String'>
   readonly whatsapp: Prisma.FieldRef<"Client", 'String'>
+  readonly email: Prisma.FieldRef<"Client", 'String'>
   readonly status: Prisma.FieldRef<"Client", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Client", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Client", 'DateTime'>
@@ -1267,6 +1434,30 @@ export type Client$filesArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   distinct?: Prisma.ClientFileScalarFieldEnum | Prisma.ClientFileScalarFieldEnum[]
+}
+
+/**
+ * Client.followUps
+ */
+export type Client$followUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FollowUp
+   */
+  select?: Prisma.FollowUpSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FollowUp
+   */
+  omit?: Prisma.FollowUpOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FollowUpInclude<ExtArgs> | null
+  where?: Prisma.FollowUpWhereInput
+  orderBy?: Prisma.FollowUpOrderByWithRelationInput | Prisma.FollowUpOrderByWithRelationInput[]
+  cursor?: Prisma.FollowUpWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FollowUpScalarFieldEnum | Prisma.FollowUpScalarFieldEnum[]
 }
 
 /**

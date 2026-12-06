@@ -1,5 +1,8 @@
 "use client";
 
+import { confirmAction } from "@/app/components/ActionDialogs";
+
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 type Staff = {
@@ -34,6 +37,7 @@ type CalendarEvent = {
 };
 
 type CalendarBoardProps = {
+  canManage: boolean;
   initialYear: number;
   initialMonth: number;
   staff: Staff[];
@@ -58,6 +62,7 @@ const MONTHS = [
 export default function CalendarBoard({
   initialYear,
   initialMonth,
+  canManage,
   staff,
   files,
 }: CalendarBoardProps) {
@@ -195,6 +200,7 @@ export default function CalendarBoard({
   }
 
   const openForm = (day?: number) => {
+    if (!canManage) return;
     setError("");
     setEditingEvent(null);
     setSelectedClientFileId("");
@@ -209,6 +215,7 @@ export default function CalendarBoard({
   };
 
   const openEditForm = (event: CalendarEvent) => {
+    if (!canManage) return;
     setError("");
     setEditingEvent(event);
     setSelectedClientFileId(event.clientFile?.id?.toString() ?? "");
@@ -290,9 +297,7 @@ export default function CalendarBoard({
   const deleteEvent = async () => {
     if (!editingEvent || deleting) return;
 
-    const confirmed = window.confirm(
-      `Delete "${editingEvent.title}"? This action cannot be undone.`
-    );
+    const confirmed = (await confirmAction(`Delete "${editingEvent.title}"? This action cannot be undone.`, "Delete event", true));
 
     if (!confirmed) return;
 
@@ -358,6 +363,7 @@ export default function CalendarBoard({
             </button>
             <button
               type="button"
+              disabled={!canManage}
               onClick={() => openForm()}
               className="h-9 rounded-lg bg-black px-4 text-xs font-semibold text-white hover:bg-[#f9a800] hover:text-black"
             >
@@ -400,6 +406,7 @@ export default function CalendarBoard({
                     <>
                       <button
                         type="button"
+                        disabled={!canManage}
                         onClick={() => openForm(day)}
                         className="mb-2 flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold hover:bg-[#fff7e6]"
                         title={`Add event on ${dateString}`}
@@ -444,7 +451,7 @@ export default function CalendarBoard({
         </div>
       </div>
 
-      {showForm ? (
+      {canManage && showForm ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
           <div
             key={editingEvent ? `edit-${editingEvent.id}` : "new"}
@@ -538,7 +545,7 @@ export default function CalendarBoard({
                   <label className="mb-1.5 block text-xs font-medium text-black/50">
                     Staff
                   </label>
-                  <select
+                  <ChoiceButtons pickerLabel="Assigned staff" searchable
                     name="staffId"
                     defaultValue={editingEvent?.staff?.id?.toString() ?? ""}
                     className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm outline-none focus:border-[#f9a800]"
@@ -549,7 +556,7 @@ export default function CalendarBoard({
                         {person.name}
                       </option>
                     ))}
-                  </select>
+                  </ChoiceButtons>
                 </div>
 
                 <div className="sm:col-span-2" ref={clientFileDropdownRef}>
@@ -665,7 +672,7 @@ export default function CalendarBoard({
                     <label className="mb-1.5 block text-xs font-medium text-black/50">
                       Status
                     </label>
-                    <select
+                    <ChoiceButtons pickerLabel="Event status"
                       name="status"
                       defaultValue={editingEvent.status}
                       className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm outline-none focus:border-[#f9a800]"
@@ -673,7 +680,7 @@ export default function CalendarBoard({
                       <option value="SCHEDULED">Scheduled</option>
                       <option value="COMPLETED">Completed</option>
                       <option value="CANCELLED">Cancelled</option>
-                    </select>
+                    </ChoiceButtons>
                   </div>
                 ) : null}
 
@@ -710,7 +717,7 @@ export default function CalendarBoard({
                     type="button"
                     onClick={closeForm}
                     disabled={saving || deleting}
-                    className="rounded-lg border border-black/10 px-4 py-2.5 text-xs font-medium disabled:opacity-50"
+                    className="rounded-lg border border-black/10 px-4 py-2.5 text-xs font-medium disabled:opacity-50 app-red-action"
                   >
                     Cancel
                   </button>

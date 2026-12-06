@@ -107,3 +107,29 @@ export const CalendarEventStatus = {
 } as const
 
 export type CalendarEventStatus = (typeof CalendarEventStatus)[keyof typeof CalendarEventStatus]
+
+
+export const FollowUpStatus = {
+  NEW: 'NEW',
+  CONTACTED: 'CONTACTED',
+  ACCEPTED: 'ACCEPTED',
+  CLOSED: 'CLOSED',
+  CONVERTED: 'CONVERTED',
+  QUOTE_SENT: 'QUOTE_SENT',
+  WAITING_REPLY: 'WAITING_REPLY',
+  REJECTED: 'REJECTED'
+} as const
+
+export type FollowUpStatus = (typeof FollowUpStatus)[keyof typeof FollowUpStatus]
+
+
+export const FollowUpSource = {
+  PHONE: 'PHONE',
+  WHATSAPP_CALL: 'WHATSAPP_CALL',
+  WHATSAPP_MESSAGE: 'WHATSAPP_MESSAGE',
+  WALK_IN: 'WALK_IN',
+  EMAIL: 'EMAIL',
+  OTHER: 'OTHER'
+} as const
+
+export type FollowUpSource = (typeof FollowUpSource)[keyof typeof FollowUpSource]

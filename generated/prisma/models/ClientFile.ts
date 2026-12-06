@@ -54,6 +54,13 @@ export type ClientFileMinAggregateOutputType = {
   openedAt: Date | null
   completedAt: Date | null
   cancelledAt: Date | null
+  closedAt: Date | null
+  deliveryReadyAt: Date | null
+  deliveredOn: Date | null
+  deliveryMethod: string | null
+  deliveryReference: string | null
+  deliveryHandedBy: string | null
+  deliveryRecordedBy: string | null
   cancellationReason: string | null
   cancellationSettlement: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount: runtime.Decimal | null
@@ -74,6 +81,13 @@ export type ClientFileMaxAggregateOutputType = {
   openedAt: Date | null
   completedAt: Date | null
   cancelledAt: Date | null
+  closedAt: Date | null
+  deliveryReadyAt: Date | null
+  deliveredOn: Date | null
+  deliveryMethod: string | null
+  deliveryReference: string | null
+  deliveryHandedBy: string | null
+  deliveryRecordedBy: string | null
   cancellationReason: string | null
   cancellationSettlement: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount: runtime.Decimal | null
@@ -94,6 +108,13 @@ export type ClientFileCountAggregateOutputType = {
   openedAt: number
   completedAt: number
   cancelledAt: number
+  closedAt: number
+  deliveryReadyAt: number
+  deliveredOn: number
+  deliveryMethod: number
+  deliveryReference: number
+  deliveryHandedBy: number
+  deliveryRecordedBy: number
   cancellationReason: number
   cancellationSettlement: number
   cancellationSettlementAmount: number
@@ -132,6 +153,13 @@ export type ClientFileMinAggregateInputType = {
   openedAt?: true
   completedAt?: true
   cancelledAt?: true
+  closedAt?: true
+  deliveryReadyAt?: true
+  deliveredOn?: true
+  deliveryMethod?: true
+  deliveryReference?: true
+  deliveryHandedBy?: true
+  deliveryRecordedBy?: true
   cancellationReason?: true
   cancellationSettlement?: true
   cancellationSettlementAmount?: true
@@ -152,6 +180,13 @@ export type ClientFileMaxAggregateInputType = {
   openedAt?: true
   completedAt?: true
   cancelledAt?: true
+  closedAt?: true
+  deliveryReadyAt?: true
+  deliveredOn?: true
+  deliveryMethod?: true
+  deliveryReference?: true
+  deliveryHandedBy?: true
+  deliveryRecordedBy?: true
   cancellationReason?: true
   cancellationSettlement?: true
   cancellationSettlementAmount?: true
@@ -172,6 +207,13 @@ export type ClientFileCountAggregateInputType = {
   openedAt?: true
   completedAt?: true
   cancelledAt?: true
+  closedAt?: true
+  deliveryReadyAt?: true
+  deliveredOn?: true
+  deliveryMethod?: true
+  deliveryReference?: true
+  deliveryHandedBy?: true
+  deliveryRecordedBy?: true
   cancellationReason?: true
   cancellationSettlement?: true
   cancellationSettlementAmount?: true
@@ -279,6 +321,13 @@ export type ClientFileGroupByOutputType = {
   openedAt: Date
   completedAt: Date | null
   cancelledAt: Date | null
+  closedAt: Date | null
+  deliveryReadyAt: Date | null
+  deliveredOn: Date | null
+  deliveryMethod: string | null
+  deliveryReference: string | null
+  deliveryHandedBy: string | null
+  deliveryRecordedBy: string | null
   cancellationReason: string | null
   cancellationSettlement: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount: runtime.Decimal | null
@@ -322,6 +371,13 @@ export type ClientFileWhereInput = {
   openedAt?: Prisma.DateTimeFilter<"ClientFile"> | Date | string
   completedAt?: Prisma.DateTimeNullableFilter<"ClientFile"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"ClientFile"> | Date | string | null
+  closedAt?: Prisma.DateTimeNullableFilter<"ClientFile"> | Date | string | null
+  deliveryReadyAt?: Prisma.DateTimeNullableFilter<"ClientFile"> | Date | string | null
+  deliveredOn?: Prisma.DateTimeNullableFilter<"ClientFile"> | Date | string | null
+  deliveryMethod?: Prisma.StringNullableFilter<"ClientFile"> | string | null
+  deliveryReference?: Prisma.StringNullableFilter<"ClientFile"> | string | null
+  deliveryHandedBy?: Prisma.StringNullableFilter<"ClientFile"> | string | null
+  deliveryRecordedBy?: Prisma.StringNullableFilter<"ClientFile"> | string | null
   cancellationReason?: Prisma.StringNullableFilter<"ClientFile"> | string | null
   cancellationSettlement?: Prisma.EnumFileCancellationSettlementNullableFilter<"ClientFile"> | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.DecimalNullableFilter<"ClientFile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -331,7 +387,9 @@ export type ClientFileWhereInput = {
   client?: Prisma.XOR<Prisma.ClientScalarRelationFilter, Prisma.ClientWhereInput>
   thirdParty?: Prisma.XOR<Prisma.ThirdPartyNullableScalarRelationFilter, Prisma.ThirdPartyWhereInput> | null
   fileWorkflows?: Prisma.FileWorkflowListRelationFilter
+  followUp?: Prisma.XOR<Prisma.FollowUpNullableScalarRelationFilter, Prisma.FollowUpWhereInput> | null
   charges?: Prisma.FileChargeListRelationFilter
+  expenses?: Prisma.ExpenseListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   installments?: Prisma.PaymentInstallmentListRelationFilter
   calendarEvents?: Prisma.CalendarEventListRelationFilter
@@ -349,6 +407,13 @@ export type ClientFileOrderByWithRelationInput = {
   openedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryReadyAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveredOn?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryReference?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryHandedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryRecordedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   cancellationReason?: Prisma.SortOrderInput | Prisma.SortOrder
   cancellationSettlement?: Prisma.SortOrderInput | Prisma.SortOrder
   cancellationSettlementAmount?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -358,7 +423,9 @@ export type ClientFileOrderByWithRelationInput = {
   client?: Prisma.ClientOrderByWithRelationInput
   thirdParty?: Prisma.ThirdPartyOrderByWithRelationInput
   fileWorkflows?: Prisma.FileWorkflowOrderByRelationAggregateInput
+  followUp?: Prisma.FollowUpOrderByWithRelationInput
   charges?: Prisma.FileChargeOrderByRelationAggregateInput
+  expenses?: Prisma.ExpenseOrderByRelationAggregateInput
   payments?: Prisma.PaymentOrderByRelationAggregateInput
   installments?: Prisma.PaymentInstallmentOrderByRelationAggregateInput
   calendarEvents?: Prisma.CalendarEventOrderByRelationAggregateInput
@@ -380,6 +447,13 @@ export type ClientFileWhereUniqueInput = Prisma.AtLeast<{
   openedAt?: Prisma.DateTimeFilter<"ClientFile"> | Date | string
   completedAt?: Prisma.DateTimeNullableFilter<"ClientFile"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"ClientFile"> | Date | string | null
+  closedAt?: Prisma.DateTimeNullableFilter<"ClientFile"> | Date | string | null
+  deliveryReadyAt?: Prisma.DateTimeNullableFilter<"ClientFile"> | Date | string | null
+  deliveredOn?: Prisma.DateTimeNullableFilter<"ClientFile"> | Date | string | null
+  deliveryMethod?: Prisma.StringNullableFilter<"ClientFile"> | string | null
+  deliveryReference?: Prisma.StringNullableFilter<"ClientFile"> | string | null
+  deliveryHandedBy?: Prisma.StringNullableFilter<"ClientFile"> | string | null
+  deliveryRecordedBy?: Prisma.StringNullableFilter<"ClientFile"> | string | null
   cancellationReason?: Prisma.StringNullableFilter<"ClientFile"> | string | null
   cancellationSettlement?: Prisma.EnumFileCancellationSettlementNullableFilter<"ClientFile"> | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.DecimalNullableFilter<"ClientFile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -389,7 +463,9 @@ export type ClientFileWhereUniqueInput = Prisma.AtLeast<{
   client?: Prisma.XOR<Prisma.ClientScalarRelationFilter, Prisma.ClientWhereInput>
   thirdParty?: Prisma.XOR<Prisma.ThirdPartyNullableScalarRelationFilter, Prisma.ThirdPartyWhereInput> | null
   fileWorkflows?: Prisma.FileWorkflowListRelationFilter
+  followUp?: Prisma.XOR<Prisma.FollowUpNullableScalarRelationFilter, Prisma.FollowUpWhereInput> | null
   charges?: Prisma.FileChargeListRelationFilter
+  expenses?: Prisma.ExpenseListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   installments?: Prisma.PaymentInstallmentListRelationFilter
   calendarEvents?: Prisma.CalendarEventListRelationFilter
@@ -407,6 +483,13 @@ export type ClientFileOrderByWithAggregationInput = {
   openedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryReadyAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveredOn?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryReference?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryHandedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryRecordedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   cancellationReason?: Prisma.SortOrderInput | Prisma.SortOrder
   cancellationSettlement?: Prisma.SortOrderInput | Prisma.SortOrder
   cancellationSettlementAmount?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -435,6 +518,13 @@ export type ClientFileScalarWhereWithAggregatesInput = {
   openedAt?: Prisma.DateTimeWithAggregatesFilter<"ClientFile"> | Date | string
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ClientFile"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ClientFile"> | Date | string | null
+  closedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ClientFile"> | Date | string | null
+  deliveryReadyAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ClientFile"> | Date | string | null
+  deliveredOn?: Prisma.DateTimeNullableWithAggregatesFilter<"ClientFile"> | Date | string | null
+  deliveryMethod?: Prisma.StringNullableWithAggregatesFilter<"ClientFile"> | string | null
+  deliveryReference?: Prisma.StringNullableWithAggregatesFilter<"ClientFile"> | string | null
+  deliveryHandedBy?: Prisma.StringNullableWithAggregatesFilter<"ClientFile"> | string | null
+  deliveryRecordedBy?: Prisma.StringNullableWithAggregatesFilter<"ClientFile"> | string | null
   cancellationReason?: Prisma.StringNullableWithAggregatesFilter<"ClientFile"> | string | null
   cancellationSettlement?: Prisma.EnumFileCancellationSettlementNullableWithAggregatesFilter<"ClientFile"> | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.DecimalNullableWithAggregatesFilter<"ClientFile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -452,6 +542,13 @@ export type ClientFileCreateInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -461,7 +558,9 @@ export type ClientFileCreateInput = {
   client: Prisma.ClientCreateNestedOneWithoutFilesInput
   thirdParty?: Prisma.ThirdPartyCreateNestedOneWithoutClientFilesInput
   fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutClientFileInput
+  followUp?: Prisma.FollowUpCreateNestedOneWithoutFileInput
   charges?: Prisma.FileChargeCreateNestedManyWithoutClientFileInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutClientFileInput
   payments?: Prisma.PaymentCreateNestedManyWithoutClientFileInput
   installments?: Prisma.PaymentInstallmentCreateNestedManyWithoutClientFileInput
   calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutClientFileInput
@@ -479,6 +578,13 @@ export type ClientFileUncheckedCreateInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -486,7 +592,9 @@ export type ClientFileUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutClientFileInput
+  followUp?: Prisma.FollowUpUncheckedCreateNestedOneWithoutFileInput
   charges?: Prisma.FileChargeUncheckedCreateNestedManyWithoutClientFileInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutClientFileInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutClientFileInput
   installments?: Prisma.PaymentInstallmentUncheckedCreateNestedManyWithoutClientFileInput
   calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutClientFileInput
@@ -501,6 +609,13 @@ export type ClientFileUpdateInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -510,7 +625,9 @@ export type ClientFileUpdateInput = {
   client?: Prisma.ClientUpdateOneRequiredWithoutFilesNestedInput
   thirdParty?: Prisma.ThirdPartyUpdateOneWithoutClientFilesNestedInput
   fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutClientFileNestedInput
+  followUp?: Prisma.FollowUpUpdateOneWithoutFileNestedInput
   charges?: Prisma.FileChargeUpdateManyWithoutClientFileNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutClientFileNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutClientFileNestedInput
   installments?: Prisma.PaymentInstallmentUpdateManyWithoutClientFileNestedInput
   calendarEvents?: Prisma.CalendarEventUpdateManyWithoutClientFileNestedInput
@@ -528,6 +645,13 @@ export type ClientFileUncheckedUpdateInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -535,7 +659,9 @@ export type ClientFileUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutClientFileNestedInput
+  followUp?: Prisma.FollowUpUncheckedUpdateOneWithoutFileNestedInput
   charges?: Prisma.FileChargeUncheckedUpdateManyWithoutClientFileNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutClientFileNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutClientFileNestedInput
   installments?: Prisma.PaymentInstallmentUncheckedUpdateManyWithoutClientFileNestedInput
   calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutClientFileNestedInput
@@ -553,6 +679,13 @@ export type ClientFileCreateManyInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -570,6 +703,13 @@ export type ClientFileUpdateManyMutationInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -590,6 +730,13 @@ export type ClientFileUncheckedUpdateManyInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -626,6 +773,13 @@ export type ClientFileCountOrderByAggregateInput = {
   openedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrder
+  deliveryReadyAt?: Prisma.SortOrder
+  deliveredOn?: Prisma.SortOrder
+  deliveryMethod?: Prisma.SortOrder
+  deliveryReference?: Prisma.SortOrder
+  deliveryHandedBy?: Prisma.SortOrder
+  deliveryRecordedBy?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrder
   cancellationSettlement?: Prisma.SortOrder
   cancellationSettlementAmount?: Prisma.SortOrder
@@ -654,6 +808,13 @@ export type ClientFileMaxOrderByAggregateInput = {
   openedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrder
+  deliveryReadyAt?: Prisma.SortOrder
+  deliveredOn?: Prisma.SortOrder
+  deliveryMethod?: Prisma.SortOrder
+  deliveryReference?: Prisma.SortOrder
+  deliveryHandedBy?: Prisma.SortOrder
+  deliveryRecordedBy?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrder
   cancellationSettlement?: Prisma.SortOrder
   cancellationSettlementAmount?: Prisma.SortOrder
@@ -674,6 +835,13 @@ export type ClientFileMinOrderByAggregateInput = {
   openedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrder
+  deliveryReadyAt?: Prisma.SortOrder
+  deliveredOn?: Prisma.SortOrder
+  deliveryMethod?: Prisma.SortOrder
+  deliveryReference?: Prisma.SortOrder
+  deliveryHandedBy?: Prisma.SortOrder
+  deliveryRecordedBy?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrder
   cancellationSettlement?: Prisma.SortOrder
   cancellationSettlementAmount?: Prisma.SortOrder
@@ -766,14 +934,6 @@ export type NullableDecimalFieldUpdateOperationsInput = {
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type ClientFileCreateNestedOneWithoutFileWorkflowsInput = {
   create?: Prisma.XOR<Prisma.ClientFileCreateWithoutFileWorkflowsInput, Prisma.ClientFileUncheckedCreateWithoutFileWorkflowsInput>
   connectOrCreate?: Prisma.ClientFileCreateOrConnectWithoutFileWorkflowsInput
@@ -800,6 +960,22 @@ export type ClientFileUpdateOneRequiredWithoutChargesNestedInput = {
   upsert?: Prisma.ClientFileUpsertWithoutChargesInput
   connect?: Prisma.ClientFileWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ClientFileUpdateToOneWithWhereWithoutChargesInput, Prisma.ClientFileUpdateWithoutChargesInput>, Prisma.ClientFileUncheckedUpdateWithoutChargesInput>
+}
+
+export type ClientFileCreateNestedOneWithoutExpensesInput = {
+  create?: Prisma.XOR<Prisma.ClientFileCreateWithoutExpensesInput, Prisma.ClientFileUncheckedCreateWithoutExpensesInput>
+  connectOrCreate?: Prisma.ClientFileCreateOrConnectWithoutExpensesInput
+  connect?: Prisma.ClientFileWhereUniqueInput
+}
+
+export type ClientFileUpdateOneWithoutExpensesNestedInput = {
+  create?: Prisma.XOR<Prisma.ClientFileCreateWithoutExpensesInput, Prisma.ClientFileUncheckedCreateWithoutExpensesInput>
+  connectOrCreate?: Prisma.ClientFileCreateOrConnectWithoutExpensesInput
+  upsert?: Prisma.ClientFileUpsertWithoutExpensesInput
+  disconnect?: Prisma.ClientFileWhereInput | boolean
+  delete?: Prisma.ClientFileWhereInput | boolean
+  connect?: Prisma.ClientFileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClientFileUpdateToOneWithWhereWithoutExpensesInput, Prisma.ClientFileUpdateWithoutExpensesInput>, Prisma.ClientFileUncheckedUpdateWithoutExpensesInput>
 }
 
 export type ClientFileCreateNestedOneWithoutPaymentsInput = {
@@ -888,6 +1064,22 @@ export type ClientFileUncheckedUpdateManyWithoutThirdPartyNestedInput = {
   deleteMany?: Prisma.ClientFileScalarWhereInput | Prisma.ClientFileScalarWhereInput[]
 }
 
+export type ClientFileCreateNestedOneWithoutFollowUpInput = {
+  create?: Prisma.XOR<Prisma.ClientFileCreateWithoutFollowUpInput, Prisma.ClientFileUncheckedCreateWithoutFollowUpInput>
+  connectOrCreate?: Prisma.ClientFileCreateOrConnectWithoutFollowUpInput
+  connect?: Prisma.ClientFileWhereUniqueInput
+}
+
+export type ClientFileUpdateOneWithoutFollowUpNestedInput = {
+  create?: Prisma.XOR<Prisma.ClientFileCreateWithoutFollowUpInput, Prisma.ClientFileUncheckedCreateWithoutFollowUpInput>
+  connectOrCreate?: Prisma.ClientFileCreateOrConnectWithoutFollowUpInput
+  upsert?: Prisma.ClientFileUpsertWithoutFollowUpInput
+  disconnect?: Prisma.ClientFileWhereInput | boolean
+  delete?: Prisma.ClientFileWhereInput | boolean
+  connect?: Prisma.ClientFileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClientFileUpdateToOneWithWhereWithoutFollowUpInput, Prisma.ClientFileUpdateWithoutFollowUpInput>, Prisma.ClientFileUncheckedUpdateWithoutFollowUpInput>
+}
+
 export type ClientFileCreateWithoutClientInput = {
   fileNumber: string
   fileNumberType?: $Enums.FileNumberType
@@ -897,6 +1089,13 @@ export type ClientFileCreateWithoutClientInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -905,7 +1104,9 @@ export type ClientFileCreateWithoutClientInput = {
   updatedAt?: Date | string
   thirdParty?: Prisma.ThirdPartyCreateNestedOneWithoutClientFilesInput
   fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutClientFileInput
+  followUp?: Prisma.FollowUpCreateNestedOneWithoutFileInput
   charges?: Prisma.FileChargeCreateNestedManyWithoutClientFileInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutClientFileInput
   payments?: Prisma.PaymentCreateNestedManyWithoutClientFileInput
   installments?: Prisma.PaymentInstallmentCreateNestedManyWithoutClientFileInput
   calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutClientFileInput
@@ -922,6 +1123,13 @@ export type ClientFileUncheckedCreateWithoutClientInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -929,7 +1137,9 @@ export type ClientFileUncheckedCreateWithoutClientInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutClientFileInput
+  followUp?: Prisma.FollowUpUncheckedCreateNestedOneWithoutFileInput
   charges?: Prisma.FileChargeUncheckedCreateNestedManyWithoutClientFileInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutClientFileInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutClientFileInput
   installments?: Prisma.PaymentInstallmentUncheckedCreateNestedManyWithoutClientFileInput
   calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutClientFileInput
@@ -976,6 +1186,13 @@ export type ClientFileScalarWhereInput = {
   openedAt?: Prisma.DateTimeFilter<"ClientFile"> | Date | string
   completedAt?: Prisma.DateTimeNullableFilter<"ClientFile"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"ClientFile"> | Date | string | null
+  closedAt?: Prisma.DateTimeNullableFilter<"ClientFile"> | Date | string | null
+  deliveryReadyAt?: Prisma.DateTimeNullableFilter<"ClientFile"> | Date | string | null
+  deliveredOn?: Prisma.DateTimeNullableFilter<"ClientFile"> | Date | string | null
+  deliveryMethod?: Prisma.StringNullableFilter<"ClientFile"> | string | null
+  deliveryReference?: Prisma.StringNullableFilter<"ClientFile"> | string | null
+  deliveryHandedBy?: Prisma.StringNullableFilter<"ClientFile"> | string | null
+  deliveryRecordedBy?: Prisma.StringNullableFilter<"ClientFile"> | string | null
   cancellationReason?: Prisma.StringNullableFilter<"ClientFile"> | string | null
   cancellationSettlement?: Prisma.EnumFileCancellationSettlementNullableFilter<"ClientFile"> | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.DecimalNullableFilter<"ClientFile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -993,6 +1210,13 @@ export type ClientFileCreateWithoutFileWorkflowsInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1001,7 +1225,9 @@ export type ClientFileCreateWithoutFileWorkflowsInput = {
   updatedAt?: Date | string
   client: Prisma.ClientCreateNestedOneWithoutFilesInput
   thirdParty?: Prisma.ThirdPartyCreateNestedOneWithoutClientFilesInput
+  followUp?: Prisma.FollowUpCreateNestedOneWithoutFileInput
   charges?: Prisma.FileChargeCreateNestedManyWithoutClientFileInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutClientFileInput
   payments?: Prisma.PaymentCreateNestedManyWithoutClientFileInput
   installments?: Prisma.PaymentInstallmentCreateNestedManyWithoutClientFileInput
   calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutClientFileInput
@@ -1019,13 +1245,22 @@ export type ClientFileUncheckedCreateWithoutFileWorkflowsInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   cancellationTransferTargetFileId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  followUp?: Prisma.FollowUpUncheckedCreateNestedOneWithoutFileInput
   charges?: Prisma.FileChargeUncheckedCreateNestedManyWithoutClientFileInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutClientFileInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutClientFileInput
   installments?: Prisma.PaymentInstallmentUncheckedCreateNestedManyWithoutClientFileInput
   calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutClientFileInput
@@ -1056,6 +1291,13 @@ export type ClientFileUpdateWithoutFileWorkflowsInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1064,7 +1306,9 @@ export type ClientFileUpdateWithoutFileWorkflowsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   client?: Prisma.ClientUpdateOneRequiredWithoutFilesNestedInput
   thirdParty?: Prisma.ThirdPartyUpdateOneWithoutClientFilesNestedInput
+  followUp?: Prisma.FollowUpUpdateOneWithoutFileNestedInput
   charges?: Prisma.FileChargeUpdateManyWithoutClientFileNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutClientFileNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutClientFileNestedInput
   installments?: Prisma.PaymentInstallmentUpdateManyWithoutClientFileNestedInput
   calendarEvents?: Prisma.CalendarEventUpdateManyWithoutClientFileNestedInput
@@ -1082,13 +1326,22 @@ export type ClientFileUncheckedUpdateWithoutFileWorkflowsInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   cancellationTransferTargetFileId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  followUp?: Prisma.FollowUpUncheckedUpdateOneWithoutFileNestedInput
   charges?: Prisma.FileChargeUncheckedUpdateManyWithoutClientFileNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutClientFileNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutClientFileNestedInput
   installments?: Prisma.PaymentInstallmentUncheckedUpdateManyWithoutClientFileNestedInput
   calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutClientFileNestedInput
@@ -1103,6 +1356,13 @@ export type ClientFileCreateWithoutChargesInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1112,6 +1372,8 @@ export type ClientFileCreateWithoutChargesInput = {
   client: Prisma.ClientCreateNestedOneWithoutFilesInput
   thirdParty?: Prisma.ThirdPartyCreateNestedOneWithoutClientFilesInput
   fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutClientFileInput
+  followUp?: Prisma.FollowUpCreateNestedOneWithoutFileInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutClientFileInput
   payments?: Prisma.PaymentCreateNestedManyWithoutClientFileInput
   installments?: Prisma.PaymentInstallmentCreateNestedManyWithoutClientFileInput
   calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutClientFileInput
@@ -1129,6 +1391,13 @@ export type ClientFileUncheckedCreateWithoutChargesInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1136,6 +1405,8 @@ export type ClientFileUncheckedCreateWithoutChargesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutClientFileInput
+  followUp?: Prisma.FollowUpUncheckedCreateNestedOneWithoutFileInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutClientFileInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutClientFileInput
   installments?: Prisma.PaymentInstallmentUncheckedCreateNestedManyWithoutClientFileInput
   calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutClientFileInput
@@ -1166,6 +1437,13 @@ export type ClientFileUpdateWithoutChargesInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1175,6 +1453,8 @@ export type ClientFileUpdateWithoutChargesInput = {
   client?: Prisma.ClientUpdateOneRequiredWithoutFilesNestedInput
   thirdParty?: Prisma.ThirdPartyUpdateOneWithoutClientFilesNestedInput
   fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutClientFileNestedInput
+  followUp?: Prisma.FollowUpUpdateOneWithoutFileNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutClientFileNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutClientFileNestedInput
   installments?: Prisma.PaymentInstallmentUpdateManyWithoutClientFileNestedInput
   calendarEvents?: Prisma.CalendarEventUpdateManyWithoutClientFileNestedInput
@@ -1192,6 +1472,13 @@ export type ClientFileUncheckedUpdateWithoutChargesInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1199,6 +1486,154 @@ export type ClientFileUncheckedUpdateWithoutChargesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutClientFileNestedInput
+  followUp?: Prisma.FollowUpUncheckedUpdateOneWithoutFileNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutClientFileNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutClientFileNestedInput
+  installments?: Prisma.PaymentInstallmentUncheckedUpdateManyWithoutClientFileNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutClientFileNestedInput
+}
+
+export type ClientFileCreateWithoutExpensesInput = {
+  fileNumber: string
+  fileNumberType?: $Enums.FileNumberType
+  title: string
+  description?: string | null
+  status?: $Enums.FileStatus
+  openedAt?: Date | string
+  completedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
+  cancellationReason?: string | null
+  cancellationSettlement?: $Enums.FileCancellationSettlement | null
+  cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  cancellationTransferTargetFileId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  client: Prisma.ClientCreateNestedOneWithoutFilesInput
+  thirdParty?: Prisma.ThirdPartyCreateNestedOneWithoutClientFilesInput
+  fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutClientFileInput
+  followUp?: Prisma.FollowUpCreateNestedOneWithoutFileInput
+  charges?: Prisma.FileChargeCreateNestedManyWithoutClientFileInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutClientFileInput
+  installments?: Prisma.PaymentInstallmentCreateNestedManyWithoutClientFileInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutClientFileInput
+}
+
+export type ClientFileUncheckedCreateWithoutExpensesInput = {
+  id?: number
+  clientId: number
+  thirdPartyId?: number | null
+  fileNumber: string
+  fileNumberType?: $Enums.FileNumberType
+  title: string
+  description?: string | null
+  status?: $Enums.FileStatus
+  openedAt?: Date | string
+  completedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
+  cancellationReason?: string | null
+  cancellationSettlement?: $Enums.FileCancellationSettlement | null
+  cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  cancellationTransferTargetFileId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutClientFileInput
+  followUp?: Prisma.FollowUpUncheckedCreateNestedOneWithoutFileInput
+  charges?: Prisma.FileChargeUncheckedCreateNestedManyWithoutClientFileInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutClientFileInput
+  installments?: Prisma.PaymentInstallmentUncheckedCreateNestedManyWithoutClientFileInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutClientFileInput
+}
+
+export type ClientFileCreateOrConnectWithoutExpensesInput = {
+  where: Prisma.ClientFileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClientFileCreateWithoutExpensesInput, Prisma.ClientFileUncheckedCreateWithoutExpensesInput>
+}
+
+export type ClientFileUpsertWithoutExpensesInput = {
+  update: Prisma.XOR<Prisma.ClientFileUpdateWithoutExpensesInput, Prisma.ClientFileUncheckedUpdateWithoutExpensesInput>
+  create: Prisma.XOR<Prisma.ClientFileCreateWithoutExpensesInput, Prisma.ClientFileUncheckedCreateWithoutExpensesInput>
+  where?: Prisma.ClientFileWhereInput
+}
+
+export type ClientFileUpdateToOneWithWhereWithoutExpensesInput = {
+  where?: Prisma.ClientFileWhereInput
+  data: Prisma.XOR<Prisma.ClientFileUpdateWithoutExpensesInput, Prisma.ClientFileUncheckedUpdateWithoutExpensesInput>
+}
+
+export type ClientFileUpdateWithoutExpensesInput = {
+  fileNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fileNumberType?: Prisma.EnumFileNumberTypeFieldUpdateOperationsInput | $Enums.FileNumberType
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumFileStatusFieldUpdateOperationsInput | $Enums.FileStatus
+  openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
+  cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  cancellationTransferTargetFileId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  client?: Prisma.ClientUpdateOneRequiredWithoutFilesNestedInput
+  thirdParty?: Prisma.ThirdPartyUpdateOneWithoutClientFilesNestedInput
+  fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutClientFileNestedInput
+  followUp?: Prisma.FollowUpUpdateOneWithoutFileNestedInput
+  charges?: Prisma.FileChargeUpdateManyWithoutClientFileNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutClientFileNestedInput
+  installments?: Prisma.PaymentInstallmentUpdateManyWithoutClientFileNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutClientFileNestedInput
+}
+
+export type ClientFileUncheckedUpdateWithoutExpensesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  clientId?: Prisma.IntFieldUpdateOperationsInput | number
+  thirdPartyId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fileNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fileNumberType?: Prisma.EnumFileNumberTypeFieldUpdateOperationsInput | $Enums.FileNumberType
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumFileStatusFieldUpdateOperationsInput | $Enums.FileStatus
+  openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
+  cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  cancellationTransferTargetFileId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutClientFileNestedInput
+  followUp?: Prisma.FollowUpUncheckedUpdateOneWithoutFileNestedInput
+  charges?: Prisma.FileChargeUncheckedUpdateManyWithoutClientFileNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutClientFileNestedInput
   installments?: Prisma.PaymentInstallmentUncheckedUpdateManyWithoutClientFileNestedInput
   calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutClientFileNestedInput
@@ -1213,6 +1648,13 @@ export type ClientFileCreateWithoutPaymentsInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1222,7 +1664,9 @@ export type ClientFileCreateWithoutPaymentsInput = {
   client: Prisma.ClientCreateNestedOneWithoutFilesInput
   thirdParty?: Prisma.ThirdPartyCreateNestedOneWithoutClientFilesInput
   fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutClientFileInput
+  followUp?: Prisma.FollowUpCreateNestedOneWithoutFileInput
   charges?: Prisma.FileChargeCreateNestedManyWithoutClientFileInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutClientFileInput
   installments?: Prisma.PaymentInstallmentCreateNestedManyWithoutClientFileInput
   calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutClientFileInput
 }
@@ -1239,6 +1683,13 @@ export type ClientFileUncheckedCreateWithoutPaymentsInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1246,7 +1697,9 @@ export type ClientFileUncheckedCreateWithoutPaymentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutClientFileInput
+  followUp?: Prisma.FollowUpUncheckedCreateNestedOneWithoutFileInput
   charges?: Prisma.FileChargeUncheckedCreateNestedManyWithoutClientFileInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutClientFileInput
   installments?: Prisma.PaymentInstallmentUncheckedCreateNestedManyWithoutClientFileInput
   calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutClientFileInput
 }
@@ -1276,6 +1729,13 @@ export type ClientFileUpdateWithoutPaymentsInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1285,7 +1745,9 @@ export type ClientFileUpdateWithoutPaymentsInput = {
   client?: Prisma.ClientUpdateOneRequiredWithoutFilesNestedInput
   thirdParty?: Prisma.ThirdPartyUpdateOneWithoutClientFilesNestedInput
   fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutClientFileNestedInput
+  followUp?: Prisma.FollowUpUpdateOneWithoutFileNestedInput
   charges?: Prisma.FileChargeUpdateManyWithoutClientFileNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutClientFileNestedInput
   installments?: Prisma.PaymentInstallmentUpdateManyWithoutClientFileNestedInput
   calendarEvents?: Prisma.CalendarEventUpdateManyWithoutClientFileNestedInput
 }
@@ -1302,6 +1764,13 @@ export type ClientFileUncheckedUpdateWithoutPaymentsInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1309,7 +1778,9 @@ export type ClientFileUncheckedUpdateWithoutPaymentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutClientFileNestedInput
+  followUp?: Prisma.FollowUpUncheckedUpdateOneWithoutFileNestedInput
   charges?: Prisma.FileChargeUncheckedUpdateManyWithoutClientFileNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutClientFileNestedInput
   installments?: Prisma.PaymentInstallmentUncheckedUpdateManyWithoutClientFileNestedInput
   calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutClientFileNestedInput
 }
@@ -1323,6 +1794,13 @@ export type ClientFileCreateWithoutInstallmentsInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1332,7 +1810,9 @@ export type ClientFileCreateWithoutInstallmentsInput = {
   client: Prisma.ClientCreateNestedOneWithoutFilesInput
   thirdParty?: Prisma.ThirdPartyCreateNestedOneWithoutClientFilesInput
   fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutClientFileInput
+  followUp?: Prisma.FollowUpCreateNestedOneWithoutFileInput
   charges?: Prisma.FileChargeCreateNestedManyWithoutClientFileInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutClientFileInput
   payments?: Prisma.PaymentCreateNestedManyWithoutClientFileInput
   calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutClientFileInput
 }
@@ -1349,6 +1829,13 @@ export type ClientFileUncheckedCreateWithoutInstallmentsInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1356,7 +1843,9 @@ export type ClientFileUncheckedCreateWithoutInstallmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutClientFileInput
+  followUp?: Prisma.FollowUpUncheckedCreateNestedOneWithoutFileInput
   charges?: Prisma.FileChargeUncheckedCreateNestedManyWithoutClientFileInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutClientFileInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutClientFileInput
   calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutClientFileInput
 }
@@ -1386,6 +1875,13 @@ export type ClientFileUpdateWithoutInstallmentsInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1395,7 +1891,9 @@ export type ClientFileUpdateWithoutInstallmentsInput = {
   client?: Prisma.ClientUpdateOneRequiredWithoutFilesNestedInput
   thirdParty?: Prisma.ThirdPartyUpdateOneWithoutClientFilesNestedInput
   fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutClientFileNestedInput
+  followUp?: Prisma.FollowUpUpdateOneWithoutFileNestedInput
   charges?: Prisma.FileChargeUpdateManyWithoutClientFileNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutClientFileNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutClientFileNestedInput
   calendarEvents?: Prisma.CalendarEventUpdateManyWithoutClientFileNestedInput
 }
@@ -1412,6 +1910,13 @@ export type ClientFileUncheckedUpdateWithoutInstallmentsInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1419,7 +1924,9 @@ export type ClientFileUncheckedUpdateWithoutInstallmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutClientFileNestedInput
+  followUp?: Prisma.FollowUpUncheckedUpdateOneWithoutFileNestedInput
   charges?: Prisma.FileChargeUncheckedUpdateManyWithoutClientFileNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutClientFileNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutClientFileNestedInput
   calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutClientFileNestedInput
 }
@@ -1433,6 +1940,13 @@ export type ClientFileCreateWithoutCalendarEventsInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1442,7 +1956,9 @@ export type ClientFileCreateWithoutCalendarEventsInput = {
   client: Prisma.ClientCreateNestedOneWithoutFilesInput
   thirdParty?: Prisma.ThirdPartyCreateNestedOneWithoutClientFilesInput
   fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutClientFileInput
+  followUp?: Prisma.FollowUpCreateNestedOneWithoutFileInput
   charges?: Prisma.FileChargeCreateNestedManyWithoutClientFileInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutClientFileInput
   payments?: Prisma.PaymentCreateNestedManyWithoutClientFileInput
   installments?: Prisma.PaymentInstallmentCreateNestedManyWithoutClientFileInput
 }
@@ -1459,6 +1975,13 @@ export type ClientFileUncheckedCreateWithoutCalendarEventsInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1466,7 +1989,9 @@ export type ClientFileUncheckedCreateWithoutCalendarEventsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutClientFileInput
+  followUp?: Prisma.FollowUpUncheckedCreateNestedOneWithoutFileInput
   charges?: Prisma.FileChargeUncheckedCreateNestedManyWithoutClientFileInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutClientFileInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutClientFileInput
   installments?: Prisma.PaymentInstallmentUncheckedCreateNestedManyWithoutClientFileInput
 }
@@ -1496,6 +2021,13 @@ export type ClientFileUpdateWithoutCalendarEventsInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1505,7 +2037,9 @@ export type ClientFileUpdateWithoutCalendarEventsInput = {
   client?: Prisma.ClientUpdateOneRequiredWithoutFilesNestedInput
   thirdParty?: Prisma.ThirdPartyUpdateOneWithoutClientFilesNestedInput
   fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutClientFileNestedInput
+  followUp?: Prisma.FollowUpUpdateOneWithoutFileNestedInput
   charges?: Prisma.FileChargeUpdateManyWithoutClientFileNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutClientFileNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutClientFileNestedInput
   installments?: Prisma.PaymentInstallmentUpdateManyWithoutClientFileNestedInput
 }
@@ -1522,6 +2056,13 @@ export type ClientFileUncheckedUpdateWithoutCalendarEventsInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1529,7 +2070,9 @@ export type ClientFileUncheckedUpdateWithoutCalendarEventsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutClientFileNestedInput
+  followUp?: Prisma.FollowUpUncheckedUpdateOneWithoutFileNestedInput
   charges?: Prisma.FileChargeUncheckedUpdateManyWithoutClientFileNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutClientFileNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutClientFileNestedInput
   installments?: Prisma.PaymentInstallmentUncheckedUpdateManyWithoutClientFileNestedInput
 }
@@ -1543,6 +2086,13 @@ export type ClientFileCreateWithoutThirdPartyInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1551,7 +2101,9 @@ export type ClientFileCreateWithoutThirdPartyInput = {
   updatedAt?: Date | string
   client: Prisma.ClientCreateNestedOneWithoutFilesInput
   fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutClientFileInput
+  followUp?: Prisma.FollowUpCreateNestedOneWithoutFileInput
   charges?: Prisma.FileChargeCreateNestedManyWithoutClientFileInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutClientFileInput
   payments?: Prisma.PaymentCreateNestedManyWithoutClientFileInput
   installments?: Prisma.PaymentInstallmentCreateNestedManyWithoutClientFileInput
   calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutClientFileInput
@@ -1568,6 +2120,13 @@ export type ClientFileUncheckedCreateWithoutThirdPartyInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1575,7 +2134,9 @@ export type ClientFileUncheckedCreateWithoutThirdPartyInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutClientFileInput
+  followUp?: Prisma.FollowUpUncheckedCreateNestedOneWithoutFileInput
   charges?: Prisma.FileChargeUncheckedCreateNestedManyWithoutClientFileInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutClientFileInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutClientFileInput
   installments?: Prisma.PaymentInstallmentUncheckedCreateNestedManyWithoutClientFileInput
   calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutClientFileInput
@@ -1607,6 +2168,152 @@ export type ClientFileUpdateManyWithWhereWithoutThirdPartyInput = {
   data: Prisma.XOR<Prisma.ClientFileUpdateManyMutationInput, Prisma.ClientFileUncheckedUpdateManyWithoutThirdPartyInput>
 }
 
+export type ClientFileCreateWithoutFollowUpInput = {
+  fileNumber: string
+  fileNumberType?: $Enums.FileNumberType
+  title: string
+  description?: string | null
+  status?: $Enums.FileStatus
+  openedAt?: Date | string
+  completedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
+  cancellationReason?: string | null
+  cancellationSettlement?: $Enums.FileCancellationSettlement | null
+  cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  cancellationTransferTargetFileId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  client: Prisma.ClientCreateNestedOneWithoutFilesInput
+  thirdParty?: Prisma.ThirdPartyCreateNestedOneWithoutClientFilesInput
+  fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutClientFileInput
+  charges?: Prisma.FileChargeCreateNestedManyWithoutClientFileInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutClientFileInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutClientFileInput
+  installments?: Prisma.PaymentInstallmentCreateNestedManyWithoutClientFileInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutClientFileInput
+}
+
+export type ClientFileUncheckedCreateWithoutFollowUpInput = {
+  id?: number
+  clientId: number
+  thirdPartyId?: number | null
+  fileNumber: string
+  fileNumberType?: $Enums.FileNumberType
+  title: string
+  description?: string | null
+  status?: $Enums.FileStatus
+  openedAt?: Date | string
+  completedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
+  cancellationReason?: string | null
+  cancellationSettlement?: $Enums.FileCancellationSettlement | null
+  cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  cancellationTransferTargetFileId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutClientFileInput
+  charges?: Prisma.FileChargeUncheckedCreateNestedManyWithoutClientFileInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutClientFileInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutClientFileInput
+  installments?: Prisma.PaymentInstallmentUncheckedCreateNestedManyWithoutClientFileInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutClientFileInput
+}
+
+export type ClientFileCreateOrConnectWithoutFollowUpInput = {
+  where: Prisma.ClientFileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClientFileCreateWithoutFollowUpInput, Prisma.ClientFileUncheckedCreateWithoutFollowUpInput>
+}
+
+export type ClientFileUpsertWithoutFollowUpInput = {
+  update: Prisma.XOR<Prisma.ClientFileUpdateWithoutFollowUpInput, Prisma.ClientFileUncheckedUpdateWithoutFollowUpInput>
+  create: Prisma.XOR<Prisma.ClientFileCreateWithoutFollowUpInput, Prisma.ClientFileUncheckedCreateWithoutFollowUpInput>
+  where?: Prisma.ClientFileWhereInput
+}
+
+export type ClientFileUpdateToOneWithWhereWithoutFollowUpInput = {
+  where?: Prisma.ClientFileWhereInput
+  data: Prisma.XOR<Prisma.ClientFileUpdateWithoutFollowUpInput, Prisma.ClientFileUncheckedUpdateWithoutFollowUpInput>
+}
+
+export type ClientFileUpdateWithoutFollowUpInput = {
+  fileNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fileNumberType?: Prisma.EnumFileNumberTypeFieldUpdateOperationsInput | $Enums.FileNumberType
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumFileStatusFieldUpdateOperationsInput | $Enums.FileStatus
+  openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
+  cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  cancellationTransferTargetFileId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  client?: Prisma.ClientUpdateOneRequiredWithoutFilesNestedInput
+  thirdParty?: Prisma.ThirdPartyUpdateOneWithoutClientFilesNestedInput
+  fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutClientFileNestedInput
+  charges?: Prisma.FileChargeUpdateManyWithoutClientFileNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutClientFileNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutClientFileNestedInput
+  installments?: Prisma.PaymentInstallmentUpdateManyWithoutClientFileNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutClientFileNestedInput
+}
+
+export type ClientFileUncheckedUpdateWithoutFollowUpInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  clientId?: Prisma.IntFieldUpdateOperationsInput | number
+  thirdPartyId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fileNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fileNumberType?: Prisma.EnumFileNumberTypeFieldUpdateOperationsInput | $Enums.FileNumberType
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumFileStatusFieldUpdateOperationsInput | $Enums.FileStatus
+  openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
+  cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  cancellationTransferTargetFileId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutClientFileNestedInput
+  charges?: Prisma.FileChargeUncheckedUpdateManyWithoutClientFileNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutClientFileNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutClientFileNestedInput
+  installments?: Prisma.PaymentInstallmentUncheckedUpdateManyWithoutClientFileNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutClientFileNestedInput
+}
+
 export type ClientFileCreateManyClientInput = {
   id?: number
   thirdPartyId?: number | null
@@ -1618,6 +2325,13 @@ export type ClientFileCreateManyClientInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1635,6 +2349,13 @@ export type ClientFileUpdateWithoutClientInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1643,7 +2364,9 @@ export type ClientFileUpdateWithoutClientInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   thirdParty?: Prisma.ThirdPartyUpdateOneWithoutClientFilesNestedInput
   fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutClientFileNestedInput
+  followUp?: Prisma.FollowUpUpdateOneWithoutFileNestedInput
   charges?: Prisma.FileChargeUpdateManyWithoutClientFileNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutClientFileNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutClientFileNestedInput
   installments?: Prisma.PaymentInstallmentUpdateManyWithoutClientFileNestedInput
   calendarEvents?: Prisma.CalendarEventUpdateManyWithoutClientFileNestedInput
@@ -1660,6 +2383,13 @@ export type ClientFileUncheckedUpdateWithoutClientInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1667,7 +2397,9 @@ export type ClientFileUncheckedUpdateWithoutClientInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutClientFileNestedInput
+  followUp?: Prisma.FollowUpUncheckedUpdateOneWithoutFileNestedInput
   charges?: Prisma.FileChargeUncheckedUpdateManyWithoutClientFileNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutClientFileNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutClientFileNestedInput
   installments?: Prisma.PaymentInstallmentUncheckedUpdateManyWithoutClientFileNestedInput
   calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutClientFileNestedInput
@@ -1684,6 +2416,13 @@ export type ClientFileUncheckedUpdateManyWithoutClientInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1703,6 +2442,13 @@ export type ClientFileCreateManyThirdPartyInput = {
   openedAt?: Date | string
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
+  closedAt?: Date | string | null
+  deliveryReadyAt?: Date | string | null
+  deliveredOn?: Date | string | null
+  deliveryMethod?: string | null
+  deliveryReference?: string | null
+  deliveryHandedBy?: string | null
+  deliveryRecordedBy?: string | null
   cancellationReason?: string | null
   cancellationSettlement?: $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1720,6 +2466,13 @@ export type ClientFileUpdateWithoutThirdPartyInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1728,7 +2481,9 @@ export type ClientFileUpdateWithoutThirdPartyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   client?: Prisma.ClientUpdateOneRequiredWithoutFilesNestedInput
   fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutClientFileNestedInput
+  followUp?: Prisma.FollowUpUpdateOneWithoutFileNestedInput
   charges?: Prisma.FileChargeUpdateManyWithoutClientFileNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutClientFileNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutClientFileNestedInput
   installments?: Prisma.PaymentInstallmentUpdateManyWithoutClientFileNestedInput
   calendarEvents?: Prisma.CalendarEventUpdateManyWithoutClientFileNestedInput
@@ -1745,6 +2500,13 @@ export type ClientFileUncheckedUpdateWithoutThirdPartyInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1752,7 +2514,9 @@ export type ClientFileUncheckedUpdateWithoutThirdPartyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutClientFileNestedInput
+  followUp?: Prisma.FollowUpUncheckedUpdateOneWithoutFileNestedInput
   charges?: Prisma.FileChargeUncheckedUpdateManyWithoutClientFileNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutClientFileNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutClientFileNestedInput
   installments?: Prisma.PaymentInstallmentUncheckedUpdateManyWithoutClientFileNestedInput
   calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutClientFileNestedInput
@@ -1769,6 +2533,13 @@ export type ClientFileUncheckedUpdateManyWithoutThirdPartyInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryReadyAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryHandedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancellationSettlement?: Prisma.NullableEnumFileCancellationSettlementFieldUpdateOperationsInput | $Enums.FileCancellationSettlement | null
   cancellationSettlementAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1785,6 +2556,7 @@ export type ClientFileUncheckedUpdateManyWithoutThirdPartyInput = {
 export type ClientFileCountOutputType = {
   fileWorkflows: number
   charges: number
+  expenses: number
   payments: number
   installments: number
   calendarEvents: number
@@ -1793,6 +2565,7 @@ export type ClientFileCountOutputType = {
 export type ClientFileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   fileWorkflows?: boolean | ClientFileCountOutputTypeCountFileWorkflowsArgs
   charges?: boolean | ClientFileCountOutputTypeCountChargesArgs
+  expenses?: boolean | ClientFileCountOutputTypeCountExpensesArgs
   payments?: boolean | ClientFileCountOutputTypeCountPaymentsArgs
   installments?: boolean | ClientFileCountOutputTypeCountInstallmentsArgs
   calendarEvents?: boolean | ClientFileCountOutputTypeCountCalendarEventsArgs
@@ -1820,6 +2593,13 @@ export type ClientFileCountOutputTypeCountFileWorkflowsArgs<ExtArgs extends runt
  */
 export type ClientFileCountOutputTypeCountChargesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.FileChargeWhereInput
+}
+
+/**
+ * ClientFileCountOutputType without action
+ */
+export type ClientFileCountOutputTypeCountExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseWhereInput
 }
 
 /**
@@ -1856,6 +2636,13 @@ export type ClientFileSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   openedAt?: boolean
   completedAt?: boolean
   cancelledAt?: boolean
+  closedAt?: boolean
+  deliveryReadyAt?: boolean
+  deliveredOn?: boolean
+  deliveryMethod?: boolean
+  deliveryReference?: boolean
+  deliveryHandedBy?: boolean
+  deliveryRecordedBy?: boolean
   cancellationReason?: boolean
   cancellationSettlement?: boolean
   cancellationSettlementAmount?: boolean
@@ -1865,7 +2652,9 @@ export type ClientFileSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   client?: boolean | Prisma.ClientDefaultArgs<ExtArgs>
   thirdParty?: boolean | Prisma.ClientFile$thirdPartyArgs<ExtArgs>
   fileWorkflows?: boolean | Prisma.ClientFile$fileWorkflowsArgs<ExtArgs>
+  followUp?: boolean | Prisma.ClientFile$followUpArgs<ExtArgs>
   charges?: boolean | Prisma.ClientFile$chargesArgs<ExtArgs>
+  expenses?: boolean | Prisma.ClientFile$expensesArgs<ExtArgs>
   payments?: boolean | Prisma.ClientFile$paymentsArgs<ExtArgs>
   installments?: boolean | Prisma.ClientFile$installmentsArgs<ExtArgs>
   calendarEvents?: boolean | Prisma.ClientFile$calendarEventsArgs<ExtArgs>
@@ -1886,6 +2675,13 @@ export type ClientFileSelectScalar = {
   openedAt?: boolean
   completedAt?: boolean
   cancelledAt?: boolean
+  closedAt?: boolean
+  deliveryReadyAt?: boolean
+  deliveredOn?: boolean
+  deliveryMethod?: boolean
+  deliveryReference?: boolean
+  deliveryHandedBy?: boolean
+  deliveryRecordedBy?: boolean
   cancellationReason?: boolean
   cancellationSettlement?: boolean
   cancellationSettlementAmount?: boolean
@@ -1894,12 +2690,14 @@ export type ClientFileSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ClientFileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clientId" | "thirdPartyId" | "fileNumber" | "fileNumberType" | "title" | "description" | "status" | "openedAt" | "completedAt" | "cancelledAt" | "cancellationReason" | "cancellationSettlement" | "cancellationSettlementAmount" | "cancellationTransferTargetFileId" | "createdAt" | "updatedAt", ExtArgs["result"]["clientFile"]>
+export type ClientFileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clientId" | "thirdPartyId" | "fileNumber" | "fileNumberType" | "title" | "description" | "status" | "openedAt" | "completedAt" | "cancelledAt" | "closedAt" | "deliveryReadyAt" | "deliveredOn" | "deliveryMethod" | "deliveryReference" | "deliveryHandedBy" | "deliveryRecordedBy" | "cancellationReason" | "cancellationSettlement" | "cancellationSettlementAmount" | "cancellationTransferTargetFileId" | "createdAt" | "updatedAt", ExtArgs["result"]["clientFile"]>
 export type ClientFileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   client?: boolean | Prisma.ClientDefaultArgs<ExtArgs>
   thirdParty?: boolean | Prisma.ClientFile$thirdPartyArgs<ExtArgs>
   fileWorkflows?: boolean | Prisma.ClientFile$fileWorkflowsArgs<ExtArgs>
+  followUp?: boolean | Prisma.ClientFile$followUpArgs<ExtArgs>
   charges?: boolean | Prisma.ClientFile$chargesArgs<ExtArgs>
+  expenses?: boolean | Prisma.ClientFile$expensesArgs<ExtArgs>
   payments?: boolean | Prisma.ClientFile$paymentsArgs<ExtArgs>
   installments?: boolean | Prisma.ClientFile$installmentsArgs<ExtArgs>
   calendarEvents?: boolean | Prisma.ClientFile$calendarEventsArgs<ExtArgs>
@@ -1912,7 +2710,9 @@ export type $ClientFilePayload<ExtArgs extends runtime.Types.Extensions.Internal
     client: Prisma.$ClientPayload<ExtArgs>
     thirdParty: Prisma.$ThirdPartyPayload<ExtArgs> | null
     fileWorkflows: Prisma.$FileWorkflowPayload<ExtArgs>[]
+    followUp: Prisma.$FollowUpPayload<ExtArgs> | null
     charges: Prisma.$FileChargePayload<ExtArgs>[]
+    expenses: Prisma.$ExpensePayload<ExtArgs>[]
     payments: Prisma.$PaymentPayload<ExtArgs>[]
     installments: Prisma.$PaymentInstallmentPayload<ExtArgs>[]
     calendarEvents: Prisma.$CalendarEventPayload<ExtArgs>[]
@@ -1929,6 +2729,13 @@ export type $ClientFilePayload<ExtArgs extends runtime.Types.Extensions.Internal
     openedAt: Date
     completedAt: Date | null
     cancelledAt: Date | null
+    closedAt: Date | null
+    deliveryReadyAt: Date | null
+    deliveredOn: Date | null
+    deliveryMethod: string | null
+    deliveryReference: string | null
+    deliveryHandedBy: string | null
+    deliveryRecordedBy: string | null
     cancellationReason: string | null
     cancellationSettlement: $Enums.FileCancellationSettlement | null
     cancellationSettlementAmount: runtime.Decimal | null
@@ -2278,7 +3085,9 @@ export interface Prisma__ClientFileClient<T, Null = never, ExtArgs extends runti
   client<T extends Prisma.ClientDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientDefaultArgs<ExtArgs>>): Prisma.Prisma__ClientClient<runtime.Types.Result.GetResult<Prisma.$ClientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   thirdParty<T extends Prisma.ClientFile$thirdPartyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientFile$thirdPartyArgs<ExtArgs>>): Prisma.Prisma__ThirdPartyClient<runtime.Types.Result.GetResult<Prisma.$ThirdPartyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   fileWorkflows<T extends Prisma.ClientFile$fileWorkflowsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientFile$fileWorkflowsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FileWorkflowPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  followUp<T extends Prisma.ClientFile$followUpArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientFile$followUpArgs<ExtArgs>>): Prisma.Prisma__FollowUpClient<runtime.Types.Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   charges<T extends Prisma.ClientFile$chargesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientFile$chargesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FileChargePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  expenses<T extends Prisma.ClientFile$expensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientFile$expensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payments<T extends Prisma.ClientFile$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientFile$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   installments<T extends Prisma.ClientFile$installmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientFile$installmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentInstallmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   calendarEvents<T extends Prisma.ClientFile$calendarEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClientFile$calendarEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CalendarEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2322,6 +3131,13 @@ export interface ClientFileFieldRefs {
   readonly openedAt: Prisma.FieldRef<"ClientFile", 'DateTime'>
   readonly completedAt: Prisma.FieldRef<"ClientFile", 'DateTime'>
   readonly cancelledAt: Prisma.FieldRef<"ClientFile", 'DateTime'>
+  readonly closedAt: Prisma.FieldRef<"ClientFile", 'DateTime'>
+  readonly deliveryReadyAt: Prisma.FieldRef<"ClientFile", 'DateTime'>
+  readonly deliveredOn: Prisma.FieldRef<"ClientFile", 'DateTime'>
+  readonly deliveryMethod: Prisma.FieldRef<"ClientFile", 'String'>
+  readonly deliveryReference: Prisma.FieldRef<"ClientFile", 'String'>
+  readonly deliveryHandedBy: Prisma.FieldRef<"ClientFile", 'String'>
+  readonly deliveryRecordedBy: Prisma.FieldRef<"ClientFile", 'String'>
   readonly cancellationReason: Prisma.FieldRef<"ClientFile", 'String'>
   readonly cancellationSettlement: Prisma.FieldRef<"ClientFile", 'FileCancellationSettlement'>
   readonly cancellationSettlementAmount: Prisma.FieldRef<"ClientFile", 'Decimal'>
@@ -2719,6 +3535,25 @@ export type ClientFile$fileWorkflowsArgs<ExtArgs extends runtime.Types.Extension
 }
 
 /**
+ * ClientFile.followUp
+ */
+export type ClientFile$followUpArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FollowUp
+   */
+  select?: Prisma.FollowUpSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FollowUp
+   */
+  omit?: Prisma.FollowUpOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FollowUpInclude<ExtArgs> | null
+  where?: Prisma.FollowUpWhereInput
+}
+
+/**
  * ClientFile.charges
  */
 export type ClientFile$chargesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2740,6 +3575,30 @@ export type ClientFile$chargesArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.FileChargeScalarFieldEnum | Prisma.FileChargeScalarFieldEnum[]
+}
+
+/**
+ * ClientFile.expenses
+ */
+export type ClientFile$expensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Expense
+   */
+  select?: Prisma.ExpenseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Expense
+   */
+  omit?: Prisma.ExpenseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseInclude<ExtArgs> | null
+  where?: Prisma.ExpenseWhereInput
+  orderBy?: Prisma.ExpenseOrderByWithRelationInput | Prisma.ExpenseOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseScalarFieldEnum | Prisma.ExpenseScalarFieldEnum[]
 }
 
 /**

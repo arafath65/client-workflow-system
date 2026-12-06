@@ -272,6 +272,7 @@ export type WorkflowTemplateWhereInput = {
   documentType?: Prisma.XOR<Prisma.DocumentTypeNullableScalarRelationFilter, Prisma.DocumentTypeWhereInput> | null
   steps?: Prisma.WorkflowStepListRelationFilter
   fileWorkflows?: Prisma.FileWorkflowListRelationFilter
+  followUps?: Prisma.FollowUpListRelationFilter
 }
 
 export type WorkflowTemplateOrderByWithRelationInput = {
@@ -289,6 +290,7 @@ export type WorkflowTemplateOrderByWithRelationInput = {
   documentType?: Prisma.DocumentTypeOrderByWithRelationInput
   steps?: Prisma.WorkflowStepOrderByRelationAggregateInput
   fileWorkflows?: Prisma.FileWorkflowOrderByRelationAggregateInput
+  followUps?: Prisma.FollowUpOrderByRelationAggregateInput
   _relevance?: Prisma.WorkflowTemplateOrderByRelevanceInput
 }
 
@@ -310,6 +312,7 @@ export type WorkflowTemplateWhereUniqueInput = Prisma.AtLeast<{
   documentType?: Prisma.XOR<Prisma.DocumentTypeNullableScalarRelationFilter, Prisma.DocumentTypeWhereInput> | null
   steps?: Prisma.WorkflowStepListRelationFilter
   fileWorkflows?: Prisma.FileWorkflowListRelationFilter
+  followUps?: Prisma.FollowUpListRelationFilter
 }, "id">
 
 export type WorkflowTemplateOrderByWithAggregationInput = {
@@ -358,6 +361,7 @@ export type WorkflowTemplateCreateInput = {
   documentType?: Prisma.DocumentTypeCreateNestedOneWithoutBaseWorkflowsInput
   steps?: Prisma.WorkflowStepCreateNestedManyWithoutWorkflowTemplateInput
   fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutWorkflowTemplateInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutWorkflowTemplateInput
 }
 
 export type WorkflowTemplateUncheckedCreateInput = {
@@ -373,6 +377,7 @@ export type WorkflowTemplateUncheckedCreateInput = {
   updatedAt?: Date | string
   steps?: Prisma.WorkflowStepUncheckedCreateNestedManyWithoutWorkflowTemplateInput
   fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutWorkflowTemplateInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutWorkflowTemplateInput
 }
 
 export type WorkflowTemplateUpdateInput = {
@@ -387,6 +392,7 @@ export type WorkflowTemplateUpdateInput = {
   documentType?: Prisma.DocumentTypeUpdateOneWithoutBaseWorkflowsNestedInput
   steps?: Prisma.WorkflowStepUpdateManyWithoutWorkflowTemplateNestedInput
   fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutWorkflowTemplateNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutWorkflowTemplateNestedInput
 }
 
 export type WorkflowTemplateUncheckedUpdateInput = {
@@ -402,6 +408,7 @@ export type WorkflowTemplateUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   steps?: Prisma.WorkflowStepUncheckedUpdateManyWithoutWorkflowTemplateNestedInput
   fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutWorkflowTemplateNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutWorkflowTemplateNestedInput
 }
 
 export type WorkflowTemplateCreateManyInput = {
@@ -512,6 +519,11 @@ export type WorkflowTemplateSumOrderByAggregateInput = {
 export type WorkflowTemplateScalarRelationFilter = {
   is?: Prisma.WorkflowTemplateWhereInput
   isNot?: Prisma.WorkflowTemplateWhereInput
+}
+
+export type WorkflowTemplateNullableScalarRelationFilter = {
+  is?: Prisma.WorkflowTemplateWhereInput | null
+  isNot?: Prisma.WorkflowTemplateWhereInput | null
 }
 
 export type WorkflowTemplateCreateNestedManyWithoutDefaultStaffInput = {
@@ -638,6 +650,22 @@ export type WorkflowTemplateUncheckedUpdateManyWithoutDocumentTypeNestedInput = 
   deleteMany?: Prisma.WorkflowTemplateScalarWhereInput | Prisma.WorkflowTemplateScalarWhereInput[]
 }
 
+export type WorkflowTemplateCreateNestedOneWithoutFollowUpsInput = {
+  create?: Prisma.XOR<Prisma.WorkflowTemplateCreateWithoutFollowUpsInput, Prisma.WorkflowTemplateUncheckedCreateWithoutFollowUpsInput>
+  connectOrCreate?: Prisma.WorkflowTemplateCreateOrConnectWithoutFollowUpsInput
+  connect?: Prisma.WorkflowTemplateWhereUniqueInput
+}
+
+export type WorkflowTemplateUpdateOneWithoutFollowUpsNestedInput = {
+  create?: Prisma.XOR<Prisma.WorkflowTemplateCreateWithoutFollowUpsInput, Prisma.WorkflowTemplateUncheckedCreateWithoutFollowUpsInput>
+  connectOrCreate?: Prisma.WorkflowTemplateCreateOrConnectWithoutFollowUpsInput
+  upsert?: Prisma.WorkflowTemplateUpsertWithoutFollowUpsInput
+  disconnect?: Prisma.WorkflowTemplateWhereInput | boolean
+  delete?: Prisma.WorkflowTemplateWhereInput | boolean
+  connect?: Prisma.WorkflowTemplateWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WorkflowTemplateUpdateToOneWithWhereWithoutFollowUpsInput, Prisma.WorkflowTemplateUpdateWithoutFollowUpsInput>, Prisma.WorkflowTemplateUncheckedUpdateWithoutFollowUpsInput>
+}
+
 export type WorkflowTemplateCreateWithoutDefaultStaffInput = {
   name: string
   description?: string | null
@@ -649,6 +677,7 @@ export type WorkflowTemplateCreateWithoutDefaultStaffInput = {
   documentType?: Prisma.DocumentTypeCreateNestedOneWithoutBaseWorkflowsInput
   steps?: Prisma.WorkflowStepCreateNestedManyWithoutWorkflowTemplateInput
   fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutWorkflowTemplateInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutWorkflowTemplateInput
 }
 
 export type WorkflowTemplateUncheckedCreateWithoutDefaultStaffInput = {
@@ -663,6 +692,7 @@ export type WorkflowTemplateUncheckedCreateWithoutDefaultStaffInput = {
   updatedAt?: Date | string
   steps?: Prisma.WorkflowStepUncheckedCreateNestedManyWithoutWorkflowTemplateInput
   fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutWorkflowTemplateInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutWorkflowTemplateInput
 }
 
 export type WorkflowTemplateCreateOrConnectWithoutDefaultStaffInput = {
@@ -718,6 +748,7 @@ export type WorkflowTemplateCreateWithoutStepsInput = {
   defaultStaff?: Prisma.StaffCreateNestedOneWithoutWorkflowTemplatesInput
   documentType?: Prisma.DocumentTypeCreateNestedOneWithoutBaseWorkflowsInput
   fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutWorkflowTemplateInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutWorkflowTemplateInput
 }
 
 export type WorkflowTemplateUncheckedCreateWithoutStepsInput = {
@@ -732,6 +763,7 @@ export type WorkflowTemplateUncheckedCreateWithoutStepsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutWorkflowTemplateInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutWorkflowTemplateInput
 }
 
 export type WorkflowTemplateCreateOrConnectWithoutStepsInput = {
@@ -761,6 +793,7 @@ export type WorkflowTemplateUpdateWithoutStepsInput = {
   defaultStaff?: Prisma.StaffUpdateOneWithoutWorkflowTemplatesNestedInput
   documentType?: Prisma.DocumentTypeUpdateOneWithoutBaseWorkflowsNestedInput
   fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutWorkflowTemplateNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutWorkflowTemplateNestedInput
 }
 
 export type WorkflowTemplateUncheckedUpdateWithoutStepsInput = {
@@ -775,6 +808,7 @@ export type WorkflowTemplateUncheckedUpdateWithoutStepsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutWorkflowTemplateNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutWorkflowTemplateNestedInput
 }
 
 export type WorkflowTemplateCreateWithoutFileWorkflowsInput = {
@@ -788,6 +822,7 @@ export type WorkflowTemplateCreateWithoutFileWorkflowsInput = {
   defaultStaff?: Prisma.StaffCreateNestedOneWithoutWorkflowTemplatesInput
   documentType?: Prisma.DocumentTypeCreateNestedOneWithoutBaseWorkflowsInput
   steps?: Prisma.WorkflowStepCreateNestedManyWithoutWorkflowTemplateInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutWorkflowTemplateInput
 }
 
 export type WorkflowTemplateUncheckedCreateWithoutFileWorkflowsInput = {
@@ -802,6 +837,7 @@ export type WorkflowTemplateUncheckedCreateWithoutFileWorkflowsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   steps?: Prisma.WorkflowStepUncheckedCreateNestedManyWithoutWorkflowTemplateInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutWorkflowTemplateInput
 }
 
 export type WorkflowTemplateCreateOrConnectWithoutFileWorkflowsInput = {
@@ -831,6 +867,7 @@ export type WorkflowTemplateUpdateWithoutFileWorkflowsInput = {
   defaultStaff?: Prisma.StaffUpdateOneWithoutWorkflowTemplatesNestedInput
   documentType?: Prisma.DocumentTypeUpdateOneWithoutBaseWorkflowsNestedInput
   steps?: Prisma.WorkflowStepUpdateManyWithoutWorkflowTemplateNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutWorkflowTemplateNestedInput
 }
 
 export type WorkflowTemplateUncheckedUpdateWithoutFileWorkflowsInput = {
@@ -845,6 +882,7 @@ export type WorkflowTemplateUncheckedUpdateWithoutFileWorkflowsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   steps?: Prisma.WorkflowStepUncheckedUpdateManyWithoutWorkflowTemplateNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutWorkflowTemplateNestedInput
 }
 
 export type WorkflowTemplateCreateWithoutDocumentTypeInput = {
@@ -858,6 +896,7 @@ export type WorkflowTemplateCreateWithoutDocumentTypeInput = {
   defaultStaff?: Prisma.StaffCreateNestedOneWithoutWorkflowTemplatesInput
   steps?: Prisma.WorkflowStepCreateNestedManyWithoutWorkflowTemplateInput
   fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutWorkflowTemplateInput
+  followUps?: Prisma.FollowUpCreateNestedManyWithoutWorkflowTemplateInput
 }
 
 export type WorkflowTemplateUncheckedCreateWithoutDocumentTypeInput = {
@@ -872,6 +911,7 @@ export type WorkflowTemplateUncheckedCreateWithoutDocumentTypeInput = {
   updatedAt?: Date | string
   steps?: Prisma.WorkflowStepUncheckedCreateNestedManyWithoutWorkflowTemplateInput
   fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutWorkflowTemplateInput
+  followUps?: Prisma.FollowUpUncheckedCreateNestedManyWithoutWorkflowTemplateInput
 }
 
 export type WorkflowTemplateCreateOrConnectWithoutDocumentTypeInput = {
@@ -900,6 +940,80 @@ export type WorkflowTemplateUpdateManyWithWhereWithoutDocumentTypeInput = {
   data: Prisma.XOR<Prisma.WorkflowTemplateUpdateManyMutationInput, Prisma.WorkflowTemplateUncheckedUpdateManyWithoutDocumentTypeInput>
 }
 
+export type WorkflowTemplateCreateWithoutFollowUpsInput = {
+  name: string
+  description?: string | null
+  trackingMode?: $Enums.WorkflowTrackingMode
+  baseAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  defaultStaff?: Prisma.StaffCreateNestedOneWithoutWorkflowTemplatesInput
+  documentType?: Prisma.DocumentTypeCreateNestedOneWithoutBaseWorkflowsInput
+  steps?: Prisma.WorkflowStepCreateNestedManyWithoutWorkflowTemplateInput
+  fileWorkflows?: Prisma.FileWorkflowCreateNestedManyWithoutWorkflowTemplateInput
+}
+
+export type WorkflowTemplateUncheckedCreateWithoutFollowUpsInput = {
+  id?: number
+  name: string
+  description?: string | null
+  defaultStaffId?: number | null
+  trackingMode?: $Enums.WorkflowTrackingMode
+  documentTypeId?: number | null
+  baseAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  steps?: Prisma.WorkflowStepUncheckedCreateNestedManyWithoutWorkflowTemplateInput
+  fileWorkflows?: Prisma.FileWorkflowUncheckedCreateNestedManyWithoutWorkflowTemplateInput
+}
+
+export type WorkflowTemplateCreateOrConnectWithoutFollowUpsInput = {
+  where: Prisma.WorkflowTemplateWhereUniqueInput
+  create: Prisma.XOR<Prisma.WorkflowTemplateCreateWithoutFollowUpsInput, Prisma.WorkflowTemplateUncheckedCreateWithoutFollowUpsInput>
+}
+
+export type WorkflowTemplateUpsertWithoutFollowUpsInput = {
+  update: Prisma.XOR<Prisma.WorkflowTemplateUpdateWithoutFollowUpsInput, Prisma.WorkflowTemplateUncheckedUpdateWithoutFollowUpsInput>
+  create: Prisma.XOR<Prisma.WorkflowTemplateCreateWithoutFollowUpsInput, Prisma.WorkflowTemplateUncheckedCreateWithoutFollowUpsInput>
+  where?: Prisma.WorkflowTemplateWhereInput
+}
+
+export type WorkflowTemplateUpdateToOneWithWhereWithoutFollowUpsInput = {
+  where?: Prisma.WorkflowTemplateWhereInput
+  data: Prisma.XOR<Prisma.WorkflowTemplateUpdateWithoutFollowUpsInput, Prisma.WorkflowTemplateUncheckedUpdateWithoutFollowUpsInput>
+}
+
+export type WorkflowTemplateUpdateWithoutFollowUpsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingMode?: Prisma.EnumWorkflowTrackingModeFieldUpdateOperationsInput | $Enums.WorkflowTrackingMode
+  baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultStaff?: Prisma.StaffUpdateOneWithoutWorkflowTemplatesNestedInput
+  documentType?: Prisma.DocumentTypeUpdateOneWithoutBaseWorkflowsNestedInput
+  steps?: Prisma.WorkflowStepUpdateManyWithoutWorkflowTemplateNestedInput
+  fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutWorkflowTemplateNestedInput
+}
+
+export type WorkflowTemplateUncheckedUpdateWithoutFollowUpsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  trackingMode?: Prisma.EnumWorkflowTrackingModeFieldUpdateOperationsInput | $Enums.WorkflowTrackingMode
+  documentTypeId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  steps?: Prisma.WorkflowStepUncheckedUpdateManyWithoutWorkflowTemplateNestedInput
+  fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutWorkflowTemplateNestedInput
+}
+
 export type WorkflowTemplateCreateManyDefaultStaffInput = {
   id?: number
   name: string
@@ -923,6 +1037,7 @@ export type WorkflowTemplateUpdateWithoutDefaultStaffInput = {
   documentType?: Prisma.DocumentTypeUpdateOneWithoutBaseWorkflowsNestedInput
   steps?: Prisma.WorkflowStepUpdateManyWithoutWorkflowTemplateNestedInput
   fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutWorkflowTemplateNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutWorkflowTemplateNestedInput
 }
 
 export type WorkflowTemplateUncheckedUpdateWithoutDefaultStaffInput = {
@@ -937,6 +1052,7 @@ export type WorkflowTemplateUncheckedUpdateWithoutDefaultStaffInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   steps?: Prisma.WorkflowStepUncheckedUpdateManyWithoutWorkflowTemplateNestedInput
   fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutWorkflowTemplateNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutWorkflowTemplateNestedInput
 }
 
 export type WorkflowTemplateUncheckedUpdateManyWithoutDefaultStaffInput = {
@@ -974,6 +1090,7 @@ export type WorkflowTemplateUpdateWithoutDocumentTypeInput = {
   defaultStaff?: Prisma.StaffUpdateOneWithoutWorkflowTemplatesNestedInput
   steps?: Prisma.WorkflowStepUpdateManyWithoutWorkflowTemplateNestedInput
   fileWorkflows?: Prisma.FileWorkflowUpdateManyWithoutWorkflowTemplateNestedInput
+  followUps?: Prisma.FollowUpUpdateManyWithoutWorkflowTemplateNestedInput
 }
 
 export type WorkflowTemplateUncheckedUpdateWithoutDocumentTypeInput = {
@@ -988,6 +1105,7 @@ export type WorkflowTemplateUncheckedUpdateWithoutDocumentTypeInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   steps?: Prisma.WorkflowStepUncheckedUpdateManyWithoutWorkflowTemplateNestedInput
   fileWorkflows?: Prisma.FileWorkflowUncheckedUpdateManyWithoutWorkflowTemplateNestedInput
+  followUps?: Prisma.FollowUpUncheckedUpdateManyWithoutWorkflowTemplateNestedInput
 }
 
 export type WorkflowTemplateUncheckedUpdateManyWithoutDocumentTypeInput = {
@@ -1010,11 +1128,13 @@ export type WorkflowTemplateUncheckedUpdateManyWithoutDocumentTypeInput = {
 export type WorkflowTemplateCountOutputType = {
   steps: number
   fileWorkflows: number
+  followUps: number
 }
 
 export type WorkflowTemplateCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   steps?: boolean | WorkflowTemplateCountOutputTypeCountStepsArgs
   fileWorkflows?: boolean | WorkflowTemplateCountOutputTypeCountFileWorkflowsArgs
+  followUps?: boolean | WorkflowTemplateCountOutputTypeCountFollowUpsArgs
 }
 
 /**
@@ -1041,6 +1161,13 @@ export type WorkflowTemplateCountOutputTypeCountFileWorkflowsArgs<ExtArgs extend
   where?: Prisma.FileWorkflowWhereInput
 }
 
+/**
+ * WorkflowTemplateCountOutputType without action
+ */
+export type WorkflowTemplateCountOutputTypeCountFollowUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FollowUpWhereInput
+}
+
 
 export type WorkflowTemplateSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1057,6 +1184,7 @@ export type WorkflowTemplateSelect<ExtArgs extends runtime.Types.Extensions.Inte
   documentType?: boolean | Prisma.WorkflowTemplate$documentTypeArgs<ExtArgs>
   steps?: boolean | Prisma.WorkflowTemplate$stepsArgs<ExtArgs>
   fileWorkflows?: boolean | Prisma.WorkflowTemplate$fileWorkflowsArgs<ExtArgs>
+  followUps?: boolean | Prisma.WorkflowTemplate$followUpsArgs<ExtArgs>
   _count?: boolean | Prisma.WorkflowTemplateCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["workflowTemplate"]>
 
@@ -1081,6 +1209,7 @@ export type WorkflowTemplateInclude<ExtArgs extends runtime.Types.Extensions.Int
   documentType?: boolean | Prisma.WorkflowTemplate$documentTypeArgs<ExtArgs>
   steps?: boolean | Prisma.WorkflowTemplate$stepsArgs<ExtArgs>
   fileWorkflows?: boolean | Prisma.WorkflowTemplate$fileWorkflowsArgs<ExtArgs>
+  followUps?: boolean | Prisma.WorkflowTemplate$followUpsArgs<ExtArgs>
   _count?: boolean | Prisma.WorkflowTemplateCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1091,6 +1220,7 @@ export type $WorkflowTemplatePayload<ExtArgs extends runtime.Types.Extensions.In
     documentType: Prisma.$DocumentTypePayload<ExtArgs> | null
     steps: Prisma.$WorkflowStepPayload<ExtArgs>[]
     fileWorkflows: Prisma.$FileWorkflowPayload<ExtArgs>[]
+    followUps: Prisma.$FollowUpPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1447,6 +1577,7 @@ export interface Prisma__WorkflowTemplateClient<T, Null = never, ExtArgs extends
   documentType<T extends Prisma.WorkflowTemplate$documentTypeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WorkflowTemplate$documentTypeArgs<ExtArgs>>): Prisma.Prisma__DocumentTypeClient<runtime.Types.Result.GetResult<Prisma.$DocumentTypePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   steps<T extends Prisma.WorkflowTemplate$stepsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WorkflowTemplate$stepsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowStepPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   fileWorkflows<T extends Prisma.WorkflowTemplate$fileWorkflowsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WorkflowTemplate$fileWorkflowsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FileWorkflowPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  followUps<T extends Prisma.WorkflowTemplate$followUpsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WorkflowTemplate$followUpsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1917,6 +2048,30 @@ export type WorkflowTemplate$fileWorkflowsArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   distinct?: Prisma.FileWorkflowScalarFieldEnum | Prisma.FileWorkflowScalarFieldEnum[]
+}
+
+/**
+ * WorkflowTemplate.followUps
+ */
+export type WorkflowTemplate$followUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FollowUp
+   */
+  select?: Prisma.FollowUpSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FollowUp
+   */
+  omit?: Prisma.FollowUpOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FollowUpInclude<ExtArgs> | null
+  where?: Prisma.FollowUpWhereInput
+  orderBy?: Prisma.FollowUpOrderByWithRelationInput | Prisma.FollowUpOrderByWithRelationInput[]
+  cursor?: Prisma.FollowUpWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FollowUpScalarFieldEnum | Prisma.FollowUpScalarFieldEnum[]
 }
 
 /**

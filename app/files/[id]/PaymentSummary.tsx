@@ -1,5 +1,15 @@
 "use client";
 
+import Link from "next/link";
+import { canPrintPayment, PAYMENT_SUMMARY_LIMIT } from "@/lib/payment-summary-print";
+import ReceiptActions from "@/app/payments/receipts/ReceiptActions";
+import FileEntryDialog from "./FileEntryDialog";
+import { useRouter } from "next/navigation";
+import { officeDay } from "@/lib/follow-up-labels";
+
+import { confirmAction, requestRefund } from "@/app/components/ActionDialogs";
+
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import ExtraCharges from "./ExtraCharges";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
@@ -39,15 +49,27 @@ type Payment = {
   refundedAmount?: string | number;
   remainingRefundable?: string | number;
   displayStatus?: string;
+  receipt?: { paymentId: number } | null;
 };
 
 type PaymentSummaryProps = {
+  onTotalPaidChange?: (value: string | null) => void;
+  canRecord: boolean;
+  canRefund: boolean;
+  canReverse: boolean;
+  canAddCharges: boolean;
   fileId: number;
 };
 
 export default function PaymentSummary({
   fileId,
+  canRecord,
+  canRefund,
+  canReverse,
+  canAddCharges,
+  onTotalPaidChange,
 }: PaymentSummaryProps) {
+  const router = useRouter();
   const [summary, setSummary] =
     useState<Summary | null>(null);
 
@@ -58,6 +80,8 @@ export default function PaymentSummary({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
+  const [selectedPrintIds, setSelectedPrintIds] = useState<number[]>([]);
+  const [newReceipt, setNewReceipt] = useState<{ id: number; whatsapp: string | null } | null>(null);
   const [showPaymentForm, setShowPaymentForm] =
     useState(false);
 
@@ -65,7 +89,7 @@ export default function PaymentSummary({
   const [paymentMethod, setPaymentMethod] =
     useState<
       "CASH" | "CARD" | "BANK_TRANSFER" | "CHEQUE"
-    >("CASH");
+    >("BANK_TRANSFER");
 
   const [reversingPaymentId, setReversingPaymentId] =
     useState<number | null>(null);
@@ -106,8 +130,10 @@ export default function PaymentSummary({
       }
 
       setSummary(data.summary);
+      onTotalPaidChange?.(data.summary.totalPaid);
       setPayments(data.payments ?? []);
     } catch (error) {
+      onTotalPaidChange?.(null);
       console.error(
         "Load payment summary error:",
         error
@@ -119,7 +145,7 @@ export default function PaymentSummary({
     } finally {
       setLoading(false);
     }
-  }, [fileId]);
+  }, [fileId, onTotalPaidChange]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -184,11 +210,13 @@ export default function PaymentSummary({
       }
 
       setAmount("");
-      setPaymentMethod("CASH");
+      setPaymentMethod("BANK_TRANSFER");
       setPaidAt("");
       setReferenceNo("");
       setRemarks("");
       setShowPaymentForm(false);
+      setNewReceipt(typeof data.receiptId === "number" ? { id: data.receiptId, whatsapp: typeof data.receiptWhatsapp === "string" ? data.receiptWhatsapp : null } : null);
+      if (data.workStarted) router.refresh();
 
       await loadPaymentSummary();
     } catch (error) {
@@ -208,6 +236,8 @@ export default function PaymentSummary({
   // --------------------------------------------------
   // Helpers
   // --------------------------------------------------
+
+  const printIds = selectedPrintIds.filter((id) => payments.some((payment) => payment.id === id && canPrintPayment(payment.status)));
 
   const money = (value: string | number) =>
     Number(value).toLocaleString("en-LK", {
@@ -250,10 +280,8 @@ export default function PaymentSummary({
     paymentId: number,
     amount: string
   ) => {
-    const confirmed = window.confirm(
-      `Reverse this payment of ${money(amount)}?\n\n` +
-        "The payment will remain in history but will no longer count as paid."
-    );
+    const confirmed = (await confirmAction(`Reverse this payment of ${money(amount)}?\n\n` +
+        "The payment will remain in history but will no longer count as paid.", "Reverse payment", true));
 
     if (!confirmed) return;
 
@@ -317,32 +345,9 @@ export default function PaymentSummary({
       return;
     }
 
-    const refundInput = window.prompt(
-      `Enter the refund amount in LKR. Maximum refundable: ${money(remainingRefundable)}`,
-      remainingRefundable.toFixed(2)
-    );
-
-    if (refundInput === null) return;
-
-    const cleanRefundAmount = refundInput.trim();
-    if (!/^\d+(?:\.\d{1,2})?$/.test(cleanRefundAmount) || Number(cleanRefundAmount) <= 0) {
-      setError("Enter a valid refund amount greater than zero.");
-      return;
-    }
-
-    if (Number(cleanRefundAmount) > remainingRefundable + 0.0001) {
-      setError(`Refund cannot exceed LKR ${money(remainingRefundable)}.`);
-      return;
-    }
-
-    const reasonInput = window.prompt("Enter the reason for this refund:");
-    if (reasonInput === null) return;
-    const reason = reasonInput.trim();
-
-    if (!reason) {
-      setError("A reason is required for the refund.");
-      return;
-    }
+    const refund = await requestRefund(remainingRefundable);
+    if (!refund) return;
+    const { amount: cleanRefundAmount, reason } = refund;
 
     setReversingPaymentId(payment.id);
     setError("");
@@ -413,21 +418,26 @@ export default function PaymentSummary({
           </h2>
         </div>
 
-        <button
+        {canRecord && <button
           type="button"
           onClick={() => {
             setError("");
-            setShowPaymentForm(
-              (value) => !value
-            );
+            setPaymentMethod("BANK_TRANSFER");
+            setPaidAt(officeDay());
+            setShowPaymentForm(true);
           }}
           className="rounded-lg bg-black px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#f9a800] hover:text-black"
         >
-          {showPaymentForm
-            ? "Cancel"
-            : "+ Record Payment"}
-        </button>
+          + Receive Payment
+        </button>}
       </div>
+
+      {newReceipt && (
+        <div role="status" className="mt-4 flex flex-wrap items-center gap-3 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-900">
+          <span>Payment recorded. Receipt is ready.</span>
+          <ReceiptActions paymentId={newReceipt.id} whatsapp={newReceipt.whatsapp} />
+        </div>
+      )}
 
       {/* Financial status is independent of workflow completion. */}
       {summary && (
@@ -449,7 +459,7 @@ export default function PaymentSummary({
       {/* Summary */}
 
       {summary && (
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="compact-summary compact-summary-money mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <SummaryItem
             label="Service Fees"
             value={money(
@@ -490,7 +500,7 @@ export default function PaymentSummary({
 
       {/* Error */}
 
-      {error && (
+      {error && !showPaymentForm && (
         <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-600">
           {error}
         </div>
@@ -498,11 +508,9 @@ export default function PaymentSummary({
 
       {/* Payment Form */}
 
-      {showPaymentForm && (
-        <form
-          onSubmit={handleSubmit}
-          className="mt-5 rounded-xl border border-black/10 bg-[#fafaf9] p-5"
-        >
+      {canRecord && <FileEntryDialog open={showPaymentForm} saving={saving} title="Receive Payment"
+        submitLabel="Save Payment" error={error} onSubmit={handleSubmit}
+        onClose={() => { setError(""); setShowPaymentForm(false); }}>
           <div className="grid gap-4 md:grid-cols-2">
             {/* Amount */}
 
@@ -514,6 +522,7 @@ export default function PaymentSummary({
               <input
                 type="text"
                 inputMode="decimal"
+                aria-label="Payment amount"
                 value={amount}
                 onChange={(e) =>
                   setAmount(e.target.value)
@@ -530,7 +539,7 @@ export default function PaymentSummary({
                 Payment Method *
               </label>
 
-              <select
+              <ChoiceButtons pickerLabel="Payment method"
                 value={paymentMethod}
                 onChange={(e) =>
                   setPaymentMethod(
@@ -558,7 +567,7 @@ export default function PaymentSummary({
                 <option value="CHEQUE">
                   Cheque
                 </option>
-              </select>
+              </ChoiceButtons>
             </div>
 
             {/* Paid Date */}
@@ -570,6 +579,7 @@ export default function PaymentSummary({
 
               <input
                 type="date"
+                aria-label="Payment date"
                 value={paidAt}
                 onChange={(e) =>
                   setPaidAt(e.target.value)
@@ -587,6 +597,7 @@ export default function PaymentSummary({
 
               <input
                 type="text"
+                aria-label="Reference number"
                 value={referenceNo}
                 onChange={(e) =>
                   setReferenceNo(
@@ -607,6 +618,7 @@ export default function PaymentSummary({
             </label>
 
             <textarea
+              aria-label="Payment remarks"
               value={remarks}
               onChange={(e) =>
                 setRemarks(e.target.value)
@@ -617,24 +629,11 @@ export default function PaymentSummary({
             />
           </div>
 
-          {/* Form Button */}
-
-          <div className="mt-4 flex justify-end">
-            <button
-              type="submit"
-              disabled={saving}
-              className="rounded-lg bg-black px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#f9a800] hover:text-black disabled:opacity-50"
-            >
-              {saving
-                ? "Saving..."
-                : "Save Payment"}
-            </button>
-          </div>
-        </form>
-      )}
+      </FileEntryDialog>}
 
       <ExtraCharges
         fileId={fileId}
+        canManage={canAddCharges}
         onChanged={loadPaymentSummary}
       />
 
@@ -661,7 +660,7 @@ export default function PaymentSummary({
               Show
             </label>
 
-            <select
+            <ChoiceButtons pickerLabel="Payment status"
               id={`payment-status-filter-${fileId}`}
               value={paymentFilter}
               onChange={(e) =>
@@ -685,8 +684,19 @@ export default function PaymentSummary({
               <option value="CANCELLED">
                 Cancelled
               </option>
-            </select>
+            </ChoiceButtons>
           </div>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
+          {printIds.length > 0 ? (
+            <>
+              <Link href={"/payments/summary/" + fileId + "?ids=" + printIds.join(",")} prefetch={false} target="_blank" rel="noopener"
+                className="rounded-lg bg-[#14543f] px-3 py-2 font-semibold text-white">Print Payment Summary</Link>
+              <span role="status">{printIds.length} selected across payment filters</span>
+              <button type="button" onClick={() => setSelectedPrintIds([])} className="font-medium text-black/65 underline">Clear selection</button>
+            </>
+          ) : <span className="text-black/55">Select payments to print them together.</span>}
         </div>
 
         {visiblePayments.length === 0 ? (
@@ -704,6 +714,7 @@ export default function PaymentSummary({
             <table className="w-full min-w-[900px]">
               <thead>
                 <tr className="border-b border-black/10 bg-[#fafaf9]">
+                  <th scope="col" className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-black/50">Select</th>
                   <th className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-black/40">
                     Date
                   </th>
@@ -740,6 +751,19 @@ export default function PaymentSummary({
                     key={payment.id}
                     className="border-b border-black/5 last:border-b-0"
                   >
+                    <td className="px-3 py-2 text-center">
+                      {canPrintPayment(payment.status) && (
+                        <label className="inline-flex h-10 w-10 cursor-pointer items-center justify-center">
+                          <input type="checkbox" className="h-4 w-4 accent-emerald-700"
+                            aria-label={"Select payment of LKR " + money(payment.amount) + " on " + date(payment.paidAt)}
+                            checked={printIds.includes(payment.id)} disabled={printIds.length >= PAYMENT_SUMMARY_LIMIT && !printIds.includes(payment.id)}
+                            onChange={(event) => {
+                              const checked = event.currentTarget.checked;
+                              setSelectedPrintIds(ids => checked ? [...new Set([...ids, payment.id])] : ids.filter(id => id !== payment.id));
+                            }} />
+                        </label>
+                      )}
+                    </td>
                     <td className="px-4 py-3 text-xs text-black/65">
                       {date(payment.paidAt)}
                     </td>
@@ -783,25 +807,28 @@ export default function PaymentSummary({
                     </td>
 
                     <td className="px-4 py-3 text-right">
+                      {payment.receipt && <Link href={"/payments/receipts/" + payment.receipt.paymentId} target="_blank" rel="noopener" className="record-action mb-2 inline-flex min-h-11! justify-center whitespace-nowrap rounded-lg bg-[#14543f] px-3 text-white">Receipt</Link>}
                       {payment.status === "CLEARED" ? (
-                        <div className="flex justify-end gap-3">
-                          {Number(payment.remainingRefundable ?? Number(payment.amount) - Number(payment.refundedAmount ?? 0)) > 0 ? (
+                        <div className="flex flex-col items-end gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+                          {canRefund && Number(payment.remainingRefundable ?? Number(payment.amount) - Number(payment.refundedAmount ?? 0)) > 0 ? (
                             <button
                               type="button"
                               onClick={() => handleRefundPayment(payment)}
                               disabled={reversingPaymentId === payment.id}
-                              className="text-xs font-semibold text-[#9b6800] transition hover:text-black disabled:opacity-50"
+                              className="record-action app-red-action min-h-11! min-w-24 whitespace-nowrap"
                             >
+                              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 14-5-5 5-5M4 9h10a6 6 0 0 1 0 12h-2" /></svg>
                               {reversingPaymentId === payment.id ? "Processing..." : "Refund"}
                             </button>
                           ) : null}
-                          {Number(payment.refundedAmount ?? 0) <= 0 ? (
+                          {canReverse && Number(payment.refundedAmount ?? 0) <= 0 ? (
                             <button
                               type="button"
                               onClick={() => handleReversePayment(payment.id, payment.amount)}
                               disabled={reversingPaymentId === payment.id}
-                              className="text-xs font-medium text-black/40 transition hover:text-red-600 disabled:opacity-50"
+                              className="record-action app-red-action min-h-11! min-w-24 whitespace-nowrap"
                             >
+                              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 12V5m0 7h7" /></svg>
                               {reversingPaymentId === payment.id ? "Processing..." : "Reverse"}
                             </button>
                           ) : null}

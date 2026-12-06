@@ -166,7 +166,7 @@ export default function AddClientButton() {
                   type="button"
                   onClick={handleClose}
                   disabled={saving}
-                  className="rounded-lg border border-black/10 px-4 py-2.5 text-xs font-medium hover:bg-black/[0.03]"
+                  className="rounded-lg border border-black/10 px-4 py-2.5 text-xs font-medium hover:bg-black/[0.03] app-red-action"
                 >
                   Cancel
                 </button>

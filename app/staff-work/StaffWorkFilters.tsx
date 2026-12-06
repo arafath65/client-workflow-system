@@ -1,5 +1,6 @@
 "use client";
 
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import { ChangeEvent, useRef, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import StaffWorkPdfButton from "./StaffWorkPdfButton";
@@ -65,9 +66,9 @@ export default function StaffWorkFilters({ status, query, staff }: Props) {
 
   return (
     <div className="mt-6 rounded-xl border border-black/10 bg-white p-5 shadow-sm">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
         <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
-          <select
+          <ChoiceButtons pickerLabel="File status"
             value={status}
             onChange={handleStatusChange}
             aria-label="Filter staff work by file status"
@@ -76,7 +77,7 @@ export default function StaffWorkFilters({ status, query, staff }: Props) {
             <option value="IN_PROGRESS">In Progress</option>
             <option value="COMPLETED">Completed</option>
             <option value="CANCELLED">Cancelled</option>
-          </select>
+          </ChoiceButtons>
 
           <input
             ref={searchRef}
@@ -84,7 +85,7 @@ export default function StaffWorkFilters({ status, query, staff }: Props) {
             onChange={handleSearchChange}
             placeholder="Search staff by name..."
             aria-label="Search staff by name"
-            className="h-10 flex-1 rounded-lg border border-black/10 bg-white px-3 text-sm outline-none transition focus:border-[#f9a800] focus:ring-2 focus:ring-[#f9a800]/10"
+            className="min-h-10 w-full min-w-0 rounded-lg border border-black/10 bg-white px-3 text-sm sm:flex-1 outline-none transition focus:border-[#f9a800] focus:ring-2 focus:ring-[#f9a800]/10"
           />
 
           {query.trim() || status !== "IN_PROGRESS" ? (

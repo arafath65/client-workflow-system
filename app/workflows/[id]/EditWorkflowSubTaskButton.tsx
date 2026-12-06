@@ -1,5 +1,6 @@
 "use client";
 
+import ChoiceButtons from "@/app/components/ChoiceButtons";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -166,7 +167,7 @@ export default function EditWorkflowSubTaskButton({
       <button
         type="button"
         onClick={handleOpen}
-        className="text-xs font-medium text-black/45 transition hover:text-black"
+        className="text-xs font-medium text-black/45 transition hover:text-black app-edit-action"
       >
         Edit
       </button>
@@ -259,7 +260,7 @@ export default function EditWorkflowSubTaskButton({
                     </span>
                   </label>
 
-                  <select
+                  <ChoiceButtons pickerLabel="Subtask staff" searchable
                     id={`edit-subtask-staff-${subTaskId}`}
                     value={defaultStaffId}
                     onChange={(e) =>
@@ -287,7 +288,7 @@ export default function EditWorkflowSubTaskButton({
                           : ""}
                       </option>
                     ))}
-                  </select>
+                  </ChoiceButtons>
 
                   <p className="mt-2 text-[10px] text-black/40">
                     This is the template-level fallback
@@ -309,7 +310,7 @@ export default function EditWorkflowSubTaskButton({
                   type="button"
                   onClick={handleClose}
                   disabled={saving}
-                  className="rounded-lg px-4 py-2 text-xs font-medium text-black/50 transition hover:bg-black/5 hover:text-black disabled:opacity-50"
+                  className="rounded-lg px-4 py-2 text-xs font-medium text-black/50 transition hover:bg-black/5 hover:text-black disabled:opacity-50 app-red-action"
                 >
                   Cancel
                 </button>

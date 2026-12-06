@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmAction } from "@/app/components/ActionDialogs";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -15,9 +17,7 @@ export default function DeleteWorkflowSubTaskButton({
   const [deleting, setDeleting] = useState(false);
 
   const handleDelete = async () => {
-    const confirmed = window.confirm(
-      "Are you sure you want to permanently delete this sub task?"
-    );
+    const confirmed = (await confirmAction("Are you sure you want to permanently delete this sub task?", "Delete subtask", true));
 
     if (!confirmed) {
       return;

@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmAction } from "@/app/components/ActionDialogs";
+
 import { useState } from "react";
 
 type Props = {
@@ -16,11 +18,9 @@ export default function StaffStatusButton({
   const handleStatusChange = async () => {
     const action = active ? "deactivate" : "activate";
 
-    const confirmed = window.confirm(
-      active
+    const confirmed = (await confirmAction(active
         ? "Are you sure you want to deactivate this staff member?"
-        : "Are you sure you want to activate this staff member?"
-    );
+        : "Are you sure you want to activate this staff member?", active ? "Deactivate staff" : "Activate staff", active));
 
     if (!confirmed) {
       return;
@@ -62,7 +62,7 @@ export default function StaffStatusButton({
       disabled={loading}
       className={`text-xs font-medium transition disabled:opacity-50 ${
         active
-          ? "text-black/40 hover:text-red-600"
+          ? "app-red-action"
           : "text-[#a66f00] hover:text-black"
       }`}
     >

@@ -1,5 +1,7 @@
+import { authorizeBusinessPage } from "@/lib/business-access";
+import { permits } from "@/lib/access-policy";
+import { readSessionCookie } from "@/lib/request-session";
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 
@@ -21,12 +23,13 @@ export default async function WorkflowDetailsPage({
     stepStatus?: string;
   }>;
 }) {
+  const actor = await authorizeBusinessPage("/workflows/:id");
+  const canManage = permits(actor, "workflow.templates.manage");
   // --------------------------------------------------
   // Authentication
   // --------------------------------------------------
 
-  const cookieStore = await cookies();
-  const sessionUser = cookieStore.get("session_user");
+  const sessionUser = (await readSessionCookie());
 
   if (!sessionUser?.value) {
     redirect("/login");
@@ -215,8 +218,8 @@ export default async function WorkflowDetailsPage({
 
         {/* Workflow Header */}
 
-        <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
+        <div className="workspace-hero mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="workspace-hero-copy">
             <div className="flex items-center gap-3">
               <h1 className="text-3xl font-semibold tracking-tight">
                 {workflow.name}
@@ -253,16 +256,17 @@ export default async function WorkflowDetailsPage({
             <div className="flex items-center gap-3">
               <WorkflowStepFilter />
 
-              <AddWorkflowStepButton
+              {canManage && <AddWorkflowStepButton
                 workflowId={workflow.id}
                 staff={activeStaff}
-              />
+              />}
             </div>
           </div>
 
           {/* Interactive Steps */}
 
           <WorkflowSteps
+            canManage={canManage}
             steps={workflow.steps}
             staff={activeStaff}
           />
@@ -270,7 +274,7 @@ export default async function WorkflowDetailsPage({
 
         {/* Workflow Information */}
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div className="compact-summary mt-6 grid gap-4 sm:grid-cols-3">
           <InfoCard
             title="Steps"
             value={workflow.steps.length.toString()}
