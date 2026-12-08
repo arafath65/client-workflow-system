@@ -2,7 +2,8 @@ import { createSession, SESSION_COOKIE, SESSION_TTL } from "@/lib/session-token"
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { loadBusinessActor } from "@/lib/business-access";
-import { permits } from "@/lib/access-policy";
+import { allowsRoute } from "@/lib/access-routes";
+import { loginDestinations } from "@/lib/login-destinations";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(request: NextRequest) {
@@ -57,7 +58,7 @@ export async function POST(request: NextRequest) {
     const token = createSession(user.id, user.sessionVersion);
     const actor = await loadBusinessActor(user.id, token);
     if (!actor) return NextResponse.json({ success: false, message: "Invalid username or password." }, { status: 401 });
-    const landing = permits(actor, "dashboard.view") ? "/dashboard" : permits(actor, "followups.view") ? "/follow-ups" : "/settings";
+    const landing = loginDestinations.find((path) => allowsRoute(actor, path, "GET")) ?? "/access-denied";
     const response = NextResponse.json({
       success: true,
       message: "Login successful.",

@@ -145,7 +145,7 @@ export default function AddStaffButton() {
 
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl bg-white text-neutral-900 shadow-2xl">
 
             {/* Header */}
             <div className="flex items-center justify-between border-b border-black/10 px-6 py-5">
@@ -162,7 +162,9 @@ export default function AddStaffButton() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-lg text-black/40 transition hover:bg-black/5 hover:text-black"
+                aria-label="Close Add Staff"
+                disabled={loading}
+                className="app-red-action flex h-8 w-8 items-center justify-center text-lg transition disabled:opacity-50"
               >
                 ×
               </button>
@@ -193,7 +195,7 @@ export default function AddStaffButton() {
                   onKeyDown={(e) =>
                     handleEnter(e, positionRef)
                   }
-                  className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm outline-none transition placeholder:text-black/25 focus:border-[#f9a800] focus:ring-2 focus:ring-[#f9a800]/10"
+                  className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm text-neutral-900 outline-none transition placeholder:text-black/25 focus:border-[#f9a800] focus:ring-2 focus:ring-[#f9a800]/10"
                 />
               </div>
 
@@ -216,7 +218,7 @@ export default function AddStaffButton() {
                   onKeyDown={(e) =>
                     handleEnter(e, phoneRef)
                   }
-                  className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm outline-none transition placeholder:text-black/25 focus:border-[#f9a800] focus:ring-2 focus:ring-[#f9a800]/10"
+                  className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm text-neutral-900 outline-none transition placeholder:text-black/25 focus:border-[#f9a800] focus:ring-2 focus:ring-[#f9a800]/10"
                 />
               </div>
 
@@ -239,7 +241,7 @@ export default function AddStaffButton() {
                   onKeyDown={(e) =>
                     handleEnter(e, emailRef)
                   }
-                  className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm outline-none transition placeholder:text-black/25 focus:border-[#f9a800] focus:ring-2 focus:ring-[#f9a800]/10"
+                  className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm text-neutral-900 outline-none transition placeholder:text-black/25 focus:border-[#f9a800] focus:ring-2 focus:ring-[#f9a800]/10"
                 />
               </div>
 
@@ -259,7 +261,7 @@ export default function AddStaffButton() {
                   type="email"
                   placeholder="Enter email address"
                   onKeyDown={handleEmailKeyDown}
-                  className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm outline-none transition placeholder:text-black/25 focus:border-[#f9a800] focus:ring-2 focus:ring-[#f9a800]/10"
+                  className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm text-neutral-900 outline-none transition placeholder:text-black/25 focus:border-[#f9a800] focus:ring-2 focus:ring-[#f9a800]/10"
                 />
 
                 <p className="mt-1.5 text-[10px] text-black/35">

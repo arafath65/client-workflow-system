@@ -41,6 +41,7 @@ export default async function PaymentsPage({
 }) {
   const actor = await authorizeBusinessPage("/payments");
   const showExpenses = permits(actor, "finance.expenses.view");
+  const canViewFiles = allowsRoute(actor, "/files/:id", "GET");
   // --------------------------------------------------
   // Authentication
   // --------------------------------------------------
@@ -765,12 +766,12 @@ export default async function PaymentsPage({
                         </Link> : <span className="text-xs font-semibold">{row.clientName}</span>}
                       </td>
                       <td className="px-5 py-4">
-                        <Link
+                        {canViewFiles ? <Link
                           href={`/files/${row.fileId}`}
                           className="text-xs font-semibold hover:text-[#b77900]"
                         >
                           {row.fileNumber}
-                        </Link>
+                        </Link> : <span className="text-xs font-semibold">{row.fileNumber}</span>}
                         <p className="mt-0.5 max-w-[260px] truncate text-[10px] text-black/35">
                           {row.title}
                         </p>
@@ -799,6 +800,7 @@ export default async function PaymentsPage({
 
         {/* Transactions */}
         <PaymentHistory
+          canViewFiles={canViewFiles}
           initialPayments={historyPayments.map((payment) => ({
             id: payment.id,
             amount: Number(payment.amount),

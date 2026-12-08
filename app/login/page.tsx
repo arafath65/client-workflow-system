@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { isLoginDestination } from "@/lib/login-destinations";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -36,7 +37,7 @@ export default function LoginPage() {
       return;
     }
 
-    router.push(data.landing === "/follow-ups" || data.landing === "/settings" ? data.landing : "/dashboard");
+    router.push(isLoginDestination(data.landing) ? data.landing : "/access-denied");
   } catch (error) {
     console.error(error);
     alert("Unable to connect to the server.");

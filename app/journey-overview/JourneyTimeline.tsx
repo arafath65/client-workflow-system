@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import styles from "./journey.module.css";
+import { formatCallback } from "@/lib/follow-up-labels";
+
+const milestoneDate = (day: string | null) => day ? formatCallback(day) : "Date not recorded";
 
 type Icon = "enquiry" | "quote" | "booking" | "file" | "workflow" | "payment" | "staff" | "delivery" | "finish";
 type Detail = { label: string; value: string };
@@ -10,6 +13,8 @@ export type JourneyStop = {
   icon: Icon;
   title: string;
   summary: string;
+  milestone?: { label?: string; day: string | null };
+  elapsed?: string;
   details: Detail[];
   tone?: "done" | "current" | "attention" | "waiting";
   steps?: { id: number; title: string; detail: string; subtasks: string[] }[];
@@ -73,6 +78,8 @@ export default function JourneyTimeline({ name, service, stops, note }: { name: 
               <span className={styles.stopCopy}>
                 <span className={styles.stopTitle}>{index + 1}. {stop.title}</span>
                 <span className={styles.summary} data-tone={stop.tone ?? "waiting"}>{stop.summary}</span>
+                {stop.milestone && <span className={styles.milestone}>{stop.milestone.label ? stop.milestone.label + ": " : ""}{stop.milestone.day ? <time dateTime={stop.milestone.day}>{milestoneDate(stop.milestone.day)}</time> : milestoneDate(null)}</span>}
+                {stop.elapsed && <span className={styles.milestone}>{stop.elapsed}</span>}
               </span>
             </button>
           </li>
@@ -93,6 +100,8 @@ export default function JourneyTimeline({ name, service, stops, note }: { name: 
           </div>
           <div className={styles.dialogBody}>
             <dl className={styles.details}>
+              {selected.milestone && <div><dt>{selected.milestone.label ?? "Date"}</dt><dd>{milestoneDate(selected.milestone.day)}</dd></div>}
+              {selected.elapsed && <div><dt>Time from enquiry</dt><dd>{selected.elapsed}</dd></div>}
               {selected.details.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
             </dl>
             {!!selected.steps?.length && <>

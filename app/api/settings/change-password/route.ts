@@ -36,12 +36,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    const currentPassword = body?.currentPassword;
+    const newPassword = body?.newPassword;
 
-    const currentPassword = String(body.currentPassword ?? "");
-    const newPassword = String(body.newPassword ?? "");
-
-    if (!currentPassword || !newPassword) {
+    if (typeof currentPassword !== "string" || typeof newPassword !== "string" || !currentPassword || !newPassword) {
       return NextResponse.json(
         {
           success: false,

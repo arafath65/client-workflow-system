@@ -3,6 +3,7 @@ import { parseStaffLogin, staffPasswordMinimum } from "@/lib/staff-login-policy"
 import { NextRequest, NextResponse } from "next/server";
 import type { Prisma } from "@/generated/prisma/client";
 import { isPermissionKey, listPermissions, normalizeRoleName } from "@/lib/access-catalog";
+import { allowsRoute } from "@/lib/access-routes";
 import { canDelegate, parsePermissionKeys, permits } from "@/lib/access-policy";
 import { prisma } from "@/lib/prisma";
 import { SESSION_COOKIE, sessionMatchesVersion, verifySession } from "@/lib/session-token";
@@ -59,7 +60,7 @@ export async function GET(request: NextRequest) {
   try {
     const id = caller(request);
     const actor = await actorById(prisma, id, request.cookies.get(SESSION_COOKIE)?.value);
-    if (!permits(actor, "access.roles.view")) fail(403, "You do not have permission to view roles.");
+    if (!allowsRoute(actor, "/api/settings/access", "GET")) fail(403, "You do not have permission to view roles.");
     const canManage = permits(actor, "access.roles.manage");
     const canAssign = permits(actor, "access.roles.assign");
     const canCreateUser = permits(actor, "access.users.create") && canAssign;
@@ -116,7 +117,7 @@ export async function POST(request: NextRequest) {
 
     const result = await prisma.$transaction(async (tx) => {
       const actor = await actorById(tx, id, request.cookies.get(SESSION_COOKIE)?.value);
-      if (!permits(actor, "access.roles.view")) fail(403, "You do not have permission to view roles.");
+      if (!allowsRoute(actor, "/api/settings/access", "POST")) fail(403, "You do not have permission to manage role settings.");
       const action = data.action;
       const audit = (verb: string, roleId: number, description: string, metadata: object) =>
         tx.auditLog.create({ data: { userId: id, module: "ACCESS", action: verb, entity: "AccessRole", entityId: roleId, description, metadata: JSON.stringify(metadata) } });

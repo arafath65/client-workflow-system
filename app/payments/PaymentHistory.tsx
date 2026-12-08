@@ -30,6 +30,7 @@ type PaymentRow = {
 };
 
 type Props = {
+  canViewFiles: boolean;
   initialPayments: PaymentRow[];
   initialTotal: number;
   pageSize: number;
@@ -40,6 +41,7 @@ type Props = {
 };
 
 export default function PaymentHistory({
+  canViewFiles,
   initialPayments,
   initialTotal,
   pageSize,
@@ -205,12 +207,12 @@ export default function PaymentHistory({
                     </td>
 
                     <td className="px-5 py-4">
-                      <Link
+                      {canViewFiles ? <Link
                         href={`/files/${payment.clientFile.id}`}
                         className="text-xs font-semibold hover:text-[#b77900]"
                       >
                         {payment.clientFile.fileNumber}
-                      </Link>
+                      </Link> : <span className="text-xs font-semibold">{payment.clientFile.fileNumber}</span>}
                       <p className="mt-0.5 max-w-[240px] truncate text-[10px] text-black/35">
                         {payment.clientFile.title}
                       </p>

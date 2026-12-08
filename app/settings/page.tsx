@@ -39,6 +39,9 @@ export default async function SettingsPage() {
   }
 
   const companyProfile = actor.isOwner ? await readCompanyProfile() : null;
+  const canViewRoles = permits(actor, "access.roles.view");
+  const canBackup = permits(actor, "settings.backup");
+  const canChangePassword = permits(actor, "settings.password.change");
 
   return (
     <main className="min-h-screen bg-[#f6f6f4] text-[#171717]">
@@ -79,15 +82,20 @@ export default async function SettingsPage() {
             Settings
           </h1>
           <p className="mt-2 text-sm text-black/50">
-            Workspace settings, database backup and login security.
+            Workspace settings and login security.
           </p>
         </div>
 
-        {permits(actor, "access.roles.view") && <Link href="/settings/roles" className="mb-5 inline-flex rounded-lg border border-black/10 bg-white px-4 py-3 text-sm font-semibold hover:border-black">
+        {canViewRoles && <Link href="/settings/roles" className="mb-5 inline-flex rounded-lg border border-black/10 bg-white px-4 py-3 text-sm font-semibold hover:border-black">
           Roles &amp; Permissions
         </Link>}
         {actor.isOwner && <CompanyProfileForm profile={companyProfile} />}
-        <SettingsActions username={user.username} canBackup={permits(actor, "settings.backup")} />
+        {(canBackup || canChangePassword) && (
+          <SettingsActions username={user.username} canBackup={canBackup} canChangePassword={canChangePassword} />
+        )}
+        {!actor.isOwner && !canViewRoles && !canBackup && !canChangePassword && (
+          <p className="text-sm text-black/60">No settings actions are available for your role.</p>
+        )}
       </section>
     </main>
   );

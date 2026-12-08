@@ -63,7 +63,10 @@ export function EnquiryEditor({ initial, linkedCustomer, staff, serviceTypes, ca
     <dialog ref={dialog} className={styles.dialog} aria-label={initial ? "Edit enquiry" : "New enquiry"}
       onCancel={(event) => { if (busy) event.preventDefault(); }}>
       <form onSubmit={save} className={styles.form}>
-        <div className={styles.cardTop}><h2>{initial ? "Edit enquiry" : "New enquiry"}</h2><button type="button" aria-label="Close" className={styles.button} disabled={busy} onClick={() => dialog.current?.close()}>×</button></div>
+        <div className={styles.cardTop}>
+          <h2>{initial ? "Edit enquiry" : "New enquiry"}</h2>
+          <button type="button" aria-label="Close" className="record-action app-red-action" disabled={busy} onClick={() => dialog.current?.close()}>Close</button>
+        </div>
         {!initial && !linkedCustomer && canLinkClient && <>
           <div className={styles.chips} aria-label="Client type">
             <button type="button" className={styles.chip} aria-pressed={mode === "new"} onClick={() => { setMode("new"); setChosen(null); }}>New client</button>
@@ -116,6 +119,7 @@ export function FollowUpControls({ id, status, callback, assigned, staff, canEdi
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const closeStatusDialog = useRef<HTMLDialogElement>(null);
   const [feedback, setFeedback] = useState<{ error: boolean; text: string } | null>(null);
   const [method, setMethod] = useState("Phone call");
   const [outcome, setOutcome] = useState("Reached");
@@ -134,8 +138,26 @@ export function FollowUpControls({ id, status, callback, assigned, staff, canEdi
     {canEdit && status !== "CONVERTED" && <div>
       <h3>Change status</h3><div className={styles.chips}>
         {editableStatuses.map((next) => <button key={next} type="button" aria-pressed={status === next}
-          className={styles.chip} disabled={busy || status === next} onClick={() => void act({ action: "status", status: next })}>{statuses[next]}</button>)}
+          className={next === "CLOSED" ? "record-action app-red-action" : styles.chip}
+          disabled={busy || status === next}
+          onClick={() => {
+            if (next === "CLOSED") closeStatusDialog.current?.showModal();
+            else void act({ action: "status", status: next });
+          }}>{statuses[next]}</button>)}
       </div>
+      <dialog ref={closeStatusDialog} className={styles.dialog} aria-label="Mark enquiry as Closed?">
+        <h2>Mark enquiry as Closed?</h2>
+        <p>This clears any scheduled callback. The enquiry and its history will not be deleted.</p>
+        <div className={styles.enquiryActions}>
+          <button type="button" className={styles.button} autoFocus onClick={() => closeStatusDialog.current?.close()}>Cancel</button>
+          <button type="button" className="record-action app-red-action" disabled={busy || status === "CLOSED"}
+            onClick={() => {
+              if (busy || status === "CLOSED") return;
+              closeStatusDialog.current?.close();
+              void act({ action: "status", status: "CLOSED" });
+            }}>Confirm close</button>
+        </div>
+      </dialog>
     </div>}
     {canAssign && status !== "CONVERTED" && <div className={styles.line}>
       <label>Enquiry owner<SelectStaff staff={staff} assigned={assigned} disabled={busy} onSelect={(staffId) => {

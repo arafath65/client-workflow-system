@@ -39,9 +39,7 @@ const pages: Readonly<Record<string, Requirement>> = {
   "/expenses": ["finance.expenses.view"],
   "/payments/receipts/:id": ["files.view", "finance.payments.view"],
   "/payments/summary/:id": ["files.view", "finance.payments.view"],
-  "/payments": [
-    "finance.payments.view"
-  ],
+  "/payments": ["finance.overview.view"],
   "/audit-logs": [
     "audit.view"
   ],
@@ -52,9 +50,9 @@ const pages: Readonly<Record<string, Requirement>> = {
     "reports.activity.view"
   ],
   "/settings/roles": [
-    "access.roles.view"
+    "settings.view", "access.roles.view"
   ],
-  "/settings": [],
+  "/settings": ["settings.view"],
   "/access-denied": []
 };
 const endpoints: Readonly<Record<string, Readonly<Record<string, Requirement>>>> = {
@@ -250,11 +248,7 @@ const endpoints: Readonly<Record<string, Readonly<Record<string, Requirement>>>>
     ]
   },
   "/api/payments/receipts/:id/download": { "GET": ["files.view", "finance.payments.view"] },
-  "/api/finance/transactions": {
-    "GET": [
-      "finance.payments.view"
-    ]
-  },
+  "/api/finance/transactions": { GET: ["finance.overview.view"] },
   "/api/reports/staff-work": {
     "GET": [
       "reports.staff.view"
@@ -266,22 +260,18 @@ const endpoints: Readonly<Record<string, Readonly<Record<string, Requirement>>>>
     ]
   },
   "/api/settings/access": {
-    "GET": [
-      "access.roles.view"
-    ],
-    "POST": [
-      "access.roles.view"
-    ]
+    "GET": ["settings.view", "access.roles.view"],
+    "POST": ["settings.view", "access.roles.view"]
   },
   // Signed-in staff may see the logo. Unlisted PATCH stays owner-only.
   "/api/settings/company-profile": { "GET": [] },
   "/api/settings/backup": {
     "GET": [
-      "settings.backup"
+      "settings.view", "settings.backup"
     ]
   },
   "/api/settings/change-password": {
-    "POST": []
+    "POST": ["settings.view", "settings.password.change"]
   },
   "/api/staff": {
     "GET": [

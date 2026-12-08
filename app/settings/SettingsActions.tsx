@@ -3,7 +3,7 @@
 
 import { FormEvent, useState } from "react";
 
-export default function SettingsActions({ username, canBackup }: { username: string; canBackup: boolean }) {
+export default function SettingsActions({ username, canBackup, canChangePassword }: { username: string; canBackup: boolean; canChangePassword: boolean }) {
   const [backupLoading, setBackupLoading] = useState(false);
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -66,7 +66,7 @@ export default function SettingsActions({ username, canBackup }: { username: str
   ) => {
     event.preventDefault();
 
-    if (passwordLoading) return;
+    if (!canChangePassword || passwordLoading) return;
 
     const form = event.currentTarget;
     const formData = new FormData(form);
@@ -161,7 +161,7 @@ export default function SettingsActions({ username, canBackup }: { username: str
       </div>}
 
       {/* Change Password */}
-      <div className="rounded-xl border border-black/10 bg-white p-6 shadow-sm">
+      {canChangePassword && <div className="rounded-xl border border-black/10 bg-white p-6 shadow-sm">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f9a800]">
             Security
@@ -219,7 +219,7 @@ export default function SettingsActions({ username, canBackup }: { username: str
             />
 
             <p className="mt-1.5 text-[10px] text-black/35">
-              Use at least 8 characters.
+              Use at least 12 characters for a live account.
             </p>
           </div>
 
@@ -260,7 +260,7 @@ export default function SettingsActions({ username, canBackup }: { username: str
             {error || message}
           </p>
         )}
-      </div>
+      </div>}
     </div>
   );
 }

@@ -18,7 +18,8 @@ const icons = {
   pulse: "M3 12h5l3-7 3 14 3-7h4",
   gear: "M9 5l1-2h4l1 2 2 1 2 0 2 3-1 2v2l1 2-2 3h-2l-2 1-1 2h-4l-1-2-2-1H5l-2-3 1-2v-2L3 9l2-3h2z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
 };
-export type NavItem = { label: string; href: string; key: string; group: string; icon: keyof typeof icons };
+const groupOrder = ["Workspace", "Operations", "Administration"] as const;
+export type NavItem = { label: string; href: string; key: string; group: (typeof groupOrder)[number]; icon: keyof typeof icons };
 
 export default function WorkspaceNav({ items, currentPage, companyName, logoVersion }: { items: NavItem[]; currentPage: string; companyName: string; logoVersion: string | null }) {
   const drawer = useRef<HTMLDialogElement>(null);
@@ -35,7 +36,7 @@ export default function WorkspaceNav({ items, currentPage, companyName, logoVers
         {mobile && <button type="button" aria-label="Close menu" onClick={() => drawer.current?.close()} className="workspace-close">×</button>}
       </div>
       <nav aria-label="Main navigation" className="workspace-links">
-        {[...new Set(items.map(({ group }) => group))].map((group) => (
+        {groupOrder.filter((group) => items.some((item) => item.group === group)).map((group) => (
           <div key={group} className="workspace-group">
             <p>{group}</p>
             {items.filter((item) => item.group === group).map((item) => (
