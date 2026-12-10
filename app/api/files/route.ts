@@ -2,6 +2,7 @@ import { authorizeBusinessApi, getBusinessActor } from "@/lib/business-access";
 import { permits } from "@/lib/access-policy";
 
 import { NextRequest, NextResponse } from "next/server";
+import { prepareTranslationCopies } from "@/lib/translation-quantities";
 import { prisma } from "@/lib/prisma";
 import { getSessionUserId, writeAuditLog } from "@/lib/audit";
 import { failFollowUp, FollowUpError, validId, writeFollowUpAudit } from "@/lib/follow-ups";
@@ -583,6 +584,12 @@ if (existingClient && !existingClient.status) {
           );
         }
 
+        const quantitiesByIndex = input.languages.map((item: unknown) =>
+          typeof item === "object" && item !== null
+            ? (item as { quantity?: unknown }).quantity
+            : undefined
+        );
+
         const languageIds =
           input.languages.map(
             (languageItem: unknown) => {
@@ -636,10 +643,7 @@ if (existingClient && !existingClient.status) {
           );
         }
 
-        for (
-          const languageId of
-            languageIds
-        ) {
+        for (const [languageIndex, languageId] of languageIds.entries()) {
           const configured =
             documentType.languages.find(
               (configuredLanguage) =>
@@ -658,20 +662,15 @@ if (existingClient && !existingClient.status) {
               configured.price
             ).toFixed(2);
 
-          preparedDocuments.push({
+          const copies = prepareTranslationCopies({
             documentTypeId,
             languageId,
-            languageName:
-              configured.language.name,
-            documentName:
-              `${documentType.name} - ${configured.language.name}`,
-            baseAmount: price,
-            discountAmount: "0.00",
-            finalAmount: price,
-            sortOrder,
-          });
-
-          sortOrder += 1;
+            languageName: configured.language.name,
+            documentName: documentType.name + " - " + configured.language.name,
+            price,
+          }, quantitiesByIndex[languageIndex], sortOrder);
+          preparedDocuments.push(...copies);
+          sortOrder += copies.length;
         }
       }
 
@@ -1456,6 +1455,18 @@ if (existingClient && !existingClient.status) {
                 "One of the selected documents is invalid.",
             },
             { status: 400 }
+          );
+
+        case "INVALID_TRANSLATION_QUANTITY":
+          return NextResponse.json(
+            { success: false, message: "Enter a whole quantity from 1 to 50 for each selected language." },
+            { status: 400 },
+          );
+
+        case "TOO_MANY_TRANSLATIONS":
+          return NextResponse.json(
+            { success: false, message: "A job can contain up to 50 translations. Split larger orders into separate jobs." },
+            { status: 400 },
           );
 
         case "INVALID_LANGUAGE_SELECTION":

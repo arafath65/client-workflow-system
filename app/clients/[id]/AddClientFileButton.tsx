@@ -3,6 +3,7 @@
 
   import ChoiceButtons from "@/app/components/ChoiceButtons";
 import { useState } from "react";
+import { MAX_TRANSLATIONS_PER_JOB, parseTranslationQuantity, translationLineCents } from "@/lib/translation-quantities";
   import { useRouter } from "next/navigation";
 
   type WorkflowTemplate = {
@@ -17,6 +18,7 @@ import { useState } from "react";
     languageId: number;
     name: string;
     price: string;
+    quantity: string;
     selected: boolean;
     status: boolean;
   };
@@ -282,6 +284,7 @@ import { useState } from "react";
         languageId: item.languageId,
         name: item.language.name,
         price: Number(item.price).toFixed(2),
+        quantity: "1",
         selected: item.language.status,
         status: item.language.status,
       }));
@@ -412,6 +415,17 @@ import { useState } from "react";
       );
     };
 
+    const handleLanguageQuantity = (rowId: string, languageId: number, quantity: string) => {
+      setError("");
+      setDocuments((current) => current.map((document) =>
+        document.rowId !== rowId ? document : {
+          ...document,
+          languages: document.languages.map((language) =>
+            language.languageId === languageId ? { ...language, quantity } : language),
+        },
+      ));
+    };
+
     const handleSelectAllLanguages = (
       rowId: string
     ) => {
@@ -464,7 +478,7 @@ import { useState } from "react";
           (languageSum, language) =>
             languageSum +
             (language.selected
-              ? Number(language.price) || 0
+              ? translationLineCents(language.price, parseTranslationQuantity(language.quantity) ?? 0) / 100
               : 0),
           0
         ),
@@ -579,17 +593,20 @@ import { useState } from "react";
         return;
       }
 
-      const selectedLanguageCount = documents.reduce(
-        (sum, document) =>
-          sum +
-          document.languages.filter(
-            (language) => language.selected
-          ).length,
-        0
+      const selectedLanguages = documents.flatMap((document) =>
+        document.languages.filter((language) => language.selected),
       );
-
-      if (selectedLanguageCount === 0) {
-        setError("Select at least one language.");
+      if (documents.some((document) => !document.languages.some((language) => language.selected))) {
+        setError("Select at least one language for each document.");
+        return;
+      }
+      const quantities = selectedLanguages.map((language) => parseTranslationQuantity(language.quantity));
+      if (quantities.some((quantity) => quantity === null)) {
+        setError("Enter a whole quantity from 1 to 50 for each selected language.");
+        return;
+      }
+      if (quantities.reduce<number>((sum, quantity) => sum + (quantity ?? 0), 0) > MAX_TRANSLATIONS_PER_JOB) {
+        setError("A job can contain up to 50 translations. Split larger orders into separate jobs.");
         return;
       }
 
@@ -662,6 +679,7 @@ import { useState } from "react";
                       .map((language) => ({
                         languageId:
                           language.languageId,
+                        quantity: Number(language.quantity),
                       })),
                   }))
                 : [],
@@ -949,7 +967,7 @@ import { useState } from "react";
                           </label>
 
                           <p className="mt-1 text-[10px] text-black/35">
-                            Select the documents and target languages required for this translation service. Prices come from Settings.
+                            Select each document type, then enter the quantity for each target language. Unit prices come from Settings.
                           </p>
                         </div>
 
@@ -994,9 +1012,7 @@ import { useState } from "react";
                                   (sum, language) =>
                                     sum +
                                     (language.selected
-                                      ? Number(
-                                          language.price
-                                        ) || 0
+                                      ? translationLineCents(language.price, parseTranslationQuantity(language.quantity) ?? 0) / 100
                                       : 0),
                                   0
                                 );
@@ -1175,7 +1191,7 @@ import { useState } from "react";
                                               key={
                                                 language.languageId
                                               }
-                                              className={`grid gap-3 px-3 py-2.5 sm:grid-cols-[auto_minmax(0,1fr)_150px] sm:items-center ${
+                                              className={`grid gap-3 px-3 py-2.5 grid-cols-[auto_minmax(0,1fr)_auto] items-start sm:items-center ${
                                                 !language.status
                                                   ? "opacity-50"
                                                   : ""
@@ -1213,14 +1229,31 @@ import { useState } from "react";
                                                 )}
                                               </div>
 
-                                              <p className="text-right text-xs font-semibold text-black/70">
-                                                LKR{" "}
-                                                {formatMoneyNumber(
-                                                  Number(
-                                                    language.price
-                                                  ) || 0
+                                              <div className="text-right text-xs text-black/70">
+                                                <p className="font-medium">LKR {formatMoneyNumber(Number(language.price))} each</p>
+                                                {language.selected && (
+                                                  <>
+                                                    <label className="mt-1 flex items-center justify-end gap-2">
+                                                      Qty
+                                                      <input
+                                                        type="number"
+                                                        min={1}
+                                                        max={MAX_TRANSLATIONS_PER_JOB}
+                                                        step={1}
+                                                        inputMode="numeric"
+                                                        aria-label={language.name + " translation quantity"}
+                                                        value={language.quantity}
+                                                        onChange={(event) => handleLanguageQuantity(document.rowId, language.languageId, event.target.value)}
+                                                        disabled={saving || !language.status}
+                                                        className="w-16 rounded-md border border-black/15 bg-white px-2 py-1 text-right text-black"
+                                                      />
+                                                    </label>
+                                                    <p className="mt-1 font-semibold">
+                                                      LKR {formatMoneyNumber(translationLineCents(language.price, parseTranslationQuantity(language.quantity) ?? 0) / 100)}
+                                                    </p>
+                                                  </>
                                                 )}
-                                              </p>
+                                              </div>
                                             </div>
                                           )
                                         )}
