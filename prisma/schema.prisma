@@ -954,3 +954,12 @@ model PaymentReceipt {
 
   @@map("payment_receipts")
 }
+
+model ChatbizEnquiryReceipt {
+  eventKey        String   @id @map("event_key") @db.Char(64)
+  conversationRef String?  @map("conversation_ref") @db.VarChar(128)
+  followUpId      Int?     @map("follow_up_id")
+  receivedAt      DateTime @default(now()) @map("received_at") @db.DateTime(3)
+
+  @@map("chatbiz_enquiry_receipts")
+}

@@ -11,6 +11,8 @@ const publicPaths = new Set([
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname.replace(/\/+$/, "") || "/";
+  // ChatBiz uses its dedicated secret instead of a staff session.
+  if (path === "/api/integrations/chatbiz/enquiries" && request.method === "POST") return NextResponse.next();
   if (publicPaths.has(path) || path.startsWith("/_next/static/") || path === "/_next/image" ||
       (process.env.NODE_ENV === "development" && path === "/_next/webpack-hmr")) {
     return NextResponse.next();
